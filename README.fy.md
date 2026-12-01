@@ -50,7 +50,7 @@ kontrolearje oft de planrigel op de laadplan-sensor goed útsjocht en set him da
 - **Ôfskriuwing.** Mei in oankeappriis telt de slijtaazje per kWh mei yn de opbringst, de ferkeapmarzje en it brekpunt fan *Fêsthâlde ûnder kostpriis*, sjoch [Opbringst](#opbringst).
 - **Kostpriis.** Hâldt by wat it foarried yn de batterij kostet hat en ûntladt dat net ûnder dy priis (*Fêsthâlde ûnder kostpriis*, *Gjin ferlies*).
 - **Oanslúting.** LilyGO mei ESPHome, in Modbus-hub (Elfin EW11 of de Venus E v3 streekrjocht oer ethernet) of de yntegraasje *Marstek Venus Modbus*, sjoch [Kompatibiliteit](#kompatibiliteit).
-- **Kaarten en talen.** Sân dashboardkaarten dy't yn de GUI ynsteld wurde kinne, en acht talen.
+- **Kaarten en talen.** Acht dashboardkaarten dy't yn de GUI ynsteld wurde kinne, en acht talen.
 
 ## Fluchstart
 
@@ -277,7 +277,7 @@ Set it leger en der wurde mear oeren plend en der wurdt rêstiger laden.
 
 ## Dashboardkaarten
 
-De yntegraasje leveret sân kaarten mei; der hoecht gjin resource tafoege te wurden. Fernij de
+De yntegraasje leveret acht kaarten mei; der hoecht gjin resource tafoege te wurden. Fernij de
 browser nei it ynstallearjen of bywurkjen. Elke kaart is yn te stellen yn de kaarteditor en yn YAML, en
 as do `entity` weilitst, wurdt de laadplan-sensor automatysk fûn.
 
@@ -290,6 +290,7 @@ as do `entity` weilitst, wurdt de laadplan-sensor automatysk fûn.
 | `custom:marstek-goedkoop-laden-status-card` | Wat der no bart, it laadnivo as balke, de priis no en de folgjende stap. |
 | `custom:marstek-goedkoop-laden-prijzen-card` | Priisgrafyk sûnder ekstra kaarten: de oeren mei laden, ferkeapjen en negative prizen markearre, en in line foar no. |
 | `custom:marstek-goedkoop-laden-voorraad-card` | It byladen foarried, de kostpriis dêrfan, it rendemint, de ôfskriuwing per kWh en de kapasiteit. |
+| `custom:marstek-goedkoop-laden-berekening-card` | De rekkensom efter it plan: kies in oere en sjoch it gemiddelde fan de djoerste oeren dêrnei, it rendemint, de slijtaazje en de marzje, de drompel en oft laden lonet. |
 
 ```yaml
 type: custom:marstek-goedkoop-laden-opbrengst-card
@@ -311,6 +312,7 @@ notes: false                                     # ferberch de taljochting ûnde
 | prizen | `hours_back`, `hours_ahead` | `2`, `0` | Oeren fan it ferline; oeren foarút (0 is oant de lêste bekende priis). |
 | prizen | `show_values`, `height` | `false`, `140` | De priis boppe elke balke printsje (oant 24 balken); hichte yn piksels. |
 | foarried | `tiles`, `notes` | alle fiif, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; de taljochting ûnder de kaart. |
+| berekkening | `show_hours`, `notes` | `true` | De oereknoppen; de taljochting ûnder de kaart. |
 
 Yn it stroomskema is grien in slagge kontrôle, read de kontrôle dêr't it op stopt en streekjes in
 útkomst dêr't neat bart. Planrigel yn in Markdown-kaart:

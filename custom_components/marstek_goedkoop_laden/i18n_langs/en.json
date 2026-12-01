@@ -680,6 +680,24 @@
   "Volgende stap": "Next step",
   "Volgende stap tonen": "Show next step",
   "Voorraad": "Stock",
-  "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "What is happening now, the state of charge, the price and the next step."
+  "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "What is happening now, the state of charge, the price and the next step.",
+  "Marstek Goedkoop Laden (berekening)": "Marstek Cheap Charging (calculation)",
+  "De rekensom: waarom er wel of niet wordt bijgeladen in een uur.": "The calculation: why an hour is or is not charged.",
+  "Uren om uit te kiezen tonen": "Show hours to choose from",
+  "Kies een uur": "Choose an hour",
+  "vandaag": "today",
+  "morgen": "tomorrow",
+  "Beste uur in de gepubliceerde prijzen": "Best hour in the published prices",
+  "Gekozen uur": "Chosen hour",
+  "Gemiddelde van de {n} duurste uren erna": "Average of the {n} most expensive hours after it",
+  "Waarde na rendement ({pct} %)": "Value after efficiency ({pct} %)",
+  "− Slijtage van de accu": "− Battery wear",
+  "− Marge": "− Margin",
+  "+ Speling": "+ Tolerance",
+  "Drempel": "Threshold",
+  "Prijs in dit uur": "Price in this hour",
+  "Laden loont: € {x} onder de drempel": "Charging pays: € {x} below the threshold",
+  "Laden loont niet: € {x} boven de drempel": "Charging does not pay: € {x} above the threshold",
+  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charging only pays when the price is below the threshold. The threshold is what the power is worth later, after the loss in charging and discharging, the wear and the margin."
  }
 }

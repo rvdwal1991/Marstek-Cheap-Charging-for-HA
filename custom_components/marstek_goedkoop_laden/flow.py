@@ -20,7 +20,7 @@ from .const import (
     MODE_ENABLE,
     NEGATIVE_STRATEGY_MAX_GAIN,
 )
-from .planner import NEGATIVE_CHARGING, NEGATIVE_WAITING, Plan, PriceSlot, SellPlan, step
+from .planner import NEGATIVE_CHARGING, NEGATIVE_WAITING, Plan, PriceSlot, SellPlan, step, worth_table
 
 
 def build_flow(
@@ -273,6 +273,7 @@ def build_flow(
         "tijdlijn": timeline,
         "overzicht": overview,
         "prijzen": prices,
+        "berekening": worth_table(list(plan.prices), inputs["efficiency"], c.params, now),
         "resultaat": {
             "totaal": round(total, 2),
             "regels": lines,

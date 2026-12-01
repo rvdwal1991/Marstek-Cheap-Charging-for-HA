@@ -51,7 +51,7 @@ buena pinta y entonces actívalo.
 - **Amortización.** Con un precio de compra, el desgaste por kWh cuenta en la ganancia, el margen de venta y el punto de equilibrio de *Retener bajo el precio de coste*, ver [Beneficio](#beneficio).
 - **Precio de coste.** Lleva la cuenta de lo que costaron las existencias de la batería y no las descarga por debajo de ese precio (*Retener bajo el precio de coste*, *Sin pérdidas*).
 - **Conexión.** LilyGO con ESPHome, un hub Modbus (Elfin EW11 o la Venus E v3 directamente por Ethernet) o la integración *Marstek Venus Modbus*, ver [Compatibilidad](#compatibilidad).
-- **Tarjetas e idiomas.** Siete tarjetas de panel que se configuran en la interfaz, y ocho idiomas.
+- **Tarjetas e idiomas.** Ocho tarjetas de panel que se configuran en la interfaz, y ocho idiomas.
 
 ## Inicio rápido
 
@@ -287,7 +287,7 @@ carga. Si la bajas, planifica más horas y carga más suavemente.
 
 ## Tarjetas del panel
 
-La integración incluye siete tarjetas; no hace falta añadir ningún recurso. Actualiza el
+La integración incluye ocho tarjetas; no hace falta añadir ningún recurso. Actualiza el
 navegador tras instalar o actualizar. Cada tarjeta se puede configurar tanto en el editor de
 tarjetas como en YAML, y si omites `entity` el sensor del plan de carga se encuentra
 automáticamente.
@@ -301,6 +301,7 @@ automáticamente.
 | `custom:marstek-goedkoop-laden-status-card` | Qué está pasando ahora, el nivel de carga como barra, el precio actual y el siguiente paso. |
 | `custom:marstek-goedkoop-laden-prijzen-card` | Gráfico de precios sin tarjetas adicionales: las horas con carga, venta y precios negativos marcadas, y una línea para ahora. |
 | `custom:marstek-goedkoop-laden-voorraad-card` | Las existencias cargadas, su precio de coste, el rendimiento, la amortización por kWh y la capacidad. |
+| `custom:marstek-goedkoop-laden-berekening-card` | El cálculo detrás del plan: elige una hora y ve la media de las horas más caras después, el rendimiento, el desgaste y el margen, el umbral y si cargar compensa. |
 
 ```yaml
 type: custom:marstek-goedkoop-laden-opbrengst-card
@@ -322,6 +323,7 @@ notes: false                                          # oculta la nota bajo la t
 | precios | `hours_back`, `hours_ahead` | `2`, `0` | Horas del pasado; horas por delante (0 es hasta el último precio conocido). |
 | precios | `show_values`, `height` | `false`, `140` | Escribir el precio sobre cada barra (hasta 24 barras); altura en píxeles. |
 | existencias | `tiles`, `notes` | las cinco, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; la nota bajo la tarjeta. |
+| cálculo | `show_hours`, `notes` | `true` | Los botones de hora; la explicación bajo la tarjeta. |
 
 En el diagrama de flujo el verde es una comprobación que se supera, el rojo es la comprobación
 donde se detiene y las líneas discontinuas son un resultado en el que no ocurre nada. Línea del

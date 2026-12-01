@@ -51,7 +51,7 @@ cohérent, puis activez-le.
 - **Amortissement.** Avec un prix d'achat, l'usure par kWh compte dans le gain, la marge de vente et le seuil de rentabilité de *Maintien sous le prix de revient*, voir [Gain](#gain).
 - **Prix de revient.** Suit ce que le stock dans la batterie a coûté et ne le décharge pas en dessous de ce prix (*Maintien sous le prix de revient*, *Sans perte*).
 - **Raccordement.** LilyGO avec ESPHome, un hub Modbus (Elfin EW11 ou la Venus E v3 directement en Ethernet) ou l'intégration *Marstek Venus Modbus*, voir [Compatibilité](#compatibilité).
-- **Cartes et langues.** Sept cartes de tableau de bord à configurer dans l'interface, et huit langues.
+- **Cartes et langues.** Huit cartes de tableau de bord à configurer dans l'interface, et huit langues.
 
 ## Démarrage rapide
 
@@ -291,7 +291,7 @@ d'heures de charge. Réglez-la plus bas et elle planifie plus d'heures et charge
 
 ## Cartes du tableau de bord
 
-L'intégration fournit sept cartes ; aucune ressource n'est à ajouter. Actualisez le navigateur
+L'intégration fournit huit cartes ; aucune ressource n'est à ajouter. Actualisez le navigateur
 après l'installation ou une mise à jour. Chaque carte peut être configurée dans l'éditeur de
 carte comme en YAML, et si vous omettez `entity`, le capteur du plan de charge est trouvé
 automatiquement.
@@ -305,6 +305,7 @@ automatiquement.
 | `custom:marstek-goedkoop-laden-status-card` | Ce qui se passe maintenant, le niveau de charge sous forme de barre, le prix actuel et l'étape suivante. |
 | `custom:marstek-goedkoop-laden-prijzen-card` | Graphique des prix sans cartes supplémentaires : les heures de charge, de vente et de prix négatifs sont marquées, avec une ligne pour maintenant. |
 | `custom:marstek-goedkoop-laden-voorraad-card` | Le stock chargé, son prix de revient, le rendement, l'amortissement par kWh et la capacité. |
+| `custom:marstek-goedkoop-laden-berekening-card` | Le calcul derrière le plan : choisissez une heure et voyez la moyenne des heures les plus chères ensuite, le rendement, l'usure et la marge, le seuil et si charger est rentable. |
 
 ```yaml
 type: custom:marstek-goedkoop-laden-opbrengst-card
@@ -326,6 +327,7 @@ notes: false                                           # masquer la note sous la
 | prices | `hours_back`, `hours_ahead` | `2`, `0` | Heures passées ; heures à venir (0 correspond au dernier prix connu). |
 | prices | `show_values`, `height` | `false`, `140` | Écrire le prix au-dessus de chaque barre (jusqu'à 24 barres) ; hauteur en pixels. |
 | stock | `tiles`, `notes` | les cinq, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit` ; la note sous la carte. |
+| calcul | `show_hours`, `notes` | `true` | Les boutons d'heure ; l'explication sous la carte. |
 
 Dans le schéma de flux, le vert est un contrôle validé, le rouge est le contrôle où elle s'arrête
 et les pointillés sont un résultat où rien ne se passe. Ligne du plan dans une carte Markdown :

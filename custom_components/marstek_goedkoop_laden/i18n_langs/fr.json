@@ -676,6 +676,24 @@
   "Volgende stap": "Étape suivante",
   "Volgende stap tonen": "Afficher l'étape suivante",
   "Voorraad": "Stock",
-  "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Ce qui se passe maintenant, le niveau de charge, le prix et l'étape suivante."
+  "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Ce qui se passe maintenant, le niveau de charge, le prix et l'étape suivante.",
+  "Marstek Goedkoop Laden (berekening)": "Marstek Charge économique (calcul)",
+  "De rekensom: waarom er wel of niet wordt bijgeladen in een uur.": "Le calcul : pourquoi une heure est chargée ou non.",
+  "Uren om uit te kiezen tonen": "Afficher les heures à choisir",
+  "Kies een uur": "Choisir une heure",
+  "vandaag": "aujourd'hui",
+  "morgen": "demain",
+  "Beste uur in de gepubliceerde prijzen": "Meilleure heure dans les prix publiés",
+  "Gekozen uur": "Heure choisie",
+  "Gemiddelde van de {n} duurste uren erna": "Moyenne des {n} heures les plus chères ensuite",
+  "Waarde na rendement ({pct} %)": "Valeur après rendement ({pct} %)",
+  "− Slijtage van de accu": "− Usure de la batterie",
+  "− Marge": "− Marge",
+  "+ Speling": "+ Tolérance",
+  "Drempel": "Seuil",
+  "Prijs in dit uur": "Prix à cette heure",
+  "Laden loont: € {x} onder de drempel": "Charger est rentable : € {x} sous le seuil",
+  "Laden loont niet: € {x} boven de drempel": "Charger n'est pas rentable : € {x} au-dessus du seuil",
+  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charger n'est rentable que si le prix est sous le seuil. Le seuil est ce que l'électricité vaudra plus tard, après la perte à la charge et à la décharge, l'usure et la marge."
  }
 }

@@ -676,6 +676,24 @@
   "Volgende stap": "Nächster Schritt",
   "Volgende stap tonen": "Nächsten Schritt anzeigen",
   "Voorraad": "Vorrat",
-  "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Was gerade passiert, der Ladestand, der Preis und der nächste Schritt."
+  "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Was gerade passiert, der Ladestand, der Preis und der nächste Schritt.",
+  "Marstek Goedkoop Laden (berekening)": "Marstek Günstig Laden (Berechnung)",
+  "De rekensom: waarom er wel of niet wordt bijgeladen in een uur.": "Die Rechnung: warum eine Stunde geladen wird oder nicht.",
+  "Uren om uit te kiezen tonen": "Stunden zur Auswahl anzeigen",
+  "Kies een uur": "Stunde wählen",
+  "vandaag": "heute",
+  "morgen": "morgen",
+  "Beste uur in de gepubliceerde prijzen": "Beste Stunde in den veröffentlichten Preisen",
+  "Gekozen uur": "Gewählte Stunde",
+  "Gemiddelde van de {n} duurste uren erna": "Durchschnitt der {n} teuersten Stunden danach",
+  "Waarde na rendement ({pct} %)": "Wert nach Wirkungsgrad ({pct} %)",
+  "− Slijtage van de accu": "− Verschleiß des Akkus",
+  "− Marge": "− Marge",
+  "+ Speling": "+ Toleranz",
+  "Drempel": "Schwelle",
+  "Prijs in dit uur": "Preis in dieser Stunde",
+  "Laden loont: € {x} onder de drempel": "Laden lohnt sich: € {x} unter der Schwelle",
+  "Laden loont niet: € {x} boven de drempel": "Laden lohnt sich nicht: € {x} über der Schwelle",
+  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Nachladen lohnt sich nur, wenn der Preis unter der Schwelle liegt. Die Schwelle ist, was der Strom später wert ist, nach dem Verlust beim Laden und Entladen, dem Verschleiß und der Marge."
  }
 }

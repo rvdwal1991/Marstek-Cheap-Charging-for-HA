@@ -50,7 +50,7 @@ integratie in, controleer of de planregel op de laadplan-sensor klopt en zet hem
 - **Afschrijving.** Met een aanschafprijs telt de slijtage per kWh mee in de opbrengst, de verkoopmarge en het break-evenpunt van *Vasthouden onder kostprijs*, zie [Opbrengst](#opbrengst).
 - **Kostprijs.** Houdt bij wat de voorraad in de accu kostte en ontlaadt die niet onder die prijs (*Vasthouden onder kostprijs*, *Geen verlies*).
 - **Aansluiting.** LilyGO met ESPHome, een Modbus-hub (Elfin EW11 of de Venus E v3 rechtstreeks via ethernet) of de integratie *Marstek Venus Modbus*, zie [Compatibiliteit](#compatibiliteit).
-- **Kaarten en talen.** Zeven dashboardkaarten die je in de GUI instelt, en acht talen.
+- **Kaarten en talen.** Acht dashboardkaarten die je in de GUI instelt, en acht talen.
 
 ## Snelstart
 
@@ -280,7 +280,7 @@ je dat lager, dan plant hij meer uren en laadt hij rustiger.
 
 ## Dashboardkaarten
 
-De integratie levert zeven kaarten mee; er hoeft geen resource te worden toegevoegd. Ververs de
+De integratie levert acht kaarten mee; er hoeft geen resource te worden toegevoegd. Ververs de
 browser na het installeren of bijwerken. Elke kaart is in te stellen in de kaarteditor en in YAML,
 en laat je `entity` weg dan wordt de laadplan-sensor zelf gevonden.
 
@@ -293,6 +293,7 @@ en laat je `entity` weg dan wordt de laadplan-sensor zelf gevonden.
 | `custom:marstek-goedkoop-laden-status-card` | Wat er nu gebeurt, de laadtoestand als balk, de prijs nu en de volgende stap. |
 | `custom:marstek-goedkoop-laden-prijzen-card` | Prijsgrafiek zonder extra kaarten: de uren met bijladen, verkoop en negatieve prijzen gemarkeerd, en een lijn voor nu. |
 | `custom:marstek-goedkoop-laden-voorraad-card` | De bijgeladen voorraad, de kostprijs, het rendement, de afschrijving per kWh en de capaciteit. |
+| `custom:marstek-goedkoop-laden-berekening-card` | De rekensom achter het plan: kies een uur en zie het gemiddelde van de duurste uren erna, het rendement, de slijtage en de marge, de drempel en of laden loont. |
 
 ```yaml
 type: custom:marstek-goedkoop-laden-opbrengst-card
@@ -314,6 +315,7 @@ notes: false                                     # verberg de toelichting onder 
 | prijzen | `hours_back`, `hours_ahead` | `2`, `0` | Aantal uren terug; aantal uren vooruit (0 is tot de laatste bekende prijs). |
 | prijzen | `show_values`, `height` | `false`, `140` | De prijs boven elke staaf tonen (tot 24 staven); hoogte in pixels. |
 | voorraad | `tiles`, `notes` | alle vijf, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; de toelichting onder de kaart. |
+| berekening | `show_hours`, `notes` | `true` | De uurknoppen; de toelichting onder de kaart. |
 
 In het stroomschema is groen een geslaagde controle, rood de controle waarop het stopt en
 gestreept een uitkomst waarbij niets gebeurt. Planregel in een Markdown-kaart:

@@ -120,6 +120,26 @@ const STYLE = `
   .tile b { display: block; font-size: 20px; font-weight: 500; line-height: 1.3; white-space: nowrap;
             color: var(--primary-text-color); }
   .note { font-size: 12px; line-height: 16px; color: var(--secondary-text-color); margin-top: 12px; }
+  .hours { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; margin: 0 0 6px; scrollbar-width: thin; }
+  .hr { flex: none; min-width: 36px; padding: 6px 0; text-align: center; font: inherit; font-size: 13px; cursor: pointer;
+        border-radius: 8px; border: 1px solid var(--divider-color); background: none;
+        color: var(--secondary-text-color); touch-action: manipulation; }
+  .hr.day { margin-left: 8px; }
+  .hr.good { border-color: var(--success-color, #43a047); color: var(--success-color, #43a047); }
+  .hr.sel { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-primary-color, #fff); }
+  .pick { font-size: 12px; color: var(--secondary-text-color); margin: 0 0 4px; }
+  .pick b { font-size: 16px; font-weight: 500; color: var(--primary-text-color); margin-right: 6px; }
+  .calc { margin-top: 6px; }
+  .calc .cr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline;
+              padding: 6px 0; font-size: 13px; color: var(--secondary-text-color); }
+  .calc .cr + .cr { border-top: 1px solid var(--divider-color); }
+  .calc .cr b { font-weight: 500; color: var(--primary-text-color); white-space: nowrap; }
+  .calc .cr.sum span, .calc .cr.sum b { font-size: 14px; color: var(--primary-text-color); font-weight: 500; }
+  .calc .sub { grid-column: 1 / -1; font-size: 11px; line-height: 15px; margin-top: 2px; }
+  .verdict { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 500;
+             border: 1px solid var(--divider-color); color: var(--primary-text-color); }
+  .verdict.plus { border-color: var(--success-color, #43a047); }
+  .verdict.min { border-color: var(--error-color, #db4437); }
   .chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
   .chip { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 10px; cursor: pointer;
           font: inherit; text-align: left; border-radius: 10px; border: 1px solid var(--divider-color);
@@ -262,7 +282,25 @@ const TEXTS = {
     "Volgende stap": "Nächster Schritt",
     "Volgende stap tonen": "Nächsten Schritt anzeigen",
     "Voorraad": "Vorrat",
-    "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Was gerade passiert, der Ladestand, der Preis und der nächste Schritt."
+    "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Was gerade passiert, der Ladestand, der Preis und der nächste Schritt.",
+    "Marstek Goedkoop Laden (berekening)": "Marstek Günstig Laden (Berechnung)",
+    "De rekensom: waarom er wel of niet wordt bijgeladen in een uur.": "Die Rechnung: warum eine Stunde geladen wird oder nicht.",
+    "Uren om uit te kiezen tonen": "Stunden zur Auswahl anzeigen",
+    "Kies een uur": "Stunde wählen",
+    "vandaag": "heute",
+    "morgen": "morgen",
+    "Beste uur in de gepubliceerde prijzen": "Beste Stunde in den veröffentlichten Preisen",
+    "Gekozen uur": "Gewählte Stunde",
+    "Gemiddelde van de {n} duurste uren erna": "Durchschnitt der {n} teuersten Stunden danach",
+    "Waarde na rendement ({pct} %)": "Wert nach Wirkungsgrad ({pct} %)",
+    "− Slijtage van de accu": "− Verschleiß des Akkus",
+    "− Marge": "− Marge",
+    "+ Speling": "+ Toleranz",
+    "Drempel": "Schwelle",
+    "Prijs in dit uur": "Preis in dieser Stunde",
+    "Laden loont: € {x} onder de drempel": "Laden lohnt sich: € {x} unter der Schwelle",
+    "Laden loont niet: € {x} boven de drempel": "Laden lohnt sich nicht: € {x} über der Schwelle",
+    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Nachladen lohnt sich nur, wenn der Preis unter der Schwelle liegt. Die Schwelle ist, was der Strom später wert ist, nach dem Verlust beim Laden und Entladen, dem Verschleiß und der Marge."
   },
   "en": {
     "Marstek Goedkoop Laden (opbrengst)": "Marstek Cheap Charging (gain)",
@@ -343,7 +381,25 @@ const TEXTS = {
     "Volgende stap": "Next step",
     "Volgende stap tonen": "Show next step",
     "Voorraad": "Stock",
-    "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "What is happening now, the state of charge, the price and the next step."
+    "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "What is happening now, the state of charge, the price and the next step.",
+    "Marstek Goedkoop Laden (berekening)": "Marstek Cheap Charging (calculation)",
+    "De rekensom: waarom er wel of niet wordt bijgeladen in een uur.": "The calculation: why an hour is or is not charged.",
+    "Uren om uit te kiezen tonen": "Show hours to choose from",
+    "Kies een uur": "Choose an hour",
+    "vandaag": "today",
+    "morgen": "tomorrow",
+    "Beste uur in de gepubliceerde prijzen": "Best hour in the published prices",
+    "Gekozen uur": "Chosen hour",
+    "Gemiddelde van de {n} duurste uren erna": "Average of the {n} most expensive hours after it",
+    "Waarde na rendement ({pct} %)": "Value after efficiency ({pct} %)",
+    "− Slijtage van de accu": "− Battery wear",
+    "− Marge": "− Margin",
+    "+ Speling": "+ Tolerance",
+    "Drempel": "Threshold",
+    "Prijs in dit uur": "Price in this hour",
+    "Laden loont: € {x} onder de drempel": "Charging pays: € {x} below the threshold",
+    "Laden loont niet: € {x} boven de drempel": "Charging does not pay: € {x} above the threshold",
+    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charging only pays when the price is below the threshold. The threshold is what the power is worth later, after the loss in charging and discharging, the wear and the margin."
   },
   "es": {
     "Marstek Goedkoop Laden (opbrengst)": "Marstek Carga Barata (beneficio)",
@@ -424,7 +480,25 @@ const TEXTS = {
     "Volgende stap": "Siguiente paso",
     "Volgende stap tonen": "Mostrar siguiente paso",
     "Voorraad": "Existencias",
-    "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Qué pasa ahora, el nivel de carga, el precio y el siguiente paso."
+    "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Qué pasa ahora, el nivel de carga, el precio y el siguiente paso.",
+    "Marstek Goedkoop Laden (berekening)": "Marstek Carga Barata (cálculo)",
+    "De rekensom: waarom er wel of niet wordt bijgeladen in een uur.": "El cálculo: por qué se carga o no una hora.",
+    "Uren om uit te kiezen tonen": "Mostrar las horas para elegir",
+    "Kies een uur": "Elegir una hora",
+    "vandaag": "hoy",
+    "morgen": "mañana",
+    "Beste uur in de gepubliceerde prijzen": "Mejor hora en los precios publicados",
+    "Gekozen uur": "Hora elegida",
+    "Gemiddelde van de {n} duurste uren erna": "Media de las {n} horas más caras después",
+    "Waarde na rendement ({pct} %)": "Valor tras el rendimiento ({pct} %)",
+    "− Slijtage van de accu": "− Desgaste de la batería",
+    "− Marge": "− Margen",
+    "+ Speling": "+ Tolerancia",
+    "Drempel": "Umbral",
+    "Prijs in dit uur": "Precio en esta hora",
+    "Laden loont: € {x} onder de drempel": "Cargar compensa: € {x} por debajo del umbral",
+    "Laden loont niet: € {x} boven de drempel": "Cargar no compensa: € {x} por encima del umbral",
+    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Cargar solo compensa si el precio está por debajo del umbral. El umbral es lo que valdrá la energía más tarde, tras la pérdida al cargar y descargar, el desgaste y el margen."
   },
   "fr": {
     "Marstek Goedkoop Laden (opbrengst)": "Marstek Charge économique (gain)",
@@ -505,7 +579,25 @@ const TEXTS = {
     "Volgende stap": "Étape suivante",
     "Volgende stap tonen": "Afficher l'étape suivante",
     "Voorraad": "Stock",
-    "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Ce qui se passe maintenant, le niveau de charge, le prix et l'étape suivante."
+    "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Ce qui se passe maintenant, le niveau de charge, le prix et l'étape suivante.",
+    "Marstek Goedkoop Laden (berekening)": "Marstek Charge économique (calcul)",
+    "De rekensom: waarom er wel of niet wordt bijgeladen in een uur.": "Le calcul : pourquoi une heure est chargée ou non.",
+    "Uren om uit te kiezen tonen": "Afficher les heures à choisir",
+    "Kies een uur": "Choisir une heure",
+    "vandaag": "aujourd'hui",
+    "morgen": "demain",
+    "Beste uur in de gepubliceerde prijzen": "Meilleure heure dans les prix publiés",
+    "Gekozen uur": "Heure choisie",
+    "Gemiddelde van de {n} duurste uren erna": "Moyenne des {n} heures les plus chères ensuite",
+    "Waarde na rendement ({pct} %)": "Valeur après rendement ({pct} %)",
+    "− Slijtage van de accu": "− Usure de la batterie",
+    "− Marge": "− Marge",
+    "+ Speling": "+ Tolérance",
+    "Drempel": "Seuil",
+    "Prijs in dit uur": "Prix à cette heure",
+    "Laden loont: € {x} onder de drempel": "Charger est rentable : € {x} sous le seuil",
+    "Laden loont niet: € {x} boven de drempel": "Charger n'est pas rentable : € {x} au-dessus du seuil",
+    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charger n'est rentable que si le prix est sous le seuil. Le seuil est ce que l'électricité vaudra plus tard, après la perte à la charge et à la décharge, l'usure et la marge."
   },
   "fy": {
     "Marstek Goedkoop Laden (opbrengst)": "Marstek Goedkeap Lade (opbringst)",
@@ -586,7 +678,25 @@ const TEXTS = {
     "Volgende stap": "Folgjende stap",
     "Volgende stap tonen": "Folgjende stap sjen litte",
     "Voorraad": "Foarried",
-    "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Wat der no bart, it laadnivo, de priis en de folgjende stap."
+    "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Wat der no bart, it laadnivo, de priis en de folgjende stap.",
+    "Marstek Goedkoop Laden (berekening)": "Marstek Goedkeap Lade (berekkening)",
+    "De rekensom: waarom er wel of niet wordt bijgeladen in een uur.": "De rekkensom: wêrom in oere wol of net byladen wurdt.",
+    "Uren om uit te kiezen tonen": "Oeren om út te kiezen toane",
+    "Kies een uur": "Kies in oere",
+    "vandaag": "hjoed",
+    "morgen": "moarn",
+    "Beste uur in de gepubliceerde prijzen": "Beste oere yn de publisearre prizen",
+    "Gekozen uur": "Keazen oere",
+    "Gemiddelde van de {n} duurste uren erna": "Gemiddelde fan de {n} djoerste oeren dêrnei",
+    "Waarde na rendement ({pct} %)": "Wearde nei rendemint ({pct} %)",
+    "− Slijtage van de accu": "− Slijtaazje fan de batterij",
+    "− Marge": "− Marzje",
+    "+ Speling": "+ Spielrûmte",
+    "Drempel": "Drompel",
+    "Prijs in dit uur": "Priis yn dizze oere",
+    "Laden loont: € {x} onder de drempel": "Lade lonet: € {x} ûnder de drompel",
+    "Laden loont niet: € {x} boven de drempel": "Lade lonet net: € {x} boppe de drompel",
+    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Byladen lonet allinnich as de priis ûnder de drompel leit. De drompel is wat de stroom letter wurdich is, nei it ferlies by laden en ûntladen, de slijtaazje en de marzje."
   },
   "nb": {
     "Marstek Goedkoop Laden (opbrengst)": "Marstek Billig Lading (gevinst)",
@@ -667,7 +777,25 @@ const TEXTS = {
     "Volgende stap": "Neste trinn",
     "Volgende stap tonen": "Vis neste trinn",
     "Voorraad": "Beholdning",
-    "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Hva som skjer nå, ladenivået, prisen og neste trinn."
+    "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Hva som skjer nå, ladenivået, prisen og neste trinn.",
+    "Marstek Goedkoop Laden (berekening)": "Marstek Billig Lading (beregning)",
+    "De rekensom: waarom er wel of niet wordt bijgeladen in een uur.": "Regnestykket: hvorfor en time lades eller ikke.",
+    "Uren om uit te kiezen tonen": "Vis timer å velge mellom",
+    "Kies een uur": "Velg en time",
+    "vandaag": "i dag",
+    "morgen": "i morgen",
+    "Beste uur in de gepubliceerde prijzen": "Beste time i de publiserte prisene",
+    "Gekozen uur": "Valgt time",
+    "Gemiddelde van de {n} duurste uren erna": "Gjennomsnitt av de {n} dyreste timene etterpå",
+    "Waarde na rendement ({pct} %)": "Verdi etter virkningsgrad ({pct} %)",
+    "− Slijtage van de accu": "− Slitasje på batteriet",
+    "− Marge": "− Margin",
+    "+ Speling": "+ Toleranse",
+    "Drempel": "Terskel",
+    "Prijs in dit uur": "Pris i denne timen",
+    "Laden loont: € {x} onder de drempel": "Lading lønner seg: € {x} under terskelen",
+    "Laden loont niet: € {x} boven de drempel": "Lading lønner seg ikke: € {x} over terskelen",
+    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Lading lønner seg bare når prisen ligger under terskelen. Terskelen er hva strømmen er verdt senere, etter tapet ved lading og utlading, slitasjen og marginen."
   },
   "sv": {
     "Marstek Goedkoop Laden (opbrengst)": "Marstek Billig Laddning (vinst)",
@@ -748,7 +876,25 @@ const TEXTS = {
     "Volgende stap": "Nästa steg",
     "Volgende stap tonen": "Visa nästa steg",
     "Voorraad": "Lager",
-    "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Vad som händer nu, laddningsnivån, priset och nästa steg."
+    "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Vad som händer nu, laddningsnivån, priset och nästa steg.",
+    "Marstek Goedkoop Laden (berekening)": "Marstek Billig Laddning (beräkning)",
+    "De rekensom: waarom er wel of niet wordt bijgeladen in een uur.": "Uträkningen: varför en timme laddas eller inte.",
+    "Uren om uit te kiezen tonen": "Visa timmar att välja mellan",
+    "Kies een uur": "Välj en timme",
+    "vandaag": "idag",
+    "morgen": "imorgon",
+    "Beste uur in de gepubliceerde prijzen": "Bästa timmen i de publicerade priserna",
+    "Gekozen uur": "Vald timme",
+    "Gemiddelde van de {n} duurste uren erna": "Genomsnitt av de {n} dyraste timmarna efteråt",
+    "Waarde na rendement ({pct} %)": "Värde efter verkningsgrad ({pct} %)",
+    "− Slijtage van de accu": "− Batteriets slitage",
+    "− Marge": "− Marginal",
+    "+ Speling": "+ Tolerans",
+    "Drempel": "Tröskel",
+    "Prijs in dit uur": "Pris i den här timmen",
+    "Laden loont: € {x} onder de drempel": "Laddning lönar sig: € {x} under tröskeln",
+    "Laden loont niet: € {x} boven de drempel": "Laddning lönar sig inte: € {x} över tröskeln",
+    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Laddning lönar sig bara när priset ligger under tröskeln. Tröskeln är vad strömmen är värd senare, efter förlusten vid laddning och urladdning, slitaget och marginalen."
   }
 };
 // <texts:end>
@@ -868,6 +1014,7 @@ const FIELD_LABELS = {
   show_soc: "Laadtoestand tonen", show_price: "Prijs nu tonen", show_next: "Volgende stap tonen",
   hours_back: "Uren terug", hours_ahead: "Uren vooruit (0 = tot de laatste bekende prijs)",
   show_values: "Prijzen bij de staven tonen", height: "Hoogte (pixels)",
+  show_hours: "Uren om uit te kiezen tonen",
 };
 const FIELD = {
   entity: { name: "entity", selector: { entity: { domain: "sensor", integration: "marstek_goedkoop_laden" } } },
@@ -1375,6 +1522,109 @@ class MarstekGoedkoopLadenVoorraadCard extends MarstekBaseCard {
   }
 }
 
+class MarstekGoedkoopLadenBerekeningCard extends MarstekBaseCard {
+  static getConfigForm() {
+    return configForm([FIELD.entity, FIELD.title, FIELD.bool("show_hours"), FIELD.bool("notes")]);
+  }
+
+  constructor() {
+    super();
+    this._selected = null; // begin van het gekozen uur (ISO); null = het beste uur
+  }
+
+  getCardSize() {
+    return 5;
+  }
+
+  _pick(rows) {
+    const chosen = rows.find((row) => row.start === this._selected);
+    if (chosen) return { row: chosen, auto: false };
+    const best = rows.reduce((top, row) => (row.drempel - row.prijs > top.drempel - top.prijs ? row : top), rows[0]);
+    return { row: best, auto: true };
+  }
+
+  _dayWord(date) {
+    const today = new Date();
+    const days = Math.round((new Date(date.getFullYear(), date.getMonth(), date.getDate())
+      - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000);
+    return days === 0 ? t("vandaag") : days === 1 ? t("morgen") : date.toLocaleDateString(langCode(), { weekday: "short" });
+  }
+
+  _body(flow) {
+    const b = flow.berekening;
+    if (!b || !Array.isArray(b.uren) || !b.uren.length) return `<div class="empty">${t("Nog geen gegevens beschikbaar.")}</div>`;
+    const { row, auto } = this._pick(b.uren);
+    const euro = (value) => `€ ${number(value, 3)}`;
+    const begin = new Date(row.start);
+    const end = new Date(begin.getTime() + 3600000);
+    const when = `${hourLabel(begin)}:00 – ${hourLabel(end)}:00`;
+    const eta = b.rendement || 0;
+    const value = row.gemiddeld * eta;
+    const wear = (b.afschrijving || 0) * eta;
+    const gap = row.prijs - row.drempel;
+
+    let chips = "";
+    if (this._config.show_hours !== false) {
+      let lastDay = null;
+      chips = `<div class="hours" role="group" aria-label="${escapeHtml(t("Kies een uur"))}">${b.uren.map((item) => {
+        const date = new Date(item.start);
+        const day = date.getDate();
+        const classes = ["hr", item.loont ? "good" : "", item.start === row.start ? "sel" : "", lastDay !== null && day !== lastDay ? "day" : ""];
+        lastDay = day;
+        return `<button class="${classes.filter(Boolean).join(" ")}" data-start="${escapeHtml(item.start)}"
+                  aria-pressed="${item.start === row.start ? "true" : "false"}">${hourLabel(date)}</button>`;
+      }).join("")}</div>`;
+    }
+
+    const top = (row.duurste || []).map(([start, price]) => `${hourLabel(new Date(start))}:00 ${euro(price)}`).join(" · ");
+    const rows = [
+      `<div class="cr"><span>${escapeHtml(t("Gemiddelde van de {n} duurste uren erna", { n: b.top_uren }))}</span><b>${euro(row.gemiddeld)}</b>
+         ${top ? `<span class="sub">${escapeHtml(top)}</span>` : ""}</div>`,
+      `<div class="cr"><span>${escapeHtml(t("Waarde na rendement ({pct} %)", { pct: number(eta * 100, 0) }))}</span><b>${euro(value)}</b></div>`,
+    ];
+    if (wear > 0) rows.push(`<div class="cr"><span>${escapeHtml(t("− Slijtage van de accu"))}</span><b>${euro(wear)}</b></div>`);
+    rows.push(`<div class="cr"><span>${escapeHtml(t("− Marge"))}</span><b>${euro(b.marge || 0)}</b></div>`);
+    if (b.speling) rows.push(`<div class="cr"><span>${escapeHtml(t("+ Speling"))}</span><b>${euro(b.speling)}</b></div>`);
+    rows.push(`<div class="cr sum"><span>${escapeHtml(t("Drempel"))}</span><b>${euro(row.drempel)}</b></div>`);
+    rows.push(`<div class="cr sum"><span>${escapeHtml(t("Prijs in dit uur"))}</span><b>${euro(row.prijs)}</b></div>`);
+
+    const ok = row.loont;
+    const verdict = ok
+      ? t("Laden loont: € {x} onder de drempel", { x: number(Math.abs(gap), 3) })
+      : t("Laden loont niet: € {x} boven de drempel", { x: number(Math.abs(gap), 3) });
+    const note = this._config.notes === false ? "" : `<div class="note">${escapeHtml(t("Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge."))}</div>`;
+    return `${chips}
+      <div class="pick"><b>${when}</b>${escapeHtml(this._dayWord(begin))} · ${escapeHtml(auto ? t("Beste uur in de gepubliceerde prijzen") : t("Gekozen uur"))}</div>
+      <div class="calc">${rows.join("")}</div>
+      <div class="verdict ${ok ? "plus" : "min"}">${escapeHtml(verdict)}</div>${note}`;
+  }
+
+  _render() {
+    const before = this._signature;
+    const strip = this.shadowRoot.querySelector(".hours");
+    const scrolled = strip ? strip.scrollLeft : 0;
+    super._render();
+    if (this._signature === before) return;
+    this.shadowRoot.querySelectorAll(".hr").forEach((button) => {
+      button.addEventListener("click", () => {
+        this._selected = this._selected === button.dataset.start ? null : button.dataset.start;
+        this._signature = null;
+        this._render();
+      });
+    });
+    // Het gekozen uur in beeld; anders blijft de strip staan waar de gebruiker hem liet.
+    const now = this.shadowRoot.querySelector(".hours");
+    const chosen = this.shadowRoot.querySelector(".hr.sel");
+    if (!now || !chosen) return;
+    if (this._centered !== chosen.dataset.start) {
+      this._centered = chosen.dataset.start;
+      now.scrollLeft = chosen.offsetLeft - (now.clientWidth - chosen.offsetWidth) / 2;
+    } else {
+      now.scrollLeft = scrolled;
+    }
+  }
+}
+
 const CARDS = [
   ["marstek-goedkoop-laden-card", MarstekGoedkoopLadenCard, t("Marstek Goedkoop Laden"),
     t("Tijdlijn en controles van het laadplan als stroomschema.")],
@@ -1390,6 +1640,8 @@ const CARDS = [
     t("Prijsgrafiek met de uren waarin wordt bijgeladen of verkocht.")],
   ["marstek-goedkoop-laden-voorraad-card", MarstekGoedkoopLadenVoorraadCard, t("Marstek Goedkoop Laden (voorraad)"),
     t("Bijgeladen voorraad, kostprijs, rendement en afschrijving.")],
+  ["marstek-goedkoop-laden-berekening-card", MarstekGoedkoopLadenBerekeningCard, t("Marstek Goedkoop Laden (berekening)"),
+    t("De rekensom: waarom er wel of niet wordt bijgeladen in een uur.")],
 ];
 
 window.customCards = window.customCards || [];

@@ -676,6 +676,24 @@
   "Volgende stap": "Neste trinn",
   "Volgende stap tonen": "Vis neste trinn",
   "Voorraad": "Beholdning",
-  "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Hva som skjer nå, ladenivået, prisen og neste trinn."
+  "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Hva som skjer nå, ladenivået, prisen og neste trinn.",
+  "Marstek Goedkoop Laden (berekening)": "Marstek Billig Lading (beregning)",
+  "De rekensom: waarom er wel of niet wordt bijgeladen in een uur.": "Regnestykket: hvorfor en time lades eller ikke.",
+  "Uren om uit te kiezen tonen": "Vis timer å velge mellom",
+  "Kies een uur": "Velg en time",
+  "vandaag": "i dag",
+  "morgen": "i morgen",
+  "Beste uur in de gepubliceerde prijzen": "Beste time i de publiserte prisene",
+  "Gekozen uur": "Valgt time",
+  "Gemiddelde van de {n} duurste uren erna": "Gjennomsnitt av de {n} dyreste timene etterpå",
+  "Waarde na rendement ({pct} %)": "Verdi etter virkningsgrad ({pct} %)",
+  "− Slijtage van de accu": "− Slitasje på batteriet",
+  "− Marge": "− Margin",
+  "+ Speling": "+ Toleranse",
+  "Drempel": "Terskel",
+  "Prijs in dit uur": "Pris i denne timen",
+  "Laden loont: € {x} onder de drempel": "Lading lønner seg: € {x} under terskelen",
+  "Laden loont niet: € {x} boven de drempel": "Lading lønner seg ikke: € {x} over terskelen",
+  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Lading lønner seg bare når prisen ligger under terskelen. Terskelen er hva strømmen er verdt senere, etter tapet ved lading og utlading, slitasjen og marginen."
  }
 }

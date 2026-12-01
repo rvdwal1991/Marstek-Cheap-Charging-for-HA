@@ -50,7 +50,7 @@ check that the plan text on the charge plan sensor looks right, then turn it on.
 - **Depreciation.** With a purchase price, the wear per kWh counts in the gain, the sell margin and the break-even of *Hold below cost price*, see [Gain](#gain).
 - **Cost price.** Tracks what the stock in the battery cost and does not discharge it below that price (*Hold below cost price*, *No loss*).
 - **Connection.** LilyGO with ESPHome, a Modbus hub (Elfin EW11 or the Venus E v3 straight over Ethernet) or the *Marstek Venus Modbus* integration, see [Compatibility](#compatibility).
-- **Cards and languages.** Seven dashboard cards that you set up in the GUI, and eight languages.
+- **Cards and languages.** Eight dashboard cards that you set up in the GUI, and eight languages.
 
 ## Quick start
 
@@ -279,7 +279,7 @@ hours. Set it lower and it plans more hours and charges more gently.
 
 ## Dashboard cards
 
-The integration ships seven cards; no resource needs to be added. Refresh the browser after
+The integration ships eight cards; no resource needs to be added. Refresh the browser after
 installing or updating. Every card can be set up in the card editor as well as in YAML, and when
 you leave `entity` out the charge plan sensor is found automatically.
 
@@ -292,6 +292,7 @@ you leave `entity` out the charge plan sensor is found automatically.
 | `custom:marstek-goedkoop-laden-status-card` | What is happening now, the state of charge as a bar, the price now and the next step. |
 | `custom:marstek-goedkoop-laden-prijzen-card` | Price chart without extra cards: the hours with charging, selling and negative prices marked, and a line for now. |
 | `custom:marstek-goedkoop-laden-voorraad-card` | The charged stock, its cost price, the efficiency, the depreciation per kWh and the capacity. |
+| `custom:marstek-goedkoop-laden-berekening-card` | The calculation behind the plan: pick an hour and see the average of the most expensive hours after it, the efficiency, wear and margin, the threshold and whether charging pays. |
 
 ```yaml
 type: custom:marstek-goedkoop-laden-opbrengst-card
@@ -313,6 +314,7 @@ notes: false                                     # hide the note below the card
 | prices | `hours_back`, `hours_ahead` | `2`, `0` | Hours of the past; hours ahead (0 is up to the last known price). |
 | prices | `show_values`, `height` | `false`, `140` | Print the price above each bar (up to 24 bars); height in pixels. |
 | stock | `tiles`, `notes` | all five, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; the note below the card. |
+| calculation | `show_hours`, `notes` | `true` | The hour buttons; the explanation below the card. |
 
 In the flow chart green is a check that passes, red is the check where it stops and dashed is an
 outcome where nothing happens. Plan line in a Markdown card:

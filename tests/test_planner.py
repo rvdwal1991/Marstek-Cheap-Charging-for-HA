@@ -499,3 +499,43 @@ class ZonneverwachtingTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WorthTableTest(unittest.TestCase):
+    """De rekensom op de kaart moet precies hetzelfde zeggen als de beslissing in het plan."""
+
+    def table(self, prices, now, **kw):
+        params = planner.PlanParams(margin=0.03, depreciation=0.0451, **kw)
+        future = [s for s in prices if s.end > at(now)]
+        return future, params, planner.worth_table(future, 0.772, params, at(now))
+
+    def test_zelfde_beslissing_als_het_plan(self):
+        future, params, table = self.table(PRICES_25, "2026-11-25T12:00:00")
+        flags = planner._worth_charging(future, 0.772, params)
+        by_start = {row["start"]: row["loont"] for row in table["uren"]}
+        for slot, flag in zip(future, flags):
+            if slot.start.isoformat() in by_start:
+                self.assertEqual(by_start[slot.start.isoformat()], flag)
+        self.assertTrue(table["uren"])
+
+    def test_som_klopt(self):
+        _, params, table = self.table(PRICES_25, "2026-11-25T12:00:00")
+        for row in table["uren"]:
+            som = 0.772 * row["gemiddeld"] - 0.772 * params.depreciation - params.margin + planner.WORTH_TOLERANCE
+            self.assertAlmostEqual(som, row["drempel"], places=3)
+            self.assertEqual(len(row["duurste"]), params.top_hours)
+            self.assertEqual(row["loont"], row["prijs"] <= row["drempel"])
+
+    def test_vlakke_nacht_loont_niet(self):
+        # Nacht van 34 ct tegenover een piek van ruim 50 ct: na verlies, slijtage en marge te weinig.
+        base = at("2026-12-01T16:00:00")
+        prijzen = [0.4383, 0.4412, 0.4121, 0.388, 0.3567, 0.369, 0.3582, 0.3449, 0.3427, 0.3443, 0.3442,
+                   0.3399, 0.3436, 0.3592, 0.3577, 0.3687, 0.3807, 0.385, 0.3875, 0.3869, 0.3923, 0.3932,
+                   0.4205, 0.4422, 0.4877, 0.5057, 0.5106, 0.505, 0.5014, 0.45, 0.43, 0.4145]
+        slots = [planner.PriceSlot(base + timedelta(hours=i), p) for i, p in enumerate(prijzen)]
+        table = planner.worth_table(slots, 0.772, planner.PlanParams(margin=0.03, depreciation=0.0451), base)
+        nacht = [r for r in table["uren"] if r["start"].startswith("2026-12-02T0")]
+        self.assertTrue(nacht)
+        self.assertFalse(any(r["loont"] for r in nacht))
+        nul = next(r for r in nacht if r["start"].startswith("2026-12-02T00"))
+        self.assertAlmostEqual(nul["drempel"], 0.2953, places=3)

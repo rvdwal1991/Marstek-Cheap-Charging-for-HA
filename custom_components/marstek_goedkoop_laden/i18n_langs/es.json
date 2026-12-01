@@ -676,6 +676,24 @@
   "Volgende stap": "Siguiente paso",
   "Volgende stap tonen": "Mostrar siguiente paso",
   "Voorraad": "Existencias",
-  "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Qué pasa ahora, el nivel de carga, el precio y el siguiente paso."
+  "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Qué pasa ahora, el nivel de carga, el precio y el siguiente paso.",
+  "Marstek Goedkoop Laden (berekening)": "Marstek Carga Barata (cálculo)",
+  "De rekensom: waarom er wel of niet wordt bijgeladen in een uur.": "El cálculo: por qué se carga o no una hora.",
+  "Uren om uit te kiezen tonen": "Mostrar las horas para elegir",
+  "Kies een uur": "Elegir una hora",
+  "vandaag": "hoy",
+  "morgen": "mañana",
+  "Beste uur in de gepubliceerde prijzen": "Mejor hora en los precios publicados",
+  "Gekozen uur": "Hora elegida",
+  "Gemiddelde van de {n} duurste uren erna": "Media de las {n} horas más caras después",
+  "Waarde na rendement ({pct} %)": "Valor tras el rendimiento ({pct} %)",
+  "− Slijtage van de accu": "− Desgaste de la batería",
+  "− Marge": "− Margen",
+  "+ Speling": "+ Tolerancia",
+  "Drempel": "Umbral",
+  "Prijs in dit uur": "Precio en esta hora",
+  "Laden loont: € {x} onder de drempel": "Cargar compensa: € {x} por debajo del umbral",
+  "Laden loont niet: € {x} boven de drempel": "Cargar no compensa: € {x} por encima del umbral",
+  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Cargar solo compensa si el precio está por debajo del umbral. El umbral es lo que valdrá la energía más tarde, tras la pérdida al cargar y descargar, el desgaste y el margen."
  }
 }

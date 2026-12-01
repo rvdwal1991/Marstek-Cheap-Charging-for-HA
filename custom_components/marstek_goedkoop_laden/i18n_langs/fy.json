@@ -676,6 +676,24 @@
   "Volgende stap": "Folgjende stap",
   "Volgende stap tonen": "Folgjende stap sjen litte",
   "Voorraad": "Foarried",
-  "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Wat der no bart, it laadnivo, de priis en de folgjende stap."
+  "Wat er nu gebeurt, de laadtoestand, de prijs en de volgende stap.": "Wat der no bart, it laadnivo, de priis en de folgjende stap.",
+  "Marstek Goedkoop Laden (berekening)": "Marstek Goedkeap Lade (berekkening)",
+  "De rekensom: waarom er wel of niet wordt bijgeladen in een uur.": "De rekkensom: wêrom in oere wol of net byladen wurdt.",
+  "Uren om uit te kiezen tonen": "Oeren om út te kiezen toane",
+  "Kies een uur": "Kies in oere",
+  "vandaag": "hjoed",
+  "morgen": "moarn",
+  "Beste uur in de gepubliceerde prijzen": "Beste oere yn de publisearre prizen",
+  "Gekozen uur": "Keazen oere",
+  "Gemiddelde van de {n} duurste uren erna": "Gemiddelde fan de {n} djoerste oeren dêrnei",
+  "Waarde na rendement ({pct} %)": "Wearde nei rendemint ({pct} %)",
+  "− Slijtage van de accu": "− Slijtaazje fan de batterij",
+  "− Marge": "− Marzje",
+  "+ Speling": "+ Spielrûmte",
+  "Drempel": "Drompel",
+  "Prijs in dit uur": "Priis yn dizze oere",
+  "Laden loont: € {x} onder de drempel": "Lade lonet: € {x} ûnder de drompel",
+  "Laden loont niet: € {x} boven de drempel": "Lade lonet net: € {x} boppe de drompel",
+  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Byladen lonet allinnich as de priis ûnder de drompel leit. De drompel is wat de stroom letter wurdich is, nei it ferlies by laden en ûntladen, de slijtaazje en de marzje."
  }
 }

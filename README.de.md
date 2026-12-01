@@ -50,7 +50,7 @@ prüfe, ob der Plantext des Ladeplan-Sensors stimmig aussieht, und schalte sie d
 - **Abschreibung.** Mit einem Anschaffungspreis zählt der Verschleiß pro kWh im Ertrag, in der Verkaufsmarge und in der Gewinnschwelle von *Halten unter Einstandspreis* mit, siehe [Ertrag](#ertrag).
 - **Einstandspreis.** Verfolgt, was der Vorrat im Akku gekostet hat, und entlädt ihn nicht unter diesem Preis (*Halten unter Einstandspreis*, *Kein Verlust*).
 - **Anschluss.** LilyGO mit ESPHome, ein Modbus-Hub (Elfin EW11 oder die Venus E v3 direkt über Ethernet) oder die Integration *Marstek Venus Modbus*, siehe [Kompatibilität](#kompatibilität).
-- **Karten und Sprachen.** Sieben Dashboard-Karten, die in der GUI eingestellt werden, und acht Sprachen.
+- **Karten und Sprachen.** Acht Dashboard-Karten, die in der GUI eingestellt werden, und acht Sprachen.
 
 ## Schnellstart
 
@@ -278,7 +278,7 @@ Stellst du sie niedriger ein, plant sie mehr Stunden und lädt sanfter.
 
 ## Dashboard-Karten
 
-Die Integration liefert sieben Karten mit; es muss keine Ressource hinzugefügt werden. Aktualisiere den Browser
+Die Integration liefert acht Karten mit; es muss keine Ressource hinzugefügt werden. Aktualisiere den Browser
 nach der Installation oder dem Update. Jede Karte lässt sich im Karteneditor ebenso wie in YAML einrichten, und wenn
 du `entity` weglässt, wird der Ladeplan-Sensor automatisch gefunden.
 
@@ -291,6 +291,7 @@ du `entity` weglässt, wird der Ladeplan-Sensor automatisch gefunden.
 | `custom:marstek-goedkoop-laden-status-card` | Was gerade passiert, der Ladestand als Balken, der Preis jetzt und der nächste Schritt. |
 | `custom:marstek-goedkoop-laden-prijzen-card` | Preisdiagramm ohne zusätzliche Karten: die Stunden mit Laden, Verkaufen und negativen Preisen markiert, dazu eine Linie für jetzt. |
 | `custom:marstek-goedkoop-laden-voorraad-card` | Der geladene Vorrat, sein Einstandspreis, der Wirkungsgrad, die Abschreibung pro kWh und die Kapazität. |
+| `custom:marstek-goedkoop-laden-berekening-card` | Die Rechnung hinter dem Plan: Stunde wählen und sehen, wie hoch der Durchschnitt der teuersten Stunden danach, der Wirkungsgrad, der Verschleiß und die Marge sind, wo die Schwelle liegt und ob sich Laden lohnt. |
 
 ```yaml
 type: custom:marstek-goedkoop-laden-opbrengst-card
@@ -312,6 +313,7 @@ notes: false                                     # Hinweis unter der Karte ausbl
 | Preise | `hours_back`, `hours_ahead` | `2`, `0` | Stunden der Vergangenheit; Stunden im Voraus (0 reicht bis zum letzten bekannten Preis). |
 | Preise | `show_values`, `height` | `false`, `140` | Den Preis über jedem Balken ausgeben (bis zu 24 Balken); Höhe in Pixel. |
 | Vorrat | `tiles`, `notes` | alle fünf, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; der Hinweis unter der Karte. |
+| Berechnung | `show_hours`, `notes` | `true` | Die Stundenschaltflächen; die Erläuterung unter der Karte. |
 
 Im Flussdiagramm ist Grün eine bestandene Prüfung, Rot die Prüfung, an der es endet, und gestrichelt ein
 Ergebnis, bei dem nichts passiert. Planzeile in einer Markdown-Karte:

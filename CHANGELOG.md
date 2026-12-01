@@ -4,6 +4,15 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.27.0 (2026-12-01)
+- **New card: `marstek-goedkoop-laden-berekening-card`** shows the calculation behind the charge
+  decision for one hour: the average of the most expensive hours after it (with those hours), the
+  value after efficiency, minus wear and margin, gives the threshold; the price of the hour is
+  compared with it. Pick an hour with the buttons; by default the best hour in the published prices
+  is shown. It answers "why is there no charging at this price?".
+- The charge plan sensor's `stroomschema` has a new `berekening` part with these numbers. The
+  threshold comes from the same function as the decision itself. No change in behaviour.
+
 ## 1.26.1 (2026-11-26)
 - **Docs:** a *Key points* list under the mode table in all eight READMEs: dynamic prices, negative
   prices, solar forecast with learning, depreciation, cost price, connections, cards and languages.

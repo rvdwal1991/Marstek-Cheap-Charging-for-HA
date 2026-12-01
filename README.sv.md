@@ -50,7 +50,7 @@ integrationen, kontrollera att plantexten på laddningsplanens sensor ser rätt 
 - **Avskrivning.** Med ett inköpspris räknas slitaget per kWh in i vinsten, säljmarginalen och break even-punkten för *Spärr under kostnadspris*, se [Vinst](#vinst).
 - **Kostnadspris.** Håller reda på vad lagret i batteriet kostade och urladdar det inte under det priset (*Spärr under kostnadspris*, *Ingen förlust*).
 - **Anslutning.** LilyGO med ESPHome, en Modbus-hubb (Elfin EW11 eller Venus E v3 direkt via Ethernet) eller integrationen *Marstek Venus Modbus*, se [Kompatibilitet](#kompatibilitet).
-- **Kort och språk.** Sju instrumentpanelskort som ställs in i gränssnittet, och åtta språk.
+- **Kort och språk.** Åtta instrumentpanelskort som ställs in i gränssnittet, och åtta språk.
 
 ## Snabbstart
 
@@ -278,7 +278,7 @@ lägre så planeras fler timmar och laddningen blir mjukare.
 
 ## Instrumentpanelskort
 
-Integrationen levererar sju kort; ingen resurs behöver läggas till. Uppdatera webbläsaren
+Integrationen levererar åtta kort; ingen resurs behöver läggas till. Uppdatera webbläsaren
 efter installation eller uppdatering. Varje kort kan ställas in i kortredigeraren liksom i YAML, och
 om du utelämnar `entity` hittas laddningsplanens sensor automatiskt.
 
@@ -291,6 +291,7 @@ om du utelämnar `entity` hittas laddningsplanens sensor automatiskt.
 | `custom:marstek-goedkoop-laden-status-card` | Vad som händer nu, laddningsnivån som en stapel, priset nu och nästa steg. |
 | `custom:marstek-goedkoop-laden-prijzen-card` | Prisdiagram utan extra kort: timmarna med laddning, försäljning och negativa priser markerade, och en linje för nu. |
 | `custom:marstek-goedkoop-laden-voorraad-card` | Det laddade lagret, dess kostnadspris, verkningsgraden, avskrivningen per kWh och kapaciteten. |
+| `custom:marstek-goedkoop-laden-berekening-card` | Uträkningen bakom planen: välj en timme och se genomsnittet av de dyraste timmarna efteråt, verkningsgraden, slitaget och marginalen, tröskeln och om laddning lönar sig. |
 
 ```yaml
 type: custom:marstek-goedkoop-laden-opbrengst-card
@@ -312,6 +313,7 @@ notes: false                                     # dölj anteckningen under kort
 | priser | `hours_back`, `hours_ahead` | `2`, `0` | Timmar bakåt i tiden; timmar framåt (0 är till det sista kända priset). |
 | priser | `show_values`, `height` | `false`, `140` | Skriv ut priset ovanför varje stapel (upp till 24 staplar); höjd i pixlar. |
 | lager | `tiles`, `notes` | alla fem, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; anteckningen under kortet. |
+| beräkning | `show_hours`, `notes` | `true` | Timknapparna; förklaringen under kortet. |
 
 I flödesschemat är grönt en kontroll som klaras, rött är kontrollen där det stannar och streckat är
 ett utfall där ingenting händer. Planrad i ett Markdown-kort:

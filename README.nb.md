@@ -50,7 +50,7 @@ kontroller at planteksten på ladeplan-sensoren ser riktig ut, og slå den deret
 - **Avskrivning.** Med en kjøpspris teller slitasjen per kWh med i gevinsten, salgsmarginen og break even-punktet for *Tilbakehold under kostpris*, se [Gevinst](#gevinst).
 - **Kostpris.** Holder styr på hva beholdningen i batteriet kostet og utlader den ikke under den prisen (*Tilbakehold under kostpris*, *Ingen tap*).
 - **Tilkobling.** LilyGO med ESPHome, en Modbus-hub (Elfin EW11 eller Venus E v3 direkte over Ethernet) eller integrasjonen *Marstek Venus Modbus*, se [Kompatibilitet](#kompatibilitet).
-- **Kort og språk.** Syv dashbordkort som stilles inn i grensesnittet, og åtte språk.
+- **Kort og språk.** Åtte dashbordkort som stilles inn i grensesnittet, og åtte språk.
 
 ## Hurtigstart
 
@@ -278,7 +278,7 @@ Sett den lavere, så planlegger den flere timer og lader roligere.
 
 ## Dashbordkort
 
-Integrasjonen leverer sju kort; ingen ressurs trenger å legges til. Last nettleseren på nytt
+Integrasjonen leverer åtte kort; ingen ressurs trenger å legges til. Last nettleseren på nytt
 etter installasjon eller oppdatering. Hvert kort kan settes opp i kortredigereren så vel som i YAML, og når
 du utelater `entity`, finnes ladeplan-sensoren automatisk.
 
@@ -291,6 +291,7 @@ du utelater `entity`, finnes ladeplan-sensoren automatisk.
 | `custom:marstek-goedkoop-laden-status-card` | Hva som skjer nå, ladenivået som en søyle, prisen nå og neste trinn. |
 | `custom:marstek-goedkoop-laden-prijzen-card` | Prisdiagram uten ekstra kort: timene med lading, salg og negative priser markert, og en linje for nå. |
 | `custom:marstek-goedkoop-laden-voorraad-card` | Den ladede beholdningen, kostprisen, virkningsgraden, avskrivningen per kWh og kapasiteten. |
+| `custom:marstek-goedkoop-laden-berekening-card` | Regnestykket bak planen: velg en time og se gjennomsnittet av de dyreste timene etterpå, virkningsgraden, slitasjen og marginen, terskelen og om lading lønner seg. |
 
 ```yaml
 type: custom:marstek-goedkoop-laden-opbrengst-card
@@ -312,6 +313,7 @@ notes: false                                     # skjul merknaden under kortet
 | priser | `hours_back`, `hours_ahead` | `2`, `0` | Timer av fortiden; timer fremover (0 er til siste kjente pris). |
 | priser | `show_values`, `height` | `false`, `140` | Skriv prisen over hver søyle (opptil 24 søyler); høyde i piksler. |
 | beholdning | `tiles`, `notes` | alle fem, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; merknaden under kortet. |
+| beregning | `show_hours`, `notes` | `true` | Timeknappene; forklaringen under kortet. |
 
 I flytskjemaet er grønt en kontroll som består, rødt er kontrollen der det stopper, og stiplet er et
 utfall der ingenting skjer. Planlinje i et Markdown-kort:

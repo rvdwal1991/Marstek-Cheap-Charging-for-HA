@@ -161,12 +161,52 @@ def _use_prices(prices: list[PriceSlot], params: PlanParams) -> list[float | Non
 WORTH_TOLERANCE = 0.005
 
 
+def _threshold(use: float, efficiency: float, params: PlanParams) -> float:
+    """De hoogste prijs waarvoor bijladen loont, gegeven de prijs waartegen de stroom wordt gebruikt."""
+    return efficiency * (use - params.depreciation) - params.margin + WORTH_TOLERANCE
+
+
 def _worth_charging(prices: list[PriceSlot], efficiency: float, params: PlanParams) -> list[bool]:
     """Per vak: is de prijs laag genoeg tegenover de dure vakken erna?"""
     return [
-        use is not None and slot.price <= efficiency * (use - params.depreciation) - params.margin + WORTH_TOLERANCE
+        use is not None and slot.price <= _threshold(use, efficiency, params)
         for slot, use in zip(prices, _use_prices(prices, params))
     ]
+
+
+def worth_table(prices: list[PriceSlot], efficiency: float, params: PlanParams, now: datetime) -> dict:
+    """De rekensom achter `_worth_charging`, per vak vanaf nu, voor de kaart.
+
+    Alleen getallen en tijden; de kaart zet de tekst eromheen. De drempel komt uit dezelfde
+    functie als de beslissing zelf, zodat de kaart nooit iets anders zegt dan het plan.
+    """
+    uses = _use_prices(prices, params)
+    slots = []
+    for index, (slot, use) in enumerate(zip(prices, uses)):
+        if use is None or slot.end <= now:
+            continue
+        ahead = sorted(prices[index + 1 : index + 1 + params.lookahead_hours], key=lambda s: -s.price)
+        top = ahead[: params.top_hours]
+        threshold = _threshold(use, efficiency, params)
+        slots.append(
+            {
+                "start": slot.start.isoformat(),
+                "prijs": round(slot.price, 4),
+                "gemiddeld": round(use, 4),
+                "drempel": round(threshold, 4),
+                "loont": slot.price <= threshold,
+                "duurste": [[s.start.isoformat(), round(s.price, 4)] for s in sorted(top, key=lambda s: s.start)],
+            }
+        )
+    return {
+        "rendement": round(efficiency, 3),
+        "afschrijving": round(params.depreciation, 4),
+        "marge": params.margin,
+        "speling": WORTH_TOLERANCE,
+        "top_uren": params.top_hours,
+        "uren_vooruit": params.lookahead_hours,
+        "uren": slots,
+    }
 
 
 # Een of twee uren die net niet goedkoop genoeg zijn, onderbreken het laadvenster niet.
