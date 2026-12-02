@@ -308,8 +308,8 @@ notes: false                                     # Hinweis unter der Karte ausbl
 |---|---|---|---|
 | alle | `entity`, `title` | automatisch gefunden, keiner | Der Ladeplan-Sensor und ein Titel. |
 | Fluss, kompakt | `show_timeline` | `true` | Die Zeitleiste von heute anzeigen. |
-| Fluss, kompakt | `opbrengst` | aus, eine Zeile | Auch den Ertrag anzeigen. |
-| Fluss, kompakt, Schalter | `lanes` | alle fünf | Welche Teile angezeigt werden: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| Fluss, kompakt | `opbrengst` | aus | Auch den Ertrag anzeigen. |
+| Fluss, kompakt, Schalter | `lanes` | keine (nur die Zeitleiste); Schalter: alle fünf | Welche Teile angezeigt werden: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | Ertrag | `tiles` | alle sechs | Beliebige aus `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in dieser Reihenfolge. |
 | Ertrag | `expected_details`, `notes` | `true` | Die Zeilen je Planteil; der Hinweis mit Vorrat, heutiger Ladung und Abschreibung. |
 | Status | `show_soc`, `show_price`, `show_next` | `true` | Der Ladestand-Balken, der Preis jetzt, der nächste Schritt. |

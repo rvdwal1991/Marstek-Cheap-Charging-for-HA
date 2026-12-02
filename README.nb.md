@@ -308,8 +308,8 @@ notes: false                                     # skjul merknaden under kortet
 |---|---|---|---|
 | alle | `entity`, `title` | finnes automatisk, ingen | Ladeplan-sensoren og en tittel. |
 | flyt, kompakt | `show_timeline` | `true` | Vis dagens tidslinje. |
-| flyt, kompakt | `opbrengst` | av, én linje | Vis også gevinsten. |
-| flyt, kompakt, brytere | `lanes` | alle fem | Hvilke deler som vises: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| flyt, kompakt | `opbrengst` | av | Vis også gevinsten. |
+| flyt, kompakt, brytere | `lanes` | ingen (bare tidslinjen); brytere: alle fem | Hvilke deler som vises: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | gevinst | `tiles` | alle seks | Hvilke som helst av `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, i denne rekkefølgen. |
 | gevinst | `expected_details`, `notes` | `true` | Linjene per del av planen; merknaden med beholdning, dagens lading og avskrivning. |
 | status | `show_soc`, `show_price`, `show_next` | `true` | Ladenivå-søylen, prisen nå, neste trinn. |

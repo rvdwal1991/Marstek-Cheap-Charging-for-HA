@@ -308,8 +308,8 @@ notes: false                                     # dölj anteckningen under kort
 |---|---|---|---|
 | alla | `entity`, `title` | hittas automatiskt, ingen | Laddningsplanens sensor och en rubrik. |
 | flöde, kompakt | `show_timeline` | `true` | Visa dagens tidslinje. |
-| flöde, kompakt | `opbrengst` | av, en rad | Visa också vinsten. |
-| flöde, kompakt, brytare | `lanes` | alla fem | Vilka delar som visas: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| flöde, kompakt | `opbrengst` | av | Visa också vinsten. |
+| flöde, kompakt, brytare | `lanes` | inga (bara tidslinjen); brytare: alla fem | Vilka delar som visas: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | vinst | `tiles` | alla sex | Valfria av `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, i denna ordning. |
 | vinst | `expected_details`, `notes` | `true` | Raderna per del av planen; anteckningen med lager, dagens laddning och avskrivning. |
 | status | `show_soc`, `show_price`, `show_next` | `true` | Stapeln för laddningsnivån, priset nu, nästa steg. |

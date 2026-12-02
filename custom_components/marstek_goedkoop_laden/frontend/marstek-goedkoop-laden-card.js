@@ -19,9 +19,9 @@
  * Stroomschema en compact:
  *   opbrengst: true | false      toon ook de opbrengst
  *   show_timeline: true | false  de tijdlijn van vandaag (standaard: aan)
- *   lanes: [bijladen, verkoop, negatief, vasthouden, geen_verlies]   welke onderdelen (standaard: alle)
+ *   lanes: [bijladen, verkoop, negatief, vasthouden, geen_verlies]   welke onderdelen (standaard: geen, alleen de tijdlijn)
  * Schakelaars:
- *   lanes: zoals hierboven
+ *   lanes: zoals hierboven (standaard: alle)
  * Opbrengst:
  *   tiles: [vandaag, week, vorige_week, maand, jaar, verwacht]
  *   expected_details: true | false   regels per onderdeel van het plan (standaard: aan)
@@ -1057,9 +1057,11 @@ function findEntity(hass, wanted) {
   return found || wanted || DEFAULT_ENTITY;
 }
 
-function pickLanes(flow, cfg) {
+// Zonder keuze: de schakelaars tonen alle onderdelen, het stroomschema geen (alleen de tijdlijn).
+function pickLanes(flow, cfg, noneWhenEmpty = false) {
   const all = flow.banen || [];
-  return Array.isArray(cfg.lanes) && cfg.lanes.length ? all.filter((lane) => cfg.lanes.includes(lane.id)) : all;
+  if (Array.isArray(cfg.lanes) && cfg.lanes.length) return all.filter((lane) => cfg.lanes.includes(lane.id));
+  return noneWhenEmpty ? [] : all;
 }
 
 // Instellingen in de visuele editor.
@@ -1079,7 +1081,8 @@ const FIELD = {
     name: "lanes",
     selector: { select: { multiple: true, mode: "list", options: LANE_IDS.map((id) => ({ value: id, label: t(LANE_LABELS[id]) })) } },
   }),
-  bool: (name) => ({ name, selector: { boolean: {} } }),
+  // `on`: de kaart toont het onderdeel standaard; zonder die vermelding zou de schakelaar in de editor 'uit' tonen.
+  bool: (name, on) => ({ name, selector: { boolean: {} }, ...(on ? { default: true } : {}) }),
   number: (name, min, max) => ({ name, selector: { number: { min, max, mode: "box" } } }),
   tiles: (keys, labels) => () => ({
     name: "tiles",
@@ -1167,7 +1170,7 @@ class MarstekBaseCard extends HTMLElement {
 
 class MarstekGoedkoopLadenCard extends MarstekBaseCard {
   static getConfigForm() {
-    return configForm([FIELD.entity, FIELD.title, FIELD.bool("show_timeline"), FIELD.lanes, FIELD.bool("opbrengst")]);
+    return configForm([FIELD.entity, FIELD.title, FIELD.bool("show_timeline", true), FIELD.lanes, FIELD.bool("opbrengst")]);
   }
 
   getCardSize() {
@@ -1183,7 +1186,7 @@ class MarstekGoedkoopLadenCard extends MarstekBaseCard {
   }
 
   _full(flow, clock) {
-    const lanes = pickLanes(flow, this._config).map((lane) => `
+    const lanes = pickLanes(flow, this._config, true).map((lane) => `
       <div class="lane ${lane.aan ? "aan" : "uit"}">
         <div class="head">
           <ha-icon icon="${escapeHtml(lane.icoon || "mdi:help-circle-outline")}"></ha-icon>
@@ -1197,8 +1200,8 @@ class MarstekGoedkoopLadenCard extends MarstekBaseCard {
     const timeline = this._config.show_timeline === false ? "" : `
       <div class="head"><ha-icon icon="mdi:clock-outline"></ha-icon><span>${t("Vandaag")}</span></div>
       ${renderSteps(this._timeline(flow, clock))}`;
-    const divider = timeline || result ? '<div class="divider"></div>' : "";
-    return `${timeline}${result}${divider}<div class="lanes">${lanes}</div>`;
+    const divider = (timeline || result) && lanes ? '<div class="divider"></div>' : "";
+    return `${timeline}${result}${divider}${lanes ? `<div class="lanes">${lanes}</div>` : ""}`;
   }
 
   _compact(flow, clock) {
@@ -1211,7 +1214,7 @@ class MarstekGoedkoopLadenCard extends MarstekBaseCard {
           <div></div>
         </div>`;
     }).join("");
-    const lanes = pickLanes(flow, this._config).map((lane) => {
+    const lanes = pickLanes(flow, this._config, true).map((lane) => {
       const steps = laneSteps(lane);
       const last = steps[steps.length - 1] || { titel: "", detail: "", soort: "eind" };
       const stop = steps.find((item) => item.soort === "stop");
@@ -1223,14 +1226,14 @@ class MarstekGoedkoopLadenCard extends MarstekBaseCard {
           <div class="out ${last.soort === "actie" ? "actie" : ""}">${escapeHtml(lane.aan ? last.titel : t("Uit"))}</div>
         </div>`;
     }).join("");
-    const gain = this._config.opbrengst === false ? "" : renderGainLine(flow.resultaat);
+    const gain = this._config.opbrengst === true ? renderGainLine(flow.resultaat) : "";
     return `${timeline}${timeline ? '<div class="divider"></div>' : ""}${lanes}${gain ? `<div class="divider"></div>${gain}` : ""}`;
   }
 }
 
 class MarstekGoedkoopLadenCompactCard extends MarstekGoedkoopLadenCard {
   static getConfigForm() {
-    return configForm([FIELD.entity, FIELD.title, FIELD.bool("show_timeline"), FIELD.lanes, FIELD.bool("opbrengst")]);
+    return configForm([FIELD.entity, FIELD.title, FIELD.bool("show_timeline", true), FIELD.lanes, FIELD.bool("opbrengst")]);
   }
 
   setConfig(config) {
@@ -1287,7 +1290,7 @@ class MarstekGoedkoopLadenOpbrengstCard extends MarstekBaseCard {
   static getConfigForm() {
     return configForm([
       FIELD.entity, FIELD.title, FIELD.tiles(TILE_KEYS, TILE_LABELS),
-      FIELD.bool("expected_details"), FIELD.bool("notes"),
+      FIELD.bool("expected_details", true), FIELD.bool("notes", true),
     ]);
   }
 }
@@ -1344,7 +1347,7 @@ const STATUS = {
 class MarstekGoedkoopLadenStatusCard extends MarstekBaseCard {
   static getConfigForm() {
     return configForm([
-      FIELD.entity, FIELD.title, FIELD.bool("show_soc"), FIELD.bool("show_price"), FIELD.bool("show_next"),
+      FIELD.entity, FIELD.title, FIELD.bool("show_soc", true), FIELD.bool("show_price", true), FIELD.bool("show_next", true),
     ]);
   }
 
@@ -1584,7 +1587,7 @@ const STOCK_LABELS = {
 
 class MarstekGoedkoopLadenVoorraadCard extends MarstekBaseCard {
   static getConfigForm() {
-    return configForm([FIELD.entity, FIELD.title, FIELD.tiles(STOCK_KEYS, STOCK_LABELS), FIELD.bool("notes")]);
+    return configForm([FIELD.entity, FIELD.title, FIELD.tiles(STOCK_KEYS, STOCK_LABELS), FIELD.bool("notes", true)]);
   }
 
   getCardSize() {
@@ -1611,7 +1614,7 @@ class MarstekGoedkoopLadenVoorraadCard extends MarstekBaseCard {
 
 class MarstekGoedkoopLadenBerekeningCard extends MarstekBaseCard {
   static getConfigForm() {
-    return configForm([FIELD.entity, FIELD.title, FIELD.bool("show_hours"), FIELD.bool("notes")]);
+    return configForm([FIELD.entity, FIELD.title, FIELD.bool("show_hours", true), FIELD.bool("notes", true)]);
   }
 
   constructor() {

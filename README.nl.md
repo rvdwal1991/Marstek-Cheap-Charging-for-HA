@@ -321,8 +321,8 @@ notes: false                                     # verberg de toelichting onder 
 |---|---|---|---|
 | alle | `entity`, `title` | automatisch gevonden, geen | De laadplan-sensor en een titel. |
 | stroomschema, compact | `show_timeline` | `true` | De tijdlijn van vandaag tonen. |
-| stroomschema, compact | `opbrengst` | uit, één regel | Ook de opbrengst tonen. |
-| stroomschema, compact, schakelaars | `lanes` | alle vijf | Welke onderdelen: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| stroomschema, compact | `opbrengst` | uit | Ook de opbrengst tonen. |
+| stroomschema, compact, schakelaars | `lanes` | geen (alleen de tijdlijn); schakelaars: alle vijf | Welke onderdelen: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | opbrengst | `tiles` | alle zes | Kies uit `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in deze volgorde. |
 | opbrengst | `expected_details`, `notes` | `true` | De regels per onderdeel van het plan; de toelichting met voorraad, wat er vandaag is bijgeladen en de afschrijving. |
 | status | `show_soc`, `show_price`, `show_next` | `true` | De laadtoestandbalk, de prijs nu, de volgende stap. |

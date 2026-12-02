@@ -320,8 +320,8 @@ notes: false                                     # hide the note below the card
 |---|---|---|---|
 | all | `entity`, `title` | found automatically, none | The charge plan sensor and a title. |
 | flow, compact | `show_timeline` | `true` | Show today's timeline. |
-| flow, compact | `opbrengst` | off, one line | Also show the gain. |
-| flow, compact, switches | `lanes` | all five | Which parts to show: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| flow, compact | `opbrengst` | off | Also show the gain. |
+| flow, compact, switches | `lanes` | none (timeline only); switches: all five | Which parts to show: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | gain | `tiles` | all six | Any of `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in this order. |
 | gain | `expected_details`, `notes` | `true` | The lines per part of the plan; the note with stock, today's charge and depreciation. |
 | status | `show_soc`, `show_price`, `show_next` | `true` | The state of charge bar, the price now, the next step. |

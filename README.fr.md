@@ -322,8 +322,8 @@ notes: false                                           # masquer la note sous la
 |---|---|---|---|
 | toutes | `entity`, `title` | trouvé automatiquement, aucun | Le capteur du plan de charge et un titre. |
 | flow, compact | `show_timeline` | `true` | Afficher la chronologie du jour. |
-| flow, compact | `opbrengst` | désactivé, une ligne | Afficher aussi le gain. |
-| flow, compact, switches | `lanes` | les cinq | Quelles parties afficher : `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| flow, compact | `opbrengst` | désactivé | Afficher aussi le gain. |
+| flow, compact, switches | `lanes` | aucune (seulement la chronologie) ; switches : les cinq | Quelles parties afficher : `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | gain | `tiles` | les six | Parmi `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, dans cet ordre. |
 | gain | `expected_details`, `notes` | `true` | Les lignes par partie du plan ; la note avec le stock, la charge du jour et l'amortissement. |
 | status | `show_soc`, `show_price`, `show_next` | `true` | La barre du niveau de charge, le prix actuel, l'étape suivante. |

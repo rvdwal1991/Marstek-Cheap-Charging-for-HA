@@ -4,6 +4,13 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.32.0 (2026-12-02)
+- **Behaviour change: flow and compact card.** Without a selection under *Parts* the card now shows
+  only the timeline of today (before: all five parts). The switches card still shows all parts. In
+  the editor the switches now show the real state (*Timeline*, *Show SoC* and the like were shown
+  as off while the part was visible). The compact card no longer shows the gain line unless
+  `opbrengst: true`. Cards that list their `lanes` explicitly are not affected.
+
 ## 1.31.1 (2026-12-02)
 - **Fix: price chart settings.** *Hours back* did nothing, because the price source only provides the
   current hour and later. The integration now remembers the prices of the last 24 hours (also across a
