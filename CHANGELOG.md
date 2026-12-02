@@ -4,6 +4,11 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.33.1 (2026-12-02)
+- **Fix: *Show prices at the bars*** showed nothing when the chart has many bars on a narrow card. The
+  prices now always appear: rotated above the bars, and on every second (or third, ...) bar when
+  the bars are narrower than a rotated number.
+
 ## 1.33.0 (2026-12-02)
 - **Behaviour change: switches and stock card.** Without a selection the switches card now shows only
   *Charge* (before: all five) and the stock card only *Stock* and *Cost price* (before: all five tiles).

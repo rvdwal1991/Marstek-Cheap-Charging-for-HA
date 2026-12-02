@@ -1482,11 +1482,13 @@ class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
     const span = (high - low) || 1;
     const bw = (W - left) / rows.length;
     // Bij smalle staven staan de prijzen gedraaid (verticaal); daar is extra ruimte voor nodig.
-    const rotated = cfg.show_values === true && bw < 30 && bw >= 11;
+    const rotated = cfg.show_values === true && bw < 30;
+    // Zijn de staven nog smaller dan een verticaal getal breed is, dan krijgt alleen elke zoveelste staaf zijn prijs.
+    const valueEvery = rotated ? Math.max(1, Math.ceil(11 / bw)) : 1;
     const top = rotated ? 34 : 16;
     const gap = Math.min(3, bw * 0.15);
     const every = Math.max(1, Math.ceil(26 / bw));
-    const showValues = cfg.show_values === true && bw >= 11;
+    const showValues = cfg.show_values === true;
     const bottom = showValues && low < 0 ? (rotated ? 36 : 30) : 20;
     const y = (value) => top + ((high - value) / span) * (H - top - bottom);
     const labels = {
@@ -1516,7 +1518,7 @@ class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
       // De hele kolom is aan te raken, ook als de staaf zelf laag is.
       hits += `<rect class="hit" data-i="${i}" x="${x.toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}"/>`;
       if (i % every === 0) axis += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle">${hourLabel(row.time)}</text>`;
-      if (showValues) {
+      if (showValues && i % valueEvery === 0) {
         if (rotated) {
           const cx = x + bw / 2 + 3.5;
           const cy = row.prijs >= 0 ? barTop - 3 : barTop + barHeight + 3;
