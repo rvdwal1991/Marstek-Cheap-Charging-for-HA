@@ -244,7 +244,7 @@ def build_flow(
     charge_hours = set(plan.charge_hours)
     sell_hours = set(sell.sell_hours)
     negative_hours = set(c.negative_plan.hours) if c.negative_plan else set()
-    window_start = now - timedelta(hours=3)
+    window_start = now - timedelta(hours=12)
     # Vasthouden: vanaf nu tot de prijs weer boven de kostprijs komt blijft het ontladen geblokkeerd.
     hold_hours = {
         slot.start
@@ -273,7 +273,14 @@ def build_flow(
                     break
                 hold_hours.add(slot.start)
     prices = []
-    for slot in plan.prices:
+    # De prijsbron geeft alleen het heden en de toekomst; de uren daarvoor komen uit het geheugen.
+    first = min((s.start for s in plan.prices), default=None)
+    past = [
+        PriceSlot(start=start, price=price, seconds=seconds)
+        for start, (price, seconds) in sorted(c.price_history.items())
+        if first is not None and start < first
+    ]
+    for slot in [*past, *plan.prices]:
         if slot.end <= window_start:
             continue
         kind = (

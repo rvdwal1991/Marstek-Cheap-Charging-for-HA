@@ -213,6 +213,8 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         self._sell_hours: tuple[datetime, ...] = ()
         # Uur van de dag en prijs van het laatst bekende laadvenster, voor het budgetmodel.
         self._refill_memory: tuple[int, float] | None = None
+        # Prijzen van de afgelopen uren, voor de prijsgrafiek (de prijsbron geeft alleen het heden en de toekomst).
+        self.price_history: dict[datetime, tuple[float, float]] = {}
         self._house_source: str | None = None
         self.inputs: dict[str, Any] = {}
         # Verwachte zonne-opbrengst uit het Energie-dashboard: (uurbegin, Wh).
@@ -282,6 +284,13 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         self._sell_hours = tuple(
             h for h in (moment(v) for v in data.get("sell_hours", [])) if h
         )
+        for item in data.get("price_history") or []:
+            try:
+                start = dt_util.parse_datetime(str(item[0]))
+                if start is not None:
+                    self.price_history[start] = (float(item[1]), float(item[2]))
+            except (TypeError, ValueError, IndexError):
+                continue
         refill = data.get("refill_memory")
         if isinstance(refill, list) and len(refill) == 2:
             self._refill_memory = (int(refill[0]), float(refill[1]))
@@ -312,6 +321,7 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
                 "discharge_limit_before": self._discharge_limit_before,
                 "sell_hours": [h.isoformat() for h in self._sell_hours],
                 "refill_memory": list(self._refill_memory) if self._refill_memory else None,
+                "price_history": [[start.isoformat(), price, seconds] for start, (price, seconds) in sorted(self.price_history.items())],
                 "status": memory.status,
                 "charge_hours": [h.isoformat() for h in memory.charge_hours],
                 "window_end": memory.window_end.isoformat() if memory.window_end else None,
@@ -500,6 +510,21 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         if self.house.sample(dt_util.now(), watts):
             self._save()
 
+    def _remember_prices(self, prices: list[PriceSlot], now: datetime) -> None:
+        """Bewaar de prijzen van de laatste 24 uur: de prijsbron laat verstreken uren los."""
+        changed = False
+        for slot in prices:
+            value = (slot.price, slot.seconds)
+            if self.price_history.get(slot.start) != value:
+                self.price_history[slot.start] = value
+                changed = True
+        cutoff = now - timedelta(hours=24)
+        for start in [s for s in self.price_history if s < cutoff]:
+            del self.price_history[start]
+            changed = True
+        if changed:
+            self._save()
+
     async def _async_update_data(self) -> Plan:
         self._sample_house()
         await self._async_refresh_solar()
@@ -507,6 +532,7 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         inputs = self._read_inputs()
         self.inputs = inputs
         now = dt_util.utcnow()
+        self._remember_prices(inputs["prices"], now)
 
         plan = self._compute_charge_plan(inputs)
         sell = self._compute_sell_plan(plan, inputs, now)

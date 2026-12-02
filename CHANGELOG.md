@@ -4,6 +4,13 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.31.1 (2026-12-02)
+- **Fix: price chart settings.** *Hours back* did nothing, because the price source only provides the
+  current hour and later. The integration now remembers the prices of the last 24 hours (also across a
+  restart), so the chart can show up to 12 hours back (hours already past show only their price).
+  *Show prices at the bars* did nothing on a narrow chart (many bars); the prices now stand rotated
+  above the bars when there is not enough room for horizontal text.
+
 ## 1.31.0 (2026-12-02)
 - **Price chart shows the power per hour**: in every hour with charging, selling or a negative-price
   charge the bar shows the planned power (W or kW), and the details of a touched hour show it next

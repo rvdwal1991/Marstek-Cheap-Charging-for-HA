@@ -458,6 +458,26 @@ class ZonneverwachtingTest(unittest.TestCase):
         self.assertEqual(coordinator._solar_hours, ())
 
 
+class PrijsgeschiedenisTest(unittest.TestCase):
+    def test_verstreken_uren_blijven_bewaard_en_worden_na_24_uur_gewist(self):
+        at("2026-11-11T10:05:00")
+        hass, coordinator = make(50)
+        run(coordinator.async_refresh())
+        now = CLOCK["now"]
+        first = min((slot for slot in coordinator.inputs["prices"] if slot.start <= now < slot.end), key=lambda slot: slot.start)
+        self.assertIn(first.start, coordinator.price_history)
+
+        # Een uur later is het eerste uur uit de prijsbron verdwenen, maar niet uit het geheugen.
+        at("2026-11-11T11:05:00")
+        coordinator.inputs["prices"] = [s for s in coordinator.inputs["prices"] if s.start > first.start]
+        coordinator._remember_prices(coordinator.inputs["prices"], CLOCK["now"])
+        self.assertIn(first.start, coordinator.price_history)
+
+        # Na 24 uur is het weg.
+        coordinator._remember_prices([], first.start + timedelta(hours=25))
+        self.assertNotIn(first.start, coordinator.price_history)
+
+
 class SturingTest(unittest.TestCase):
     def test_sturing_uit_stuurt_niets(self):
         at("2026-11-11T02:05:00")

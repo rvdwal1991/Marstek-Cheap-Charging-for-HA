@@ -189,6 +189,7 @@ const STYLE = `
   .chart .limit.cost { stroke: var(--purple-color, #8e24aa); }
   .chart .limit.sell { stroke: var(--warning-color, #ffa600); }
   .chart text { fill: var(--secondary-text-color); font-size: 11px; }
+  .chart text.rv { font-size: 10px; }
   .chart text.pw { fill: #fff; font-size: 10px; font-weight: 500; pointer-events: none; }
   .chart .zero { stroke: var(--divider-color); stroke-width: 1; }
   .chart .now { stroke: var(--primary-color); stroke-width: 1.5; stroke-dasharray: 3 3; }
@@ -1446,16 +1447,19 @@ class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
 
     // Teken op de echte breedte van de kaart, zodat tekst leesbaar blijft op een telefoon.
     const W = Math.max(260, (this._width || this.clientWidth || 560) - 32);
-    const left = 34, top = 16;
+    const left = 34;
     const H = Math.max(80, Number(cfg.height) || 150);
     const values = rows.map((row) => row.prijs);
     const high = Math.max(0, ...values), low = Math.min(0, ...values);
     const span = (high - low) || 1;
     const bw = (W - left) / rows.length;
+    // Bij smalle staven staan de prijzen gedraaid (verticaal); daar is extra ruimte voor nodig.
+    const rotated = cfg.show_values === true && bw < 30 && bw >= 11;
+    const top = rotated ? 34 : 16;
     const gap = Math.min(3, bw * 0.15);
     const every = Math.max(1, Math.ceil(26 / bw));
-    const showValues = cfg.show_values === true && bw >= 30;
-    const bottom = showValues && low < 0 ? 30 : 20;
+    const showValues = cfg.show_values === true && bw >= 11;
+    const bottom = showValues && low < 0 ? (rotated ? 36 : 30) : 20;
     const y = (value) => top + ((high - value) / span) * (H - top - bottom);
     const labels = {
       laden: t("Bijladen"), verkoop: t("Verkoop"), negatief: t("Negatieve prijs"), negatief_venster: t("Negatieve prijs"),
@@ -1485,8 +1489,14 @@ class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
       hits += `<rect class="hit" data-i="${i}" x="${x.toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}"/>`;
       if (i % every === 0) axis += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle">${hourLabel(row.time)}</text>`;
       if (showValues) {
-        const labelY = row.prijs >= 0 ? barTop - 3 : barTop + barHeight + 11;
-        marks += `<text x="${(x + bw / 2).toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle">${number(row.prijs, 2)}</text>`;
+        if (rotated) {
+          const cx = x + bw / 2 + 3.5;
+          const cy = row.prijs >= 0 ? barTop - 3 : barTop + barHeight + 3;
+          marks += `<text class="rv" transform="rotate(-90 ${cx.toFixed(1)} ${cy.toFixed(1)})" x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" text-anchor="${row.prijs >= 0 ? "start" : "end"}">${number(row.prijs, 2)}</text>`;
+        } else {
+          const labelY = row.prijs >= 0 ? barTop - 3 : barTop + barHeight + 11;
+          marks += `<text x="${(x + bw / 2).toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle">${number(row.prijs, 2)}</text>`;
+        }
       }
     });
     const nowLine = current < 0 ? "" : (() => {
