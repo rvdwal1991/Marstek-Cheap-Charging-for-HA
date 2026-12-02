@@ -4,6 +4,13 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.34.0 (2026-12-02)
+- **Card editor shows what a card does without settings.** The editor of all cards now has its own
+  form: switches that are on by default (*Timeline*, *Show SoC*, *Note* and the like) show as on,
+  and lists show their default as ticked (switches card: *Charge*; stock card: *Stock* and *Cost
+  price*; gain card: all tiles); number fields show their default (hours back 2, height 150). Only
+  what you change ends up in the card configuration. Display of the editor only; the cards behave as before.
+
 ## 1.33.1 (2026-12-02)
 - **Fix: *Show prices at the bars*** showed nothing when the chart has many bars on a narrow card. The
   prices now always appear: rotated above the bars, and on every second (or third, ...) bar when

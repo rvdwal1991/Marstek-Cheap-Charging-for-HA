@@ -1101,16 +1101,19 @@ const FIELD_LABELS = {
 const FIELD = {
   entity: { name: "entity", selector: { entity: { domain: "sensor", integration: "marstek_goedkoop_laden" } } },
   title: { name: "title", selector: { text: {} } },
-  lanes: () => ({
+  // `fallback`: wat de kaart toont zonder keuze; de editor laat dat als aangevinkt zien.
+  lanes: (fallback) => () => ({
     name: "lanes",
     selector: { select: { multiple: true, mode: "list", options: LANE_IDS.map((id) => ({ value: id, label: t(LANE_LABELS[id]) })) } },
+    default: fallback,
   }),
   // `on`: de kaart toont het onderdeel standaard; zonder die vermelding zou de schakelaar in de editor 'uit' tonen.
   bool: (name, on) => ({ name, selector: { boolean: {} }, ...(on ? { default: true } : {}) }),
-  number: (name, min, max) => ({ name, selector: { number: { min, max, mode: "box" } } }),
-  tiles: (keys, labels) => () => ({
+  number: (name, min, max, standard) => ({ name, selector: { number: { min, max, mode: "box" } }, default: standard }),
+  tiles: (keys, labels, fallback) => () => ({
     name: "tiles",
     selector: { select: { multiple: true, mode: "list", options: keys.map((key) => ({ value: key, label: t(labels[key]) })) } },
+    default: fallback,
   }),
 };
 // `labels` vervangt de naam van een veld in deze kaart (bijvoorbeeld om te zeggen wat een lege keuze betekent).
@@ -1121,7 +1124,58 @@ function configForm(fields, labels = {}) {
   };
 }
 
+// De editor: toont wat de kaart zonder instelling doet (schakelaars aan, lijsten aangevinkt), en bewaart alleen wat je wijzigt.
+class MarstekGoedkoopLadenEditor extends HTMLElement {
+  setConfig(config) {
+    this._config = { ...(config || {}) };
+    this._draw();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    if (this._form) this._form.hass = hass;
+  }
+
+  _draw() {
+    const card = customElements.get(String(this._config.type || "").replace(/^custom:/, ""));
+    const spec = card && card.getConfigForm ? card.getConfigForm() : null;
+    if (!spec) return;
+    if (!this._form) {
+      this._form = document.createElement("ha-form");
+      this._form.addEventListener("value-changed", (event) => this._changed(event));
+      this.appendChild(this._form);
+    }
+    const data = {};
+    for (const item of spec.schema) {
+      data[item.name] = this._config[item.name] !== undefined ? this._config[item.name] : item.default;
+    }
+    this._data = data;
+    this._form.hass = this._hass;
+    this._form.schema = spec.schema;
+    this._form.computeLabel = spec.computeLabel;
+    this._form.data = data;
+  }
+
+  _changed(event) {
+    event.stopPropagation();
+    const value = event.detail.value || {};
+    const config = { ...this._config };
+    for (const key of Object.keys(value)) {
+      if (JSON.stringify(value[key]) === JSON.stringify(this._data[key])) continue;
+      if (value[key] === undefined || value[key] === "") delete config[key];
+      else config[key] = value[key];
+    }
+    this._config = config;
+    this._data = { ...this._data, ...value };
+    this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
+  }
+}
+
 class MarstekBaseCard extends HTMLElement {
+  static getConfigElement() {
+    return document.createElement("marstek-goedkoop-laden-editor");
+  }
+
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
@@ -1195,7 +1249,7 @@ class MarstekBaseCard extends HTMLElement {
 
 class MarstekGoedkoopLadenCard extends MarstekBaseCard {
   static getConfigForm() {
-    return configForm([FIELD.entity, FIELD.title, FIELD.bool("show_timeline", true), FIELD.lanes, FIELD.bool("opbrengst")], { lanes: LABEL_LANES_FLOW });
+    return configForm([FIELD.entity, FIELD.title, FIELD.bool("show_timeline", true), FIELD.lanes([]), FIELD.bool("opbrengst")], { lanes: LABEL_LANES_FLOW });
   }
 
   getCardSize() {
@@ -1258,7 +1312,7 @@ class MarstekGoedkoopLadenCard extends MarstekBaseCard {
 
 class MarstekGoedkoopLadenCompactCard extends MarstekGoedkoopLadenCard {
   static getConfigForm() {
-    return configForm([FIELD.entity, FIELD.title, FIELD.bool("show_timeline", true), FIELD.lanes, FIELD.bool("opbrengst")], { lanes: LABEL_LANES_FLOW });
+    return configForm([FIELD.entity, FIELD.title, FIELD.bool("show_timeline", true), FIELD.lanes([]), FIELD.bool("opbrengst")], { lanes: LABEL_LANES_FLOW });
   }
 
   setConfig(config) {
@@ -1314,7 +1368,7 @@ class MarstekGoedkoopLadenOpbrengstCard extends MarstekBaseCard {
 
   static getConfigForm() {
     return configForm([
-      FIELD.entity, FIELD.title, FIELD.tiles(TILE_KEYS, TILE_LABELS),
+      FIELD.entity, FIELD.title, FIELD.tiles(TILE_KEYS, TILE_LABELS, TILE_KEYS),
       FIELD.bool("expected_details", true), FIELD.bool("notes", true),
     ]);
   }
@@ -1322,7 +1376,7 @@ class MarstekGoedkoopLadenOpbrengstCard extends MarstekBaseCard {
 
 class MarstekGoedkoopLadenSchakelaarsCard extends MarstekBaseCard {
   static getConfigForm() {
-    return configForm([FIELD.entity, FIELD.title, FIELD.lanes], { lanes: LABEL_LANES_SWITCHES });
+    return configForm([FIELD.entity, FIELD.title, FIELD.lanes(["bijladen"])], { lanes: LABEL_LANES_SWITCHES });
   }
 
   getCardSize() {
@@ -1422,8 +1476,8 @@ function hourLabel(date) {
 class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
   static getConfigForm() {
     return configForm([
-      FIELD.entity, FIELD.title, FIELD.number("hours_back", 0, 12), FIELD.number("hours_ahead", 0, 72),
-      FIELD.bool("show_values"), FIELD.number("height", 80, 400),
+      FIELD.entity, FIELD.title, FIELD.number("hours_back", 0, 12, 2), FIELD.number("hours_ahead", 0, 72, 0),
+      FIELD.bool("show_values"), FIELD.number("height", 80, 400, 150),
     ]);
   }
 
@@ -1615,7 +1669,7 @@ const STOCK_LABELS = {
 
 class MarstekGoedkoopLadenVoorraadCard extends MarstekBaseCard {
   static getConfigForm() {
-    return configForm([FIELD.entity, FIELD.title, FIELD.tiles(STOCK_KEYS, STOCK_LABELS), FIELD.bool("notes", true)], { tiles: LABEL_STOCK_TILES });
+    return configForm([FIELD.entity, FIELD.title, FIELD.tiles(STOCK_KEYS, STOCK_LABELS, STOCK_DEFAULT), FIELD.bool("notes", true)], { tiles: LABEL_STOCK_TILES });
   }
 
   getCardSize() {
@@ -1761,6 +1815,8 @@ const CARDS = [
   ["marstek-goedkoop-laden-berekening-card", MarstekGoedkoopLadenBerekeningCard, t("Marstek Goedkoop Laden (berekening)"),
     t("De rekensom: waarom er wel of niet wordt bijgeladen in een uur.")],
 ];
+
+if (!customElements.get("marstek-goedkoop-laden-editor")) customElements.define("marstek-goedkoop-laden-editor", MarstekGoedkoopLadenEditor);
 
 window.customCards = window.customCards || [];
 for (const [type, cls, name, description] of CARDS) {
