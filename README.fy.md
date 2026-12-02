@@ -308,13 +308,13 @@ notes: false                                     # ferberch de taljochting ûnde
 | alle | `entity`, `title` | automatysk fûn, gjin | De laadplan-sensor en in titel. |
 | stroomskema, kompakt | `show_timeline` | `true` | De tiidline fan hjoed sjen litte. |
 | stroomskema, kompakt | `opbrengst` | út | Ek de opbringst sjen litte. |
-| stroomskema, kompakt, skeakelers | `lanes` | gjin (allinnich de tiidline); skeakelers: alle fiif | Hokker ûnderdielen sjen litte: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| stroomskema, kompakt, skeakelers | `lanes` | gjin (allinnich de tiidline); skeakelers: `bijladen` | Hokker ûnderdielen sjen litte: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | opbringst | `tiles` | alle seis | Elk fan `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, yn dizze folchoarder. |
 | opbringst | `expected_details`, `notes` | `true` | De rigels per ûnderdiel fan it plan; de taljochting mei foarried, wat der hjoed laden is en de ôfskriuwing. |
 | status | `show_soc`, `show_price`, `show_next` | `true` | De SoC-balke, de priis no, de folgjende stap. |
 | prizen | `hours_back`, `hours_ahead` | `2`, `0` | Oeren fan it ferline; oeren foarút (0 is oant de lêste bekende priis). |
 | prizen | `show_values`, `height` | `false`, `140` | De priis boppe elke balke printsje (oant 24 balken); hichte yn piksels. |
-| foarried | `tiles`, `notes` | alle fiif, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; de taljochting ûnder de kaart. |
+| foarried | `tiles`, `notes` | `voorraad` en `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; de taljochting ûnder de kaart. |
 | berekkening | `show_hours`, `notes` | `true` | De oereknoppen; de taljochting ûnder de kaart. |
 
 Yn it stroomskema is grien in slagge kontrôle, read de kontrôle dêr't it op stopt en streekjes in

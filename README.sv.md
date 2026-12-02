@@ -309,13 +309,13 @@ notes: false                                     # dölj anteckningen under kort
 | alla | `entity`, `title` | hittas automatiskt, ingen | Laddningsplanens sensor och en rubrik. |
 | flöde, kompakt | `show_timeline` | `true` | Visa dagens tidslinje. |
 | flöde, kompakt | `opbrengst` | av | Visa också vinsten. |
-| flöde, kompakt, brytare | `lanes` | inga (bara tidslinjen); brytare: alla fem | Vilka delar som visas: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| flöde, kompakt, brytare | `lanes` | inga (bara tidslinjen); brytare: `bijladen` | Vilka delar som visas: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | vinst | `tiles` | alla sex | Valfria av `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, i denna ordning. |
 | vinst | `expected_details`, `notes` | `true` | Raderna per del av planen; anteckningen med lager, dagens laddning och avskrivning. |
 | status | `show_soc`, `show_price`, `show_next` | `true` | Stapeln för laddningsnivån, priset nu, nästa steg. |
 | priser | `hours_back`, `hours_ahead` | `2`, `0` | Timmar bakåt i tiden; timmar framåt (0 är till det sista kända priset). |
 | priser | `show_values`, `height` | `false`, `140` | Skriv ut priset ovanför varje stapel (upp till 24 staplar); höjd i pixlar. |
-| lager | `tiles`, `notes` | alla fem, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; anteckningen under kortet. |
+| lager | `tiles`, `notes` | `voorraad` och `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; anteckningen under kortet. |
 | beräkning | `show_hours`, `notes` | `true` | Timknapparna; förklaringen under kortet. |
 
 I flödesschemat är grönt en kontroll som klaras, rött är kontrollen där det stannar och streckat är

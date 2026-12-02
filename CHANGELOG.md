@@ -4,6 +4,12 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.33.0 (2026-12-02)
+- **Behaviour change: switches and stock card.** Without a selection the switches card now shows only
+  *Charge* (before: all five) and the stock card only *Stock* and *Cost price* (before: all five tiles).
+  The editor labels say what an empty choice means. Cards that list their `lanes` or `tiles`
+  explicitly are not affected.
+
 ## 1.32.0 (2026-12-02)
 - **Behaviour change: flow and compact card.** Without a selection under *Parts* the card now shows
   only the timeline of today (before: all five parts). The switches card still shows all parts. In

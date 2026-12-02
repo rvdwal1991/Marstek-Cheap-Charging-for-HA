@@ -322,13 +322,13 @@ notes: false                                     # verberg de toelichting onder 
 | alle | `entity`, `title` | automatisch gevonden, geen | De laadplan-sensor en een titel. |
 | stroomschema, compact | `show_timeline` | `true` | De tijdlijn van vandaag tonen. |
 | stroomschema, compact | `opbrengst` | uit | Ook de opbrengst tonen. |
-| stroomschema, compact, schakelaars | `lanes` | geen (alleen de tijdlijn); schakelaars: alle vijf | Welke onderdelen: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| stroomschema, compact, schakelaars | `lanes` | geen (alleen de tijdlijn); schakelaars: `bijladen` | Welke onderdelen: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | opbrengst | `tiles` | alle zes | Kies uit `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in deze volgorde. |
 | opbrengst | `expected_details`, `notes` | `true` | De regels per onderdeel van het plan; de toelichting met voorraad, wat er vandaag is bijgeladen en de afschrijving. |
 | status | `show_soc`, `show_price`, `show_next` | `true` | De laadtoestandbalk, de prijs nu, de volgende stap. |
 | prijzen | `hours_back`, `hours_ahead` | `2`, `0` | Aantal uren terug; aantal uren vooruit (0 is tot de laatste bekende prijs). |
 | prijzen | `show_values`, `height` | `false`, `140` | De prijs boven elke staaf tonen (tot 24 staven); hoogte in pixels. |
-| voorraad | `tiles`, `notes` | alle vijf, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; de toelichting onder de kaart. |
+| voorraad | `tiles`, `notes` | `voorraad` en `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; de toelichting onder de kaart. |
 | berekening | `show_hours`, `notes` | `true` | De uurknoppen; de toelichting onder de kaart. |
 
 In het stroomschema is groen een geslaagde controle, rood de controle waarop het stopt en

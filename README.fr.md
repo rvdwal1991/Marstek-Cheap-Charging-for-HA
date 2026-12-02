@@ -323,13 +323,13 @@ notes: false                                           # masquer la note sous la
 | toutes | `entity`, `title` | trouvé automatiquement, aucun | Le capteur du plan de charge et un titre. |
 | flow, compact | `show_timeline` | `true` | Afficher la chronologie du jour. |
 | flow, compact | `opbrengst` | désactivé | Afficher aussi le gain. |
-| flow, compact, switches | `lanes` | aucune (seulement la chronologie) ; switches : les cinq | Quelles parties afficher : `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| flow, compact, switches | `lanes` | aucune (seulement la chronologie) ; switches : `bijladen` | Quelles parties afficher : `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | gain | `tiles` | les six | Parmi `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, dans cet ordre. |
 | gain | `expected_details`, `notes` | `true` | Les lignes par partie du plan ; la note avec le stock, la charge du jour et l'amortissement. |
 | status | `show_soc`, `show_price`, `show_next` | `true` | La barre du niveau de charge, le prix actuel, l'étape suivante. |
 | prices | `hours_back`, `hours_ahead` | `2`, `0` | Heures passées ; heures à venir (0 correspond au dernier prix connu). |
 | prices | `show_values`, `height` | `false`, `140` | Écrire le prix au-dessus de chaque barre (jusqu'à 24 barres) ; hauteur en pixels. |
-| stock | `tiles`, `notes` | les cinq, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit` ; la note sous la carte. |
+| stock | `tiles`, `notes` | `voorraad` et `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit` ; la note sous la carte. |
 | calcul | `show_hours`, `notes` | `true` | Les boutons d'heure ; l'explication sous la carte. |
 
 Dans le schéma de flux, le vert est un contrôle validé, le rouge est le contrôle où elle s'arrête

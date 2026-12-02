@@ -21,7 +21,7 @@
  *   show_timeline: true | false  de tijdlijn van vandaag (standaard: aan)
  *   lanes: [bijladen, verkoop, negatief, vasthouden, geen_verlies]   welke onderdelen (standaard: geen, alleen de tijdlijn)
  * Schakelaars:
- *   lanes: zoals hierboven (standaard: alle)
+ *   lanes: zoals hierboven (standaard: alleen bijladen)
  * Opbrengst:
  *   tiles: [vandaag, week, vorige_week, maand, jaar, verwacht]
  *   expected_details: true | false   regels per onderdeel van het plan (standaard: aan)
@@ -32,7 +32,7 @@
  *   hours_back: 2 (uren terug), hours_ahead: 0 (uren vooruit, 0 = tot de laatste bekende prijs)
  *   show_values: true | false, height: 140 (pixels)
  * Voorraad:
- *   tiles: [voorraad, kostprijs, rendement, afschrijving, capaciteit]
+ *   tiles: [voorraad, kostprijs, rendement, afschrijving, capaciteit]   (standaard: voorraad en kostprijs)
  */
 const DEFAULT_ENTITY = "sensor.marstek_goedkoop_laden_laadplan";
 
@@ -272,6 +272,9 @@ const TEXTS = {
     "Marstek Goedkoop Laden (voorraad)": "Marstek Günstig Laden (Vorrat)",
     "Negatieve prijs": "Negativer Preis",
     "Onbekend": "Unbekannt",
+    "Onderdelen (leeg = alleen de tijdlijn)": "Teile (leer = nur die Zeitleiste)",
+    "Onderdelen (leeg = alleen Bijladen)": "Teile (leer = nur Nachladen)",
+    "Tegels (leeg = Voorraad en Kostprijs)": "Kacheln (leer = Vorrat und Kostenpreis)",
     "Onderdelen": "Teile",
     "Opbrengst tonen": "Ertrag anzeigen",
     "Prijs nu": "Preis jetzt",
@@ -378,6 +381,9 @@ const TEXTS = {
     "Marstek Goedkoop Laden (voorraad)": "Marstek Cheap Charging (stock)",
     "Negatieve prijs": "Negative price",
     "Onbekend": "Unknown",
+    "Onderdelen (leeg = alleen de tijdlijn)": "Parts (empty = only the timeline)",
+    "Onderdelen (leeg = alleen Bijladen)": "Parts (empty = only Charge)",
+    "Tegels (leeg = Voorraad en Kostprijs)": "Tiles (empty = Stock and Cost price)",
     "Onderdelen": "Parts",
     "Opbrengst tonen": "Show gain",
     "Prijs nu": "Price now",
@@ -484,6 +490,9 @@ const TEXTS = {
     "Marstek Goedkoop Laden (voorraad)": "Marstek Carga Barata (existencias)",
     "Negatieve prijs": "Precio negativo",
     "Onbekend": "Desconocido",
+    "Onderdelen (leeg = alleen de tijdlijn)": "Partes (vacío = solo la cronología)",
+    "Onderdelen (leeg = alleen Bijladen)": "Partes (vacío = solo la recarga)",
+    "Tegels (leeg = Voorraad en Kostprijs)": "Mosaicos (vacío = Reserva y Precio de coste)",
     "Onderdelen": "Partes",
     "Opbrengst tonen": "Mostrar beneficio",
     "Prijs nu": "Precio actual",
@@ -590,6 +599,9 @@ const TEXTS = {
     "Marstek Goedkoop Laden (voorraad)": "Marstek Charge économique (stock)",
     "Negatieve prijs": "Prix négatif",
     "Onbekend": "Inconnu",
+    "Onderdelen (leeg = alleen de tijdlijn)": "Parties (vide = seulement la chronologie)",
+    "Onderdelen (leeg = alleen Bijladen)": "Parties (vide = seulement la recharge)",
+    "Tegels (leeg = Voorraad en Kostprijs)": "Tuiles (vide = Stock et Prix de revient)",
     "Onderdelen": "Parties",
     "Opbrengst tonen": "Afficher le gain",
     "Prijs nu": "Prix actuel",
@@ -696,6 +708,9 @@ const TEXTS = {
     "Marstek Goedkoop Laden (voorraad)": "Marstek Goedkeap Lade (foarried)",
     "Negatieve prijs": "Negative priis",
     "Onbekend": "Ûnbekend",
+    "Onderdelen (leeg = alleen de tijdlijn)": "Ûnderdielen (leech = allinnich de tiidline)",
+    "Onderdelen (leeg = alleen Bijladen)": "Ûnderdielen (leech = allinnich Bylade)",
+    "Tegels (leeg = Voorraad en Kostprijs)": "Tegels (leech = Foarried en Kostpriis)",
     "Onderdelen": "Ûnderdielen",
     "Opbrengst tonen": "Opbringst sjen litte",
     "Prijs nu": "Priis no",
@@ -802,6 +817,9 @@ const TEXTS = {
     "Marstek Goedkoop Laden (voorraad)": "Marstek Billig Lading (beholdning)",
     "Negatieve prijs": "Negativ pris",
     "Onbekend": "Ukjent",
+    "Onderdelen (leeg = alleen de tijdlijn)": "Deler (tom = bare tidslinjen)",
+    "Onderdelen (leeg = alleen Bijladen)": "Deler (tom = bare lading)",
+    "Tegels (leeg = Voorraad en Kostprijs)": "Fliser (tom = Lager og Kostpris)",
     "Onderdelen": "Deler",
     "Opbrengst tonen": "Vis gevinst",
     "Prijs nu": "Pris nå",
@@ -908,6 +926,9 @@ const TEXTS = {
     "Marstek Goedkoop Laden (voorraad)": "Marstek Billig Laddning (lager)",
     "Negatieve prijs": "Negativt pris",
     "Onbekend": "Okänd",
+    "Onderdelen (leeg = alleen de tijdlijn)": "Delar (tomt = bara tidslinjen)",
+    "Onderdelen (leeg = alleen Bijladen)": "Delar (tomt = bara laddning)",
+    "Tegels (leeg = Voorraad en Kostprijs)": "Brickor (tomt = Lager och Kostnadspris)",
     "Onderdelen": "Delar",
     "Opbrengst tonen": "Visa vinst",
     "Prijs nu": "Pris nu",
@@ -1042,6 +1063,9 @@ function renderGainLine(result) {
 }
 
 const LANE_IDS = ["bijladen", "verkoop", "negatief", "vasthouden", "geen_verlies"];
+const LABEL_LANES_FLOW = "Onderdelen (leeg = alleen de tijdlijn)";
+const LABEL_LANES_SWITCHES = "Onderdelen (leeg = alleen Bijladen)";
+const LABEL_STOCK_TILES = "Tegels (leeg = Voorraad en Kostprijs)";
 const LANE_LABELS = {
   bijladen: "Bijladen", verkoop: "Verkoop", negatief: "Negatieve prijs",
   vasthouden: "Vasthouden", geen_verlies: "Geen verlies",
@@ -1057,11 +1081,11 @@ function findEntity(hass, wanted) {
   return found || wanted || DEFAULT_ENTITY;
 }
 
-// Zonder keuze: de schakelaars tonen alle onderdelen, het stroomschema geen (alleen de tijdlijn).
-function pickLanes(flow, cfg, noneWhenEmpty = false) {
+// Zonder keuze geldt `fallback`: het stroomschema toont geen onderdelen (alleen de tijdlijn), de schakelaars alleen Bijladen.
+function pickLanes(flow, cfg, fallback = null) {
   const all = flow.banen || [];
-  if (Array.isArray(cfg.lanes) && cfg.lanes.length) return all.filter((lane) => cfg.lanes.includes(lane.id));
-  return noneWhenEmpty ? [] : all;
+  const chosen = Array.isArray(cfg.lanes) && cfg.lanes.length ? cfg.lanes : fallback;
+  return chosen ? all.filter((lane) => chosen.includes(lane.id)) : all;
 }
 
 // Instellingen in de visuele editor.
@@ -1089,10 +1113,11 @@ const FIELD = {
     selector: { select: { multiple: true, mode: "list", options: keys.map((key) => ({ value: key, label: t(labels[key]) })) } },
   }),
 };
-function configForm(fields) {
+// `labels` vervangt de naam van een veld in deze kaart (bijvoorbeeld om te zeggen wat een lege keuze betekent).
+function configForm(fields, labels = {}) {
   return {
     schema: fields.map((field) => (typeof field === "function" ? field() : field)),
-    computeLabel: (schema) => t(FIELD_LABELS[schema.name] || schema.name),
+    computeLabel: (schema) => t(labels[schema.name] || FIELD_LABELS[schema.name] || schema.name),
   };
 }
 
@@ -1170,7 +1195,7 @@ class MarstekBaseCard extends HTMLElement {
 
 class MarstekGoedkoopLadenCard extends MarstekBaseCard {
   static getConfigForm() {
-    return configForm([FIELD.entity, FIELD.title, FIELD.bool("show_timeline", true), FIELD.lanes, FIELD.bool("opbrengst")]);
+    return configForm([FIELD.entity, FIELD.title, FIELD.bool("show_timeline", true), FIELD.lanes, FIELD.bool("opbrengst")], { lanes: LABEL_LANES_FLOW });
   }
 
   getCardSize() {
@@ -1186,7 +1211,7 @@ class MarstekGoedkoopLadenCard extends MarstekBaseCard {
   }
 
   _full(flow, clock) {
-    const lanes = pickLanes(flow, this._config, true).map((lane) => `
+    const lanes = pickLanes(flow, this._config, []).map((lane) => `
       <div class="lane ${lane.aan ? "aan" : "uit"}">
         <div class="head">
           <ha-icon icon="${escapeHtml(lane.icoon || "mdi:help-circle-outline")}"></ha-icon>
@@ -1214,7 +1239,7 @@ class MarstekGoedkoopLadenCard extends MarstekBaseCard {
           <div></div>
         </div>`;
     }).join("");
-    const lanes = pickLanes(flow, this._config, true).map((lane) => {
+    const lanes = pickLanes(flow, this._config, []).map((lane) => {
       const steps = laneSteps(lane);
       const last = steps[steps.length - 1] || { titel: "", detail: "", soort: "eind" };
       const stop = steps.find((item) => item.soort === "stop");
@@ -1233,7 +1258,7 @@ class MarstekGoedkoopLadenCard extends MarstekBaseCard {
 
 class MarstekGoedkoopLadenCompactCard extends MarstekGoedkoopLadenCard {
   static getConfigForm() {
-    return configForm([FIELD.entity, FIELD.title, FIELD.bool("show_timeline", true), FIELD.lanes, FIELD.bool("opbrengst")]);
+    return configForm([FIELD.entity, FIELD.title, FIELD.bool("show_timeline", true), FIELD.lanes, FIELD.bool("opbrengst")], { lanes: LABEL_LANES_FLOW });
   }
 
   setConfig(config) {
@@ -1297,7 +1322,7 @@ class MarstekGoedkoopLadenOpbrengstCard extends MarstekBaseCard {
 
 class MarstekGoedkoopLadenSchakelaarsCard extends MarstekBaseCard {
   static getConfigForm() {
-    return configForm([FIELD.entity, FIELD.title, FIELD.lanes]);
+    return configForm([FIELD.entity, FIELD.title, FIELD.lanes], { lanes: LABEL_LANES_SWITCHES });
   }
 
   getCardSize() {
@@ -1309,7 +1334,7 @@ class MarstekGoedkoopLadenSchakelaarsCard extends MarstekBaseCard {
   }
 
   _body(flow) {
-    const chips = pickLanes(flow, this._config).map((lane) => `
+    const chips = pickLanes(flow, this._config, ["bijladen"]).map((lane) => `
       <button class="chip ${lane.aan ? "on" : ""}" data-id="${escapeHtml(lane.id)}" ${lane.schakelaar ? "" : "disabled"}
               aria-pressed="${lane.aan ? "true" : "false"}"
               aria-label="${escapeHtml(lane.titel)}: ${lane.aan ? t("aan") : t("uit")}">
@@ -1580,6 +1605,7 @@ class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
 }
 
 const STOCK_KEYS = ["voorraad", "kostprijs", "rendement", "afschrijving", "capaciteit"];
+const STOCK_DEFAULT = ["voorraad", "kostprijs"];
 const STOCK_LABELS = {
   voorraad: "Voorraad", kostprijs: "Kostprijs", rendement: "Rendement",
   afschrijving: "Afschrijving per kWh", capaciteit: "Capaciteit",
@@ -1587,7 +1613,7 @@ const STOCK_LABELS = {
 
 class MarstekGoedkoopLadenVoorraadCard extends MarstekBaseCard {
   static getConfigForm() {
-    return configForm([FIELD.entity, FIELD.title, FIELD.tiles(STOCK_KEYS, STOCK_LABELS), FIELD.bool("notes", true)]);
+    return configForm([FIELD.entity, FIELD.title, FIELD.tiles(STOCK_KEYS, STOCK_LABELS), FIELD.bool("notes", true)], { tiles: LABEL_STOCK_TILES });
   }
 
   getCardSize() {
@@ -1604,7 +1630,7 @@ class MarstekGoedkoopLadenVoorraadCard extends MarstekBaseCard {
       afschrijving: `€ ${number(o.afschrijving_per_kwh || 0, 3)}`,
       capaciteit: `${number(o.capaciteit_kwh || 0, 2)} kWh`,
     };
-    const wanted = Array.isArray(this._config.tiles) ? this._config.tiles : STOCK_KEYS;
+    const wanted = Array.isArray(this._config.tiles) && this._config.tiles.length ? this._config.tiles : STOCK_DEFAULT;
     const tiles = wanted.filter((key) => STOCK_LABELS[key])
       .map((key) => `<div class="tile"><small>${t(STOCK_LABELS[key])}</small><b>${values[key]}</b></div>`).join("");
     const note = this._config.notes === false ? "" : `<div class="note">${escapeHtml(t("Boven de kostprijs levert gebruiken of verkopen winst op, eronder verlies."))}</div>`;

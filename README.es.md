@@ -319,13 +319,13 @@ notes: false                                          # oculta la nota bajo la t
 | todas | `entity`, `title` | automático, ninguno | El sensor del plan de carga y un título. |
 | flujo, compacta | `show_timeline` | `true` | Mostrar la cronología de hoy. |
 | flujo, compacta | `opbrengst` | no | Mostrar también el beneficio. |
-| flujo, compacta, interruptores | `lanes` | ninguna (solo la cronología); interruptores: las cinco | Qué partes mostrar: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| flujo, compacta, interruptores | `lanes` | ninguna (solo la cronología); interruptores: `bijladen` | Qué partes mostrar: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | beneficio | `tiles` | las seis | Cualquiera de `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, en este orden. |
 | beneficio | `expected_details`, `notes` | `true` | Las líneas por parte del plan; la nota con existencias, carga de hoy y amortización. |
 | estado | `show_soc`, `show_price`, `show_next` | `true` | La barra del nivel de carga, el precio actual, el siguiente paso. |
 | precios | `hours_back`, `hours_ahead` | `2`, `0` | Horas del pasado; horas por delante (0 es hasta el último precio conocido). |
 | precios | `show_values`, `height` | `false`, `140` | Escribir el precio sobre cada barra (hasta 24 barras); altura en píxeles. |
-| existencias | `tiles`, `notes` | las cinco, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; la nota bajo la tarjeta. |
+| existencias | `tiles`, `notes` | `voorraad` y `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; la nota bajo la tarjeta. |
 | cálculo | `show_hours`, `notes` | `true` | Los botones de hora; la explicación bajo la tarjeta. |
 
 En el diagrama de flujo el verde es una comprobación que se supera, el rojo es la comprobación

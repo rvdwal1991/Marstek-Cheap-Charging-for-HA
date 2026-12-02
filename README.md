@@ -321,13 +321,13 @@ notes: false                                     # hide the note below the card
 | all | `entity`, `title` | found automatically, none | The charge plan sensor and a title. |
 | flow, compact | `show_timeline` | `true` | Show today's timeline. |
 | flow, compact | `opbrengst` | off | Also show the gain. |
-| flow, compact, switches | `lanes` | none (timeline only); switches: all five | Which parts to show: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| flow, compact, switches | `lanes` | none (timeline only); switches: `bijladen` | Which parts to show: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | gain | `tiles` | all six | Any of `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in this order. |
 | gain | `expected_details`, `notes` | `true` | The lines per part of the plan; the note with stock, today's charge and depreciation. |
 | status | `show_soc`, `show_price`, `show_next` | `true` | The state of charge bar, the price now, the next step. |
 | prices | `hours_back`, `hours_ahead` | `2`, `0` | Hours of the past; hours ahead (0 is up to the last known price). |
 | prices | `show_values`, `height` | `false`, `140` | Print the price above each bar (up to 24 bars); height in pixels. |
-| stock | `tiles`, `notes` | all five, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; the note below the card. |
+| stock | `tiles`, `notes` | `voorraad` and `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; the note below the card. |
 | calculation | `show_hours`, `notes` | `true` | The hour buttons; the explanation below the card. |
 
 In the flow chart green is a check that passes, red is the check where it stops and dashed is an
