@@ -693,6 +693,12 @@
   "Drempel": "Schwelle",
   "Prijs in dit uur": "Preis in dieser Stunde",
   "Laden loont: € {x} onder de drempel": "Laden lohnt sich: € {x} unter der Schwelle",
+  "Verkoopdrempel": "Verkaufsschwelle",
+  "Gelijk aan de kostprijs": "Gleich dem Einstandspreis",
+  "€ {x} onder de kostprijs": "€ {x} unter dem Einstandspreis",
+  "€ {x} boven de kostprijs": "€ {x} über dem Einstandspreis",
+  "Boven de verkoopdrempel": "Über der Verkaufsschwelle",
+  "Onder de verkoopdrempel": "Unter der Verkaufsschwelle",
   "Laden loont niet: € {x} boven de drempel": "Laden lohnt sich nicht: € {x} über der Schwelle",
   "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Nachladen lohnt sich nur, wenn der Preis unter der Schwelle liegt. Die Schwelle ist, was der Strom später wert ist, nach dem Verlust beim Laden und Entladen, dem Verschleiß und der Marge."
  }

@@ -697,6 +697,12 @@
   "Drempel": "Threshold",
   "Prijs in dit uur": "Price in this hour",
   "Laden loont: € {x} onder de drempel": "Charging pays: € {x} below the threshold",
+  "Verkoopdrempel": "Selling threshold",
+  "Gelijk aan de kostprijs": "Equal to the cost price",
+  "€ {x} onder de kostprijs": "€ {x} below the cost price",
+  "€ {x} boven de kostprijs": "€ {x} above the cost price",
+  "Boven de verkoopdrempel": "Above the selling threshold",
+  "Onder de verkoopdrempel": "Below the selling threshold",
   "Laden loont niet: € {x} boven de drempel": "Charging does not pay: € {x} above the threshold",
   "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charging only pays when the price is below the threshold. The threshold is what the power is worth later, after the loss in charging and discharging, the wear and the margin."
  }

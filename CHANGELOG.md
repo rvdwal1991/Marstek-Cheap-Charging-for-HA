@@ -4,6 +4,14 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.28.0 (2026-12-02)
+- **Price chart shows more**: hours where discharging is held (price below the cost price of the
+  charged stock) are now coloured purple, next to charging, selling and negative price. Dashed lines
+  mark the cost price and the selling threshold, and the details of a touched hour say how far its
+  price is below or above them.
+- The charge plan sensor's `stroomschema` has a new `grenzen` part (`kostprijs`, `verkoop`) and the
+  `prijzen` rows can have the kind `vasthouden`. Display only; no change in behaviour.
+
 ## 1.27.0 (2026-12-01)
 - **New card: `marstek-goedkoop-laden-berekening-card`** shows the calculation behind the charge
   decision for one hour: the average of the most expensive hours after it (with those hours), the

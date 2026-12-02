@@ -693,6 +693,12 @@
   "Drempel": "Tröskel",
   "Prijs in dit uur": "Pris i den här timmen",
   "Laden loont: € {x} onder de drempel": "Laddning lönar sig: € {x} under tröskeln",
+  "Verkoopdrempel": "Försäljningströskel",
+  "Gelijk aan de kostprijs": "Lika med kostnadspriset",
+  "€ {x} onder de kostprijs": "€ {x} under kostnadspriset",
+  "€ {x} boven de kostprijs": "€ {x} över kostnadspriset",
+  "Boven de verkoopdrempel": "Över försäljningströskeln",
+  "Onder de verkoopdrempel": "Under försäljningströskeln",
   "Laden loont niet: € {x} boven de drempel": "Laddning lönar sig inte: € {x} över tröskeln",
   "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Laddning lönar sig bara när priset ligger under tröskeln. Tröskeln är vad strömmen är värd senare, efter förlusten vid laddning och urladdning, slitaget och marginalen."
  }

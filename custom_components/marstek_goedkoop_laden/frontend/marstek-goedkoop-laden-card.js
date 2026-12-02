@@ -184,6 +184,10 @@ const STYLE = `
   .chart .b.verkoop { fill: var(--warning-color, #ffa600); opacity: 1; }
   .chart .b.negatief { fill: var(--info-color, #039be5); opacity: 1; }
   .chart .b.negatief_venster { fill: var(--info-color, #039be5); opacity: 0.45; }
+  .chart .b.vasthouden { fill: var(--purple-color, #8e24aa); opacity: 0.85; }
+  .chart .limit { stroke-width: 1.5; stroke-dasharray: 5 3; fill: none; }
+  .chart .limit.cost { stroke: var(--purple-color, #8e24aa); }
+  .chart .limit.sell { stroke: var(--warning-color, #ffa600); }
   .chart text { fill: var(--secondary-text-color); font-size: 11px; }
   .chart .zero { stroke: var(--divider-color); stroke-width: 1; }
   .chart .now { stroke: var(--primary-color); stroke-width: 1.5; stroke-dasharray: 3 3; }
@@ -299,6 +303,12 @@ const TEXTS = {
     "Drempel": "Schwelle",
     "Prijs in dit uur": "Preis in dieser Stunde",
     "Laden loont: € {x} onder de drempel": "Laden lohnt sich: € {x} unter der Schwelle",
+    "Verkoopdrempel": "Verkaufsschwelle",
+    "Gelijk aan de kostprijs": "Gleich dem Einstandspreis",
+    "€ {x} onder de kostprijs": "€ {x} unter dem Einstandspreis",
+    "€ {x} boven de kostprijs": "€ {x} über dem Einstandspreis",
+    "Boven de verkoopdrempel": "Über der Verkaufsschwelle",
+    "Onder de verkoopdrempel": "Unter der Verkaufsschwelle",
     "Laden loont niet: € {x} boven de drempel": "Laden lohnt sich nicht: € {x} über der Schwelle",
     "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Nachladen lohnt sich nur, wenn der Preis unter der Schwelle liegt. Die Schwelle ist, was der Strom später wert ist, nach dem Verlust beim Laden und Entladen, dem Verschleiß und der Marge."
   },
@@ -398,6 +408,12 @@ const TEXTS = {
     "Drempel": "Threshold",
     "Prijs in dit uur": "Price in this hour",
     "Laden loont: € {x} onder de drempel": "Charging pays: € {x} below the threshold",
+    "Verkoopdrempel": "Selling threshold",
+    "Gelijk aan de kostprijs": "Equal to the cost price",
+    "€ {x} onder de kostprijs": "€ {x} below the cost price",
+    "€ {x} boven de kostprijs": "€ {x} above the cost price",
+    "Boven de verkoopdrempel": "Above the selling threshold",
+    "Onder de verkoopdrempel": "Below the selling threshold",
     "Laden loont niet: € {x} boven de drempel": "Charging does not pay: € {x} above the threshold",
     "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charging only pays when the price is below the threshold. The threshold is what the power is worth later, after the loss in charging and discharging, the wear and the margin."
   },
@@ -497,6 +513,12 @@ const TEXTS = {
     "Drempel": "Umbral",
     "Prijs in dit uur": "Precio en esta hora",
     "Laden loont: € {x} onder de drempel": "Cargar compensa: € {x} por debajo del umbral",
+    "Verkoopdrempel": "Umbral de venta",
+    "Gelijk aan de kostprijs": "Igual al precio de coste",
+    "€ {x} onder de kostprijs": "€ {x} por debajo del precio de coste",
+    "€ {x} boven de kostprijs": "€ {x} por encima del precio de coste",
+    "Boven de verkoopdrempel": "Por encima del umbral de venta",
+    "Onder de verkoopdrempel": "Por debajo del umbral de venta",
     "Laden loont niet: € {x} boven de drempel": "Cargar no compensa: € {x} por encima del umbral",
     "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Cargar solo compensa si el precio está por debajo del umbral. El umbral es lo que valdrá la energía más tarde, tras la pérdida al cargar y descargar, el desgaste y el margen."
   },
@@ -596,6 +618,12 @@ const TEXTS = {
     "Drempel": "Seuil",
     "Prijs in dit uur": "Prix à cette heure",
     "Laden loont: € {x} onder de drempel": "Charger est rentable : € {x} sous le seuil",
+    "Verkoopdrempel": "Seuil de vente",
+    "Gelijk aan de kostprijs": "Égal au prix de revient",
+    "€ {x} onder de kostprijs": "€ {x} sous le prix de revient",
+    "€ {x} boven de kostprijs": "€ {x} au-dessus du prix de revient",
+    "Boven de verkoopdrempel": "Au-dessus du seuil de vente",
+    "Onder de verkoopdrempel": "Sous le seuil de vente",
     "Laden loont niet: € {x} boven de drempel": "Charger n'est pas rentable : € {x} au-dessus du seuil",
     "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charger n'est rentable que si le prix est sous le seuil. Le seuil est ce que l'électricité vaudra plus tard, après la perte à la charge et à la décharge, l'usure et la marge."
   },
@@ -695,6 +723,12 @@ const TEXTS = {
     "Drempel": "Drompel",
     "Prijs in dit uur": "Priis yn dizze oere",
     "Laden loont: € {x} onder de drempel": "Lade lonet: € {x} ûnder de drompel",
+    "Verkoopdrempel": "Ferkeapdrompel",
+    "Gelijk aan de kostprijs": "Gelyk oan de kostpriis",
+    "€ {x} onder de kostprijs": "€ {x} ûnder de kostpriis",
+    "€ {x} boven de kostprijs": "€ {x} boppe de kostpriis",
+    "Boven de verkoopdrempel": "Boppe de ferkeapdrompel",
+    "Onder de verkoopdrempel": "Ûnder de ferkeapdrompel",
     "Laden loont niet: € {x} boven de drempel": "Lade lonet net: € {x} boppe de drompel",
     "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Byladen lonet allinnich as de priis ûnder de drompel leit. De drompel is wat de stroom letter wurdich is, nei it ferlies by laden en ûntladen, de slijtaazje en de marzje."
   },
@@ -794,6 +828,12 @@ const TEXTS = {
     "Drempel": "Terskel",
     "Prijs in dit uur": "Pris i denne timen",
     "Laden loont: € {x} onder de drempel": "Lading lønner seg: € {x} under terskelen",
+    "Verkoopdrempel": "Salgsterskel",
+    "Gelijk aan de kostprijs": "Lik kostprisen",
+    "€ {x} onder de kostprijs": "€ {x} under kostprisen",
+    "€ {x} boven de kostprijs": "€ {x} over kostprisen",
+    "Boven de verkoopdrempel": "Over salgsterskelen",
+    "Onder de verkoopdrempel": "Under salgsterskelen",
     "Laden loont niet: € {x} boven de drempel": "Lading lønner seg ikke: € {x} over terskelen",
     "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Lading lønner seg bare når prisen ligger under terskelen. Terskelen er hva strømmen er verdt senere, etter tapet ved lading og utlading, slitasjen og marginen."
   },
@@ -893,6 +933,12 @@ const TEXTS = {
     "Drempel": "Tröskel",
     "Prijs in dit uur": "Pris i den här timmen",
     "Laden loont: € {x} onder de drempel": "Laddning lönar sig: € {x} under tröskeln",
+    "Verkoopdrempel": "Försäljningströskel",
+    "Gelijk aan de kostprijs": "Lika med kostnadspriset",
+    "€ {x} onder de kostprijs": "€ {x} under kostnadspriset",
+    "€ {x} boven de kostprijs": "€ {x} över kostnadspriset",
+    "Boven de verkoopdrempel": "Över försäljningströskeln",
+    "Onder de verkoopdrempel": "Under försäljningströskeln",
     "Laden loont niet: € {x} boven de drempel": "Laddning lönar sig inte: € {x} över tröskeln",
     "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Laddning lönar sig bara när priset ligger under tröskeln. Tröskeln är vad strömmen är värd senare, efter förlusten vid laddning och urladdning, slitaget och marginalen."
   }
@@ -1404,7 +1450,11 @@ class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
     const y = (value) => top + ((high - value) / span) * (H - top - bottom);
     const labels = {
       laden: t("Bijladen"), verkoop: t("Verkoop"), negatief: t("Negatieve prijs"), negatief_venster: t("Negatieve prijs"),
+      vasthouden: t("Vasthouden"),
     };
+    const limits = flow.grenzen || {};
+    const costLine = Number.isFinite(limits.kostprijs) ? limits.kostprijs : null;
+    const sellLine = Number.isFinite(limits.verkoop) ? limits.verkoop : null;
 
     const current = rows.findIndex((row) => row.time.getTime() <= now && now < row.time.getTime() + HOUR);
     let chosen = rows.findIndex((row) => row.time.getTime() === this._selected);
@@ -1434,27 +1484,37 @@ class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
       <text x="${left - 5}" y="${(y(high) + 4).toFixed(1)}" text-anchor="end">${number(high, 2)}</text>
       ${low < 0 ? `<text x="${left - 5}" y="${(H - bottom).toFixed(1)}" text-anchor="end">${number(low, 2)}</text>` : ""}
       <text x="${left - 5}" y="${(y(0) + 4).toFixed(1)}" text-anchor="end">0</text>`;
-    const kinds = ["laden", "verkoop", "negatief"].filter((kind) => rows.some((row) => row.soort === kind || (kind === "negatief" && row.soort === "negatief_venster")));
-    const swatch = { laden: "var(--success-color, #43a047)", verkoop: "var(--warning-color, #ffa600)", negatief: "var(--info-color, #039be5)" };
+    // Horizontale lijnen alleen tekenen als ze in beeld vallen.
+    const line = (value, cls) => (value === null || value > high || value < low ? ""
+      : `<line class="limit ${cls}" x1="${left}" y1="${y(value).toFixed(1)}" x2="${W}" y2="${y(value).toFixed(1)}"/>`);
+    const limitLines = line(costLine, "cost") + line(sellLine, "sell");
+    const kinds = ["laden", "verkoop", "negatief", "vasthouden"].filter((kind) => rows.some((row) => row.soort === kind || (kind === "negatief" && row.soort === "negatief_venster")));
+    const swatch = { laden: "var(--success-color, #43a047)", verkoop: "var(--warning-color, #ffa600)", negatief: "var(--info-color, #039be5)", vasthouden: "var(--purple-color, #8e24aa)" };
     const legend = kinds.map((kind) => `<span><i style="background:${swatch[kind]}"></i>${labels[kind]}</span>`).join("")
+      + (costLine !== null ? `<span><i style="background:var(--purple-color, #8e24aa)"></i>${t("Kostprijs")} € ${number(costLine, 3)}</span>` : "")
+      + (sellLine !== null ? `<span><i style="background:var(--warning-color, #ffa600)"></i>${t("Verkoopdrempel")} € ${number(sellLine, 3)}</span>` : "")
       + (current >= 0 ? `<span><i style="background:var(--primary-color)"></i>${t("Nu")}</span>` : "");
 
     // Wat je aanraakt (of het huidige uur) staat in tekst boven de grafiek.
     const pick = rows[chosen];
     const isNow = chosen === current;
     const what = labels[pick.soort] ? `<span>${labels[pick.soort]}</span>` : "";
+    const vsCost = costLine === null ? "" : `<span>${Math.abs(pick.prijs - costLine) < 0.0005 ? t("Gelijk aan de kostprijs")
+      : pick.prijs < costLine ? t("€ {x} onder de kostprijs", { x: number(costLine - pick.prijs, 3) })
+      : t("€ {x} boven de kostprijs", { x: number(pick.prijs - costLine, 3) })}</span>`;
+    const vsSell = sellLine === null ? "" : `<span>${pick.prijs >= sellLine ? t("Boven de verkoopdrempel") : t("Onder de verkoopdrempel")}</span>`;
     const detail = `
       <div class="detail" aria-live="polite">
         <b>€ ${number(pick.prijs, 3)}/kWh</b>
         <span>${hourLabel(pick.time)}:00 – ${hourLabel(new Date(pick.time.getTime() + HOUR))}:00${isNow ? ` · ${t("Nu")}` : ""}</span>
-        ${what}
+        ${what}${vsCost}${vsSell}
       </div>`;
     return `
       <div class="chart">
         ${detail}
         <svg viewBox="0 0 ${W.toFixed(0)} ${H}" role="img" aria-label="${t("Prijzen per uur in € per kWh")}">
           <line class="zero" x1="${left}" y1="${y(0).toFixed(1)}" x2="${W}" y2="${y(0).toFixed(1)}"/>
-          ${scale}${bars}${marks}${nowLine}${selected}${axis}${hits}
+          ${scale}${bars}${limitLines}${marks}${nowLine}${selected}${axis}${hits}
         </svg>
         ${legend ? `<div class="legend">${legend}</div>` : ""}
       </div>`;

@@ -693,6 +693,12 @@
   "Drempel": "Umbral",
   "Prijs in dit uur": "Precio en esta hora",
   "Laden loont: € {x} onder de drempel": "Cargar compensa: € {x} por debajo del umbral",
+  "Verkoopdrempel": "Umbral de venta",
+  "Gelijk aan de kostprijs": "Igual al precio de coste",
+  "€ {x} onder de kostprijs": "€ {x} por debajo del precio de coste",
+  "€ {x} boven de kostprijs": "€ {x} por encima del precio de coste",
+  "Boven de verkoopdrempel": "Por encima del umbral de venta",
+  "Onder de verkoopdrempel": "Por debajo del umbral de venta",
   "Laden loont niet: € {x} boven de drempel": "Cargar no compensa: € {x} por encima del umbral",
   "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Cargar solo compensa si el precio está por debajo del umbral. El umbral es lo que valdrá la energía más tarde, tras la pérdida al cargar y descargar, el desgaste y el margen."
  }

@@ -693,6 +693,12 @@
   "Drempel": "Seuil",
   "Prijs in dit uur": "Prix à cette heure",
   "Laden loont: € {x} onder de drempel": "Charger est rentable : € {x} sous le seuil",
+  "Verkoopdrempel": "Seuil de vente",
+  "Gelijk aan de kostprijs": "Égal au prix de revient",
+  "€ {x} onder de kostprijs": "€ {x} sous le prix de revient",
+  "€ {x} boven de kostprijs": "€ {x} au-dessus du prix de revient",
+  "Boven de verkoopdrempel": "Au-dessus du seuil de vente",
+  "Onder de verkoopdrempel": "Sous le seuil de vente",
   "Laden loont niet: € {x} boven de drempel": "Charger n'est pas rentable : € {x} au-dessus du seuil",
   "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charger n'est rentable que si le prix est sous le seuil. Le seuil est ce que l'électricité vaudra plus tard, après la perte à la charge et à la décharge, l'usure et la marge."
  }

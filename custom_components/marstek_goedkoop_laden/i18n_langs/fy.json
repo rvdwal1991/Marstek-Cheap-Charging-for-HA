@@ -693,6 +693,12 @@
   "Drempel": "Drompel",
   "Prijs in dit uur": "Priis yn dizze oere",
   "Laden loont: € {x} onder de drempel": "Lade lonet: € {x} ûnder de drompel",
+  "Verkoopdrempel": "Ferkeapdrompel",
+  "Gelijk aan de kostprijs": "Gelyk oan de kostpriis",
+  "€ {x} onder de kostprijs": "€ {x} ûnder de kostpriis",
+  "€ {x} boven de kostprijs": "€ {x} boppe de kostpriis",
+  "Boven de verkoopdrempel": "Boppe de ferkeapdrompel",
+  "Onder de verkoopdrempel": "Ûnder de ferkeapdrompel",
   "Laden loont niet: € {x} boven de drempel": "Lade lonet net: € {x} boppe de drompel",
   "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Byladen lonet allinnich as de priis ûnder de drompel leit. De drompel is wat de stroom letter wurdich is, nei it ferlies by laden en ûntladen, de slijtaazje en de marzje."
  }

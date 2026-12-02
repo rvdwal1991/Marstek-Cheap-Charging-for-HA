@@ -241,6 +241,14 @@ def build_flow(
     sell_hours = set(sell.sell_hours)
     negative_hours = set(c.negative_plan.hours) if c.negative_plan else set()
     window_start = now - timedelta(hours=3)
+    # Vasthouden: vanaf nu tot de prijs weer boven de kostprijs komt blijft het ontladen geblokkeerd.
+    hold_hours = {
+        slot.start
+        for slot in plan.prices
+        if c.hold_active
+        and slot.end > now
+        and (c.hold_until is None or slot.start < c.hold_until)
+    }
     prices = []
     for slot in plan.prices:
         if slot.end <= window_start:
@@ -249,6 +257,7 @@ def build_flow(
             "negatief" if slot.start in negative_hours
             else "laden" if slot.start in charge_hours
             else "verkoop" if slot.start in sell_hours
+            else "vasthouden" if slot.start in hold_hours
             else "negatief_venster" if slot.price < limit
             else ""
         )
@@ -273,6 +282,12 @@ def build_flow(
         "tijdlijn": timeline,
         "overzicht": overview,
         "prijzen": prices,
+        # Horizontale lijnen in de prijsgrafiek: onder de kostprijs blijft de voorraad staan,
+        # boven de verkoopdrempel wordt verkocht.
+        "grenzen": {
+            "kostprijs": None if cost is None or c.ledger.stock_kwh < HOLD_MIN_STOCK_KWH else round(cost, 4),
+            "verkoop": sell.threshold if c.sell_enabled and sell.threshold is not None else None,
+        },
         "berekening": worth_table(list(plan.prices), inputs["efficiency"], c.params, now),
         "resultaat": {
             "totaal": round(total, 2),
