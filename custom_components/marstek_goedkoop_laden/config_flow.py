@@ -58,6 +58,7 @@ from .const import (
     CONF_RESERVE_MIN_SOC,
     CONF_SELL_MARGIN,
     CONF_SELL_PRICE_FACTOR,
+    CONF_SELL_BUDGET,
     CONF_SELL_PRICE_OFFSET,
     CONF_SOC_ENTITY,
     CONF_TOP_HOURS,
@@ -77,6 +78,7 @@ from .const import (
     DEFAULT_RESERVE_MIN_SOC,
     DEFAULT_SELL_MARGIN,
     DEFAULT_SELL_PRICE_FACTOR,
+    DEFAULT_SELL_BUDGET,
     DEFAULT_SELL_PRICE_OFFSET,
     DEFAULT_TOP_HOURS,
     DOMAIN,
@@ -224,6 +226,7 @@ def _param_schema(current: dict[str, Any]) -> dict[Any, Any]:
                 translation_key="negative_strategy",
             )
         ),
+        vol.Required(CONF_SELL_BUDGET, default=default(CONF_SELL_BUDGET, DEFAULT_SELL_BUDGET)): selector.BooleanSelector(),
         vol.Required(CONF_SELL_MARGIN, default=default(CONF_SELL_MARGIN, DEFAULT_SELL_MARGIN)): _number(0, 1, 0.005, "€/kWh"),
         vol.Required(CONF_HOUSE_POWER, default=default(CONF_HOUSE_POWER, DEFAULT_HOUSE_POWER)): _number(0, 5000, 10, "W"),
         vol.Required(CONF_RESERVE_MIN_SOC, default=default(CONF_RESERVE_MIN_SOC, DEFAULT_RESERVE_MIN_SOC)): _number(0, 100, 1, "%"),
@@ -240,7 +243,7 @@ SECTIONS: tuple[tuple[str, tuple[str, ...], bool], ...] = (
     ("charging", (CONF_MARGIN, CONF_MIN_POWER, CONF_PRICE_ATTRIBUTE, CONF_TOP_HOURS, CONF_LOOKAHEAD_HOURS, CONF_MIN_LOOKAHEAD_HOURS), False),
     ("negative", (CONF_NEGATIVE_PRICE_LIMIT, CONF_NEGATIVE_STRATEGY), False),
     ("solar", (CONF_USE_SOLAR, CONF_SOLAR_LEARN, CONF_SOLAR_RELIABILITY, CONF_HOUSE_ENTITY), False),
-    ("selling", (CONF_SELL_MARGIN, CONF_HOUSE_POWER, CONF_RESERVE_MIN_SOC, CONF_SELL_PRICE_FACTOR, CONF_SELL_PRICE_OFFSET), True),
+    ("selling", (CONF_SELL_BUDGET, CONF_SELL_MARGIN, CONF_HOUSE_POWER, CONF_RESERVE_MIN_SOC, CONF_SELL_PRICE_FACTOR, CONF_SELL_PRICE_OFFSET), True),
 )
 
 

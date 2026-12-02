@@ -71,6 +71,7 @@ from .const import (
     CONF_RESERVE_MIN_SOC,
     CONF_SELL_MARGIN,
     CONF_SELL_PRICE_FACTOR,
+    CONF_SELL_BUDGET,
     CONF_SELL_PRICE_OFFSET,
     CONF_SOC_ENTITY,
     CONF_TOP_HOURS,
@@ -91,6 +92,7 @@ from .const import (
     DEFAULT_RESERVE_MIN_SOC,
     DEFAULT_SELL_MARGIN,
     DEFAULT_SELL_PRICE_FACTOR,
+    DEFAULT_SELL_BUDGET,
     DEFAULT_SELL_PRICE_OFFSET,
     DEFAULT_TOP_HOURS,
     DOMAIN,
@@ -209,6 +211,9 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         # Het forceer-ontlaadvermogen van voor de verkoop, om na afloop terug te zetten.
         self._discharge_power_before: float | None = None
         self._sell_hours: tuple[datetime, ...] = ()
+        # Uur van de dag en prijs van het laatst bekende laadvenster, voor het budgetmodel.
+        self._refill_memory: tuple[int, float] | None = None
+        self._house_source: str | None = None
         self.inputs: dict[str, Any] = {}
         # Verwachte zonne-opbrengst uit het Energie-dashboard: (uurbegin, Wh).
         self._solar_hours: tuple[tuple[datetime, float], ...] = ()
@@ -257,6 +262,13 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         self._discharge_power_before = data.get("discharge_power_before")
         self.ledger = Ledger.from_dict(data.get("ledger"))
         self.house = HouseProfile.from_dict(data.get("house_profile"))
+        # Het profiel hoort bij één sensor. Wordt een andere sensor gekozen (bijvoorbeeld één
+        # zonder de laadpaal), dan begint het leren opnieuw. Zonder bewaarde bron (oudere
+        # versie) nemen we de huidige sensor als bron over.
+        self._house_source = data.get("house_source", self.conf.get(CONF_HOUSE_ENTITY))
+        if self._house_source != self.conf.get(CONF_HOUSE_ENTITY):
+            self.house = HouseProfile()
+            self._house_source = self.conf.get(CONF_HOUSE_ENTITY)
         self.calibration = SolarCalibration.from_dict(data.get("solar_calibration"))
         self.hold_enabled = bool(data.get("hold_enabled", True))
         self.no_loss_enabled = bool(data.get("no_loss_enabled", False))
@@ -270,6 +282,9 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         self._sell_hours = tuple(
             h for h in (moment(v) for v in data.get("sell_hours", [])) if h
         )
+        refill = data.get("refill_memory")
+        if isinstance(refill, list) and len(refill) == 2:
+            self._refill_memory = (int(refill[0]), float(refill[1]))
         self._memory = PlanMemory(
             status=data.get("status", PlanMemory().status),
             charge_hours=hours,
@@ -289,12 +304,14 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
                 "discharge_power_before": self._discharge_power_before,
                 "ledger": self.ledger.to_dict(),
                 "house_profile": self.house.to_dict(),
+                "house_source": self._house_source,
                 "solar_calibration": self.calibration.to_dict(),
                 "hold_enabled": self.hold_enabled,
                 "no_loss_enabled": self.no_loss_enabled,
                 "holding": self._holding,
                 "discharge_limit_before": self._discharge_limit_before,
                 "sell_hours": [h.isoformat() for h in self._sell_hours],
+                "refill_memory": list(self._refill_memory) if self._refill_memory else None,
                 "status": memory.status,
                 "charge_hours": [h.isoformat() for h in memory.charge_hours],
                 "window_end": memory.window_end.isoformat() if memory.window_end else None,
@@ -402,6 +419,10 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             price_offset=float(conf.get(CONF_SELL_PRICE_OFFSET, DEFAULT_SELL_PRICE_OFFSET)),
             min_power_w=int(conf.get(CONF_MIN_POWER, DEFAULT_MIN_POWER)),
             depreciation=self.depreciation,
+            budget=bool(conf.get(CONF_SELL_BUDGET, DEFAULT_SELL_BUDGET)),
+            house_profile=self.house.table() if conf.get(CONF_HOUSE_ENTITY) else (),
+            solar=self._solar_hours if conf.get(CONF_USE_SOLAR, DEFAULT_USE_SOLAR) else (),
+            solar_factor=self.solar_factor,
         )
 
     @property
@@ -555,10 +576,16 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
                 previous_hours=self._sell_hours,
                 params=self.sell_params,
                 tz=dt_util.DEFAULT_TIME_ZONE,
+                previous_refill=self._refill_memory,
             )
         self.sell_plan = sell
-        if sell.sell_hours != self._sell_hours:
+        changed = sell.sell_hours != self._sell_hours
+        if changed:
             self._sell_hours = sell.sell_hours
+        if sell.refill_memory is not None and sell.refill_memory != self._refill_memory:
+            self._refill_memory = sell.refill_memory
+            changed = True
+        if changed:
             self._save()
         return sell
 
@@ -659,6 +686,23 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         if self.hold_active:
             self.hold_until = next(
                 (s.start for s in plan.prices if s.start > now and s.price >= cost), None
+            )
+        # Het budgetmodel laat de accu wachten in uren waarin de energie later meer oplevert
+        # (op de verkoop van een piek). Dat geldt ook zonder bijgeladen voorraad.
+        waiting = {h for h in sell.hold_hours}
+        current = next((s for s in plan.prices if s.start <= now < s.end), None)
+        if (
+            not self.hold_active
+            and self.hold_on
+            and self.can_hold
+            and self.sell_enabled
+            and not selling_now
+            and current is not None
+            and current.start in waiting
+        ):
+            self.hold_active = True
+            self.hold_until = next(
+                (s.start for s in plan.prices if s.start > now and s.start not in waiting), None
             )
 
     # ---------------------------------------------------------- stroomschema

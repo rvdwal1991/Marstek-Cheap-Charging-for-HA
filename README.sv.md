@@ -180,6 +180,8 @@ Säljeffekten sprids över de valda timmarna; vid reserven upphör försäljning
 sällan överskott; alternativet gör mest nytta när solen fyller batteriet och det finns
 en kvällsprisspik. Det kräver entiteten för den tvingade urladdningseffekten.
 
+**Budgetmodell** (inställning *Försäljning: budgetmodell*, på som standard). I stället för en fast reserv tittar planen på timmarna fram till nästa laddtillfälle, även efter laddfönstret (den antar att nästa laddning infaller på samma tid på dygnet som den senaste). Egen förbrukning och försäljning konkurrerar timme för timme på pris: egen förbrukning sparar inköpspriset, försäljning ger säljpriset. Den egna förbrukningen får energin först, de dyraste timmarna först. Därefter säljs det i timmarna med högst säljpris, så länge det är minst säljmarginalen över vad det kostar i egen förbrukning i den billigaste timme som fortfarande täcks. I timmarna före försäljningen väntar batteriet (*Spärr*), eftersom energin är värd mer på toppen. Den förväntade solen räknas som förbrukning den täcker direkt och som en andel av återfyllnaden, värderad till säljpriset för de timmarna: solen är inte gratis, den kunde ha matats ut. För det bör husförbrukningssensorn utelämna laddboxen: den laddar flexibelt och gör reserven alldeles för hög. Stäng av modellen för det gamla beteendet (en fast reserv, bara före nästa laddfönster).
+
 **Efter att nettodebiteringen upphör** (den nederländska *salderingsregeling*, 1 januari 2027) ger
 inmatning mindre än timpriset. Ange då *Försäljningspris: faktor* och *avdrag*: försäljningspris =
 timpris × faktor − avdrag. För det rena marknadspriset hos Zonneplan är det ungefär 0,826
@@ -268,6 +270,7 @@ Integrationen läser priserna från ett attribut på en sensor (standard `foreca
 | Sol | Lär in tillförlitligheten från den faktiska produktionen | På | Jämför varje dags solprognos med vad panelerna verkligen producerade och använd medianen av de senaste dagarna som tillförlitlighet (från 3 dagar). |
 | Sol | Solprognosens tillförlitlighet | 70 % | Den del av prognosen som man räknar med. Lägre är försiktigare. |
 | Sol | Huseffektsensor | ingen | Valfri sensor med den effekt som hela huset använder (W eller kW), utan batteriet. En elbilsladdare snedvrider genomsnittet, så lämna den utanför om du kan. |
+| Försäljning | Försäljning: budgetmodell | på | Planera försäljning och väntan med egen förbrukning och sol fram till nästa laddning. Av: den gamla fasta reserven. |
 | Försäljning | Försäljning: minsta vinst per kWh | € 0,10 | Vad försäljningen minst måste ge efter omladdning. |
 | Försäljning | Försäljning: genomsnittlig egen förbrukning | 400 W | Avgör reserven fram till omladdning, och är den fasta egna förbrukningen för solöverskottet. |
 | Försäljning | Försäljning: minsta reserv | 20 % | Inget säljs under denna SoC. |

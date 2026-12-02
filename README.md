@@ -181,6 +181,19 @@ The sell power is spread over the chosen hours; at the reserve, selling stops. I
 is rarely a surplus; the option mostly does something when the sun fills the battery and there is
 an evening price peak. It needs the entity for the forcible discharge power.
 
+**Budget model** (setting *Selling: budget model*, on by default). Instead of one fixed reserve the
+plan looks at the hours until the next charge moment, also after the charge window (it then
+assumes the next charge falls at the same time of day as the last one). Own consumption and selling
+compete per hour on price: own consumption saves the purchase price, selling earns the sell price.
+Own consumption gets the energy first, most expensive hours first. After that it sells in the hours
+with the highest sell price for as long as that is at least the sell margin above what it takes
+from own consumption in the cheapest hour still covered. In the hours before the sale the battery
+waits (*Hold*), because the energy is worth more at the peak. The expected sun counts as consumption
+it covers directly, and as a share of the refill that is valued at the sell price of those hours:
+sun is not free, it could have been fed in. For this to work the house power sensor should leave
+out the car charger: it charges flexibly and would make the reserve far too high. Switch the model
+off to get the old behaviour back (a fixed reserve, only before the next charge window).
+
 **After the end of net metering** (the Dutch *salderingsregeling*, 1 January 2027) feeding in
 earns less than the hourly price. Then set *Sell price: factor* and *deduction*: sell price =
 hourly price × factor − deduction. For the bare market price at Zonneplan that is roughly 0.826
@@ -269,6 +282,7 @@ The integration reads the prices from an attribute of one sensor (default `forec
 | Solar | Learn the reliability from the actual production | On | Compare each day's solar forecast with what the panels really produced and use the median of the last days as the reliability (from 3 days on). |
 | Solar | Solar forecast reliability | 70 % | The part of the forecast to count on. Lower is more careful. |
 | Solar | House power sensor | none | Optional sensor with the power the whole house uses (W or kW), without the battery. A car charger skews the average, so leave it out if you can. |
+| Selling | Selling: budget model | on | Plan selling and waiting with own consumption and sun until the next charge. Off: the old fixed reserve. |
 | Selling | Selling: minimum gain per kWh | €0.10 | What selling must earn at least after recharging. |
 | Selling | Selling: average own consumption | 400 W | Determines the reserve until recharging, and is the fixed own consumption for the solar surplus. |
 | Selling | Selling: minimum reserve | 20 % | Nothing is sold below this SoC. |

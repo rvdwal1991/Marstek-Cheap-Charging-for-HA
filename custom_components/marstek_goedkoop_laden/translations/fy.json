@@ -164,12 +164,13 @@
               "use_solar_forecast": "Hâldt by it laden yn de nacht rekken mei de ferwachte sinne-opbringst út it Enerzjydashboerd, sadat der romte is foar de sinne.",
               "solar_learn": "Fergeliket de sinneprognose fan elke dei mei wat de panielen werklik produsearre hawwe (út it Enerzjydashboerd) en brûkt de mediaan fan de lêste dagen as betrouberens as der teminsten 3 dagen binne. Oant dan wurdt de betrouberens hjirûnder brûkt.",
               "solar_reliability": "It part fan de prognose dêr't op rekkene wurdt. Leger is foarsichtiger.",
-              "house_power_entity": "Opsjoneel. In fermogenssensor (W of kW) mei it totale fermogen dat it hûs brûkt, sûnder de batterij. De yntegraasje leart dyn gemiddelde ferbrûk per oere fan de dei (wurkdagen en wykein apart) en brûkt dat foar it sinne-oerskot yn plak fan it fêste eigen ferbrûk."
+              "house_power_entity": "Opsjoneel. In fermogenssensor (W of kW) mei it totale fermogen dat it hûs brûkt, sûnder de batterij. De yntegraasje leart dyn gemiddelde ferbrûk per oere fan de dei (wurkdagen en wykein apart) en brûkt dat foar it sinne-oerskot yn plak fan it fêste eigen ferbrûk. Lit de laadpeal derbûten: dy laadt fleksibel en makket de reserve te heech."
             }
           },
           "selling": {
             "name": "Ferkeap",
             "data": {
+              "sell_budget": "Ferkeapje: budzjetmodel",
               "sell_margin": "Ferkeapje: minimale winst per kWh",
               "house_power": "Ferkeapje: gemiddeld eigen ferbrûk",
               "reserve_min_soc": "Ferkeapje: minimale reserve",
@@ -177,6 +178,7 @@
               "sell_price_offset": "Ferkeappriis: ôftrek"
             },
             "data_description": {
+              "sell_budget": "Plant ferkeapjen mei it ferwachte eigen ferbrûk en de sinne oant it folgjende laden: de enerzjy fan de accu giet nei de oeren dêr't se it meast opbringt, dus hy wachtet op de piek. Sjocht ek foarby it laadfinster, nei de piek fan moarn. Út: ferkeapet allinnich it oerskot boppe in fêste reserve foar it folgjende laadfinster.",
               "sell_margin": "Ferkeapje bart allinnich as de ferkeappriis heger is as weromlade kostet (laadpriis dield troch it rendemint) plus dit bedrach.",
               "house_power": "Bepaalt de reserve: dit fermogen kear de oeren oant it weromladen bliuwt yn de accu.",
               "reserve_min_soc": "Ûnder dizze SoC wurdt nea ferkocht.",

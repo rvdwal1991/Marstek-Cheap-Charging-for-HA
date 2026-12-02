@@ -180,6 +180,8 @@ Die Verkaufsleistung wird auf die gewählten Stunden verteilt; bei der Reserve h
 selten einen Überschuss; die Option bringt vor allem dann etwas, wenn die Sonne den Akku füllt und es
 abends eine Preisspitze gibt. Sie braucht die Entität für die erzwungene Entladeleistung.
 
+**Budgetmodell** (Einstellung *Verkauf: Budgetmodell*, standardmäßig an). Statt einer festen Reserve betrachtet der Plan die Stunden bis zum nächsten Ladezeitpunkt, auch nach dem Ladefenster (er nimmt an, dass das nächste Laden zur selben Tageszeit liegt wie das letzte). Eigenverbrauch und Verkauf konkurrieren pro Stunde über den Preis: Eigenverbrauch spart den Einkaufspreis, Verkaufen bringt den Verkaufspreis. Der Eigenverbrauch bekommt zuerst die Energie, die teuersten Stunden zuerst. Danach wird in den Stunden mit dem höchsten Verkaufspreis verkauft, solange dieser mindestens die Verkaufsmarge über dem liegt, was es beim Eigenverbrauch in der günstigsten noch gedeckten Stunde kostet. In den Stunden vor dem Verkauf wartet die Batterie (*Halten*), weil die Energie in der Spitze mehr wert ist. Die erwartete Sonne zählt als Verbrauch, den sie direkt deckt, und als Anteil der Wiederauffüllung, bewertet zum Verkaufspreis dieser Stunden: Sonne ist nicht gratis, sie hätte auch eingespeist werden können. Dafür sollte der Hausverbrauchssensor die Wallbox weglassen: Sie lädt flexibel und macht die Reserve viel zu hoch. Schalte das Modell aus für das alte Verhalten (eine feste Reserve, nur vor dem nächsten Ladefenster).
+
 **Nach dem Ende der Netto-Messung** (der niederländischen *salderingsregeling*, 1. Januar 2027) bringt Einspeisen
 weniger als der Stundenpreis. Stelle dann *Verkaufspreis: Faktor* und *Abzug* ein: Verkaufspreis =
 Stundenpreis × Faktor − Abzug. Für den reinen Marktpreis bei Zonneplan sind das etwa 0,826
@@ -268,6 +270,7 @@ Die Integration liest die Preise aus einem Attribut eines Sensors (Standard `for
 | Solar | Zuverlässigkeit aus der tatsächlichen Erzeugung lernen | An | Vergleicht die Solarprognose jedes Tages mit dem, was die Module tatsächlich erzeugt haben, und nutzt den Median der letzten Tage als Zuverlässigkeit (ab 3 Tagen). |
 | Solar | Zuverlässigkeit der Solarprognose | 70 % | Der Teil der Prognose, auf den gezählt wird. Niedriger ist vorsichtiger. |
 | Solar | Hausleistungssensor | keiner | Optionaler Sensor mit der Leistung, die das ganze Haus verbraucht (W oder kW), ohne den Akku. Eine Wallbox verfälscht den Durchschnitt, lass sie daher nach Möglichkeit weg. |
+| Verkauf | Verkauf: Budgetmodell | an | Verkauf und Warten mit Eigenverbrauch und Sonne bis zum nächsten Laden planen. Aus: die alte feste Reserve. |
 | Verkauf | Verkauf: Mindestgewinn pro kWh | € 0,10 | Was das Verkaufen nach dem Wiederaufladen mindestens einbringen muss. |
 | Verkauf | Verkauf: durchschnittlicher Eigenverbrauch | 400 W | Bestimmt die Reserve bis zum Wiederaufladen und ist der feste Eigenverbrauch für den Solarüberschuss. |
 | Verkauf | Verkauf: Mindestreserve | 20 % | Unter diesem SoC wird nichts verkauft. |

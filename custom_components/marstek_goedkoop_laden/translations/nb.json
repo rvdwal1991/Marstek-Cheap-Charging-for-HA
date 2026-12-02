@@ -164,12 +164,13 @@
               "use_solar_forecast": "Tar hensyn til forventet solproduksjon fra Energi-dashbordet ved lading om natten, slik at det er plass til solen.",
               "solar_learn": "Sammenligner hver dags solprognose med det panelene faktisk produserte (fra Energi-dashbordet) og bruker medianen av de siste dagene som pålitelighet når det finnes minst 3 dager. Fram til da brukes påliteligheten under.",
               "solar_reliability": "Den delen av prognosen det skal regnes med. Lavere er mer forsiktig.",
-              "house_power_entity": "Valgfritt. En effektsensor (W eller kW) med den totale effekten huset bruker, uten batteriet. Integrasjonen lærer ditt gjennomsnittlige forbruk per time på døgnet (hverdager og helger hver for seg) og bruker det til solcelleoverskuddet i stedet for det faste egne forbruket."
+              "house_power_entity": "Valgfritt. En effektsensor (W eller kW) med den totale effekten huset bruker, uten batteriet. Integrasjonen lærer ditt gjennomsnittlige forbruk per time på døgnet (hverdager og helger hver for seg) og bruker det til solcelleoverskuddet i stedet for det faste egne forbruket. La ladeboksen stå utenfor: den lader fleksibelt og ville gjort reserven for høy."
             }
           },
           "selling": {
             "name": "Salg",
             "data": {
+              "sell_budget": "Salg: budsjettmodell",
               "sell_margin": "Salg: minste gevinst per kWh",
               "house_power": "Salg: gjennomsnittlig eget forbruk",
               "reserve_min_soc": "Salg: minste reserve",
@@ -177,6 +178,7 @@
               "sell_price_offset": "Salgspris: fradrag"
             },
             "data_description": {
+              "sell_budget": "Planlegger salg med forventet eget forbruk og sola fram til neste lading: energien i batteriet går til timene der den gir mest, så det venter på toppen. Ser også forbi ladevinduet, mot morgendagens topp. Av: selger bare overskuddet over en fast reserve før neste ladevindu.",
               "sell_margin": "Det selges bare når salgsprisen overstiger kostnaden ved å lade opp igjen (ladepris delt på virkningsgraden) pluss dette beløpet.",
               "house_power": "Bestemmer reserven: denne effekten ganger timene til neste lading blir værende i batteriet.",
               "reserve_min_soc": "Selg aldri under dette SoC-nivået.",

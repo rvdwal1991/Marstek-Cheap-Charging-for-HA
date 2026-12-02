@@ -190,6 +190,8 @@ La puissance de vente est étalée sur les heures choisies ; à la réserve, la
 hiver, il y a rarement un surplus ; l'option sert surtout quand le soleil remplit la batterie et
 qu'il y a un pic de prix en soirée. Elle nécessite l'entité de la puissance de décharge forcée.
 
+**Modèle de budget** (réglage *Vente : modèle de budget*, activé par défaut). Au lieu d'une réserve fixe, le plan regarde les heures jusqu'au prochain moment de charge, y compris après la fenêtre de charge (il suppose que la prochaine charge tombe à la même heure de la journée que la dernière). Consommation propre et vente se font concurrence heure par heure sur le prix : la consommation propre économise le prix d'achat, la vente rapporte le prix de vente. La consommation propre reçoit l'énergie en premier, les heures les plus chères d'abord. Ensuite on vend aux heures au prix de vente le plus élevé, tant qu'il dépasse d'au moins la marge de vente ce que cela coûte en consommation propre à l'heure la moins chère encore couverte. Dans les heures avant la vente, la batterie attend (*Maintien*), car l'énergie vaut plus au pic. Le soleil attendu compte comme consommation qu'il couvre directement et comme part du remplissage, valorisée au prix de vente de ces heures : le soleil n'est pas gratuit, il aurait pu être injecté. Pour cela, le capteur de consommation de la maison doit exclure la borne de recharge : elle charge de façon flexible et rend la réserve beaucoup trop élevée. Désactivez le modèle pour retrouver l'ancien comportement (une réserve fixe, seulement avant la prochaine fenêtre de charge).
+
 **Après la fin de la compensation** (la *salderingsregeling* néerlandaise, 1er janvier 2027),
 l'injection rapporte moins que le prix horaire. Réglez alors *Prix de vente : facteur* et
 *déduction* : prix de vente = prix horaire × facteur − déduction. Pour le prix de marché brut chez
@@ -281,6 +283,7 @@ L'intégration lit les prix dans un attribut d'un capteur (par défaut `forecast
 | Solaire | Apprendre la fiabilité à partir de la production réelle | Activé | Compare la prévision solaire de chaque jour à ce que les panneaux ont réellement produit et utilise la médiane des derniers jours comme fiabilité (à partir de 3 jours). |
 | Solaire | Fiabilité de la prévision solaire | 70 % | La part de la prévision sur laquelle compter. Plus bas = plus prudent. |
 | Solaire | Capteur de puissance de la maison | aucun | Capteur facultatif de la puissance utilisée par toute la maison (W ou kW), sans la batterie. Une borne de recharge de véhicule fausse la moyenne, laissez-la donc de côté si possible. |
+| Vente | Vente : modèle de budget | activé | Planifier la vente et l'attente avec la consommation propre et le soleil jusqu'à la prochaine charge. Désactivé : l'ancienne réserve fixe. |
 | Vente | Vente : gain minimal par kWh | € 0,10 | Ce que la vente doit rapporter au minimum après la recharge. |
 | Vente | Vente : consommation propre moyenne | 400 W | Détermine la réserve jusqu'à la recharge, et sert de consommation propre fixe pour le surplus solaire. |
 | Vente | Vente : réserve minimale | 20 % | Rien n'est vendu sous ce SoC. |

@@ -164,12 +164,13 @@
               "use_solar_forecast": "Prend en compte la production solaire attendue du tableau de bord Énergie lors de la charge de nuit, afin de laisser de la place au soleil.",
               "solar_learn": "Compare la prévision solaire de chaque jour à ce que les panneaux ont réellement produit (d'après le tableau de bord Énergie) et utilise la médiane des derniers jours comme fiabilité dès qu'il y a au moins 3 jours. D'ici là, la fiabilité ci-dessous est utilisée.",
               "solar_reliability": "La part de la prévision sur laquelle compter. Plus bas = plus prudent.",
-              "house_power_entity": "Facultatif. Un capteur de puissance (W ou kW) avec la puissance totale utilisée par la maison, sans la batterie. L'intégration apprend votre consommation moyenne par heure de la journée (jours de semaine et week-ends séparément) et l'utilise pour le surplus solaire à la place de la consommation propre fixe."
+              "house_power_entity": "Facultatif. Un capteur de puissance (W ou kW) avec la puissance totale utilisée par la maison, sans la batterie. L'intégration apprend votre consommation moyenne par heure de la journée (jours de semaine et week-ends séparément) et l'utilise pour le surplus solaire à la place de la consommation propre fixe. Laissez de côté la borne de recharge : elle charge de façon flexible et rendrait la réserve trop élevée."
             }
           },
           "selling": {
             "name": "Vente",
             "data": {
+              "sell_budget": "Vente : modèle de budget",
               "sell_margin": "Vente : gain minimal par kWh",
               "house_power": "Vente : consommation propre moyenne",
               "reserve_min_soc": "Vente : réserve minimale",
@@ -177,6 +178,7 @@
               "sell_price_offset": "Prix de vente : déduction"
             },
             "data_description": {
+              "sell_budget": "Planifie la vente avec la consommation propre attendue et le soleil jusqu'à la prochaine charge : l'énergie de la batterie va aux heures où elle rapporte le plus, elle attend donc le pic. Regarde aussi au-delà de la fenêtre de charge, vers le pic de demain. Désactivé : ne vend que le surplus au-dessus d'une réserve fixe avant la prochaine fenêtre de charge.",
               "sell_margin": "La vente n'a lieu que si le prix de vente dépasse le coût de la recharge (prix de charge divisé par le rendement) plus ce montant.",
               "house_power": "Détermine la réserve : cette puissance multipliée par les heures jusqu'à la recharge reste dans la batterie.",
               "reserve_min_soc": "Ne jamais vendre sous ce SoC.",

@@ -188,6 +188,8 @@ detiene. En invierno rara vez hay excedente; la opción sirve sobre todo cuando 
 batería y hay un pico de precio por la tarde. Necesita la entidad de la potencia de descarga
 forzada.
 
+**Modelo de presupuesto** (ajuste *Venta: modelo de presupuesto*, activado por defecto). En lugar de una reserva fija, el plan mira las horas hasta el próximo momento de carga, también después de la ventana de carga (supone que la próxima carga cae a la misma hora del día que la última). El consumo propio y la venta compiten hora a hora por el precio: el consumo propio ahorra el precio de compra, vender aporta el precio de venta. El consumo propio recibe primero la energía, las horas más caras primero. Después se vende en las horas con el precio de venta más alto, mientras sea al menos el margen de venta superior a lo que cuesta en consumo propio en la hora más barata aún cubierta. En las horas antes de la venta la batería espera (*Retener*), porque la energía vale más en el pico. El sol previsto cuenta como consumo que cubre directamente y como parte del relleno, valorado al precio de venta de esas horas: el sol no es gratis, podría haberse vertido a la red. Para ello, el sensor de consumo de la casa debe excluir el cargador del coche: carga de forma flexible y hace la reserva demasiado alta. Desactiva el modelo para recuperar el comportamiento anterior (una reserva fija, solo antes de la próxima ventana de carga).
+
 **Tras el fin del balance neto** (la *salderingsregeling* neerlandesa, 1 de enero de 2027) verter
 a la red rinde menos que el precio horario. Entonces ajusta *Precio de venta: factor* y
 *deducción*: precio de venta = precio horario × factor − deducción. Para el precio de mercado
@@ -277,6 +279,7 @@ La integración lee los precios de un atributo de un sensor (por defecto `foreca
 | Solar | Aprender la fiabilidad a partir de la producción real | Activado | Compara la previsión solar de cada día con lo que los paneles produjeron realmente y usa la mediana de los últimos días como fiabilidad (a partir de 3 días). |
 | Solar | Fiabilidad de la previsión solar | 70 % | La parte de la previsión con la que contar. Más baja es más prudente. |
 | Solar | Sensor de potencia de la casa | ninguno | Sensor opcional con la potencia que consume toda la casa (W o kW), sin la batería. Un cargador de coche distorsiona la media, así que déjalo fuera si puedes. |
+| Venta | Venta: modelo de presupuesto | activado | Planificar la venta y la espera con el consumo propio y el sol hasta la próxima carga. Desactivado: la antigua reserva fija. |
 | Venta | Venta: beneficio mínimo por kWh | € 0,10 | Lo mínimo que debe rendir vender tras recargar. |
 | Venta | Venta: consumo propio medio | 400 W | Determina la reserva hasta volver a cargar, y es el consumo propio fijo para el excedente solar. |
 | Venta | Venta: reserva mínima | 20 % | No se vende nada por debajo de este SoC. |

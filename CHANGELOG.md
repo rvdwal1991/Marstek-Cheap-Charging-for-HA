@@ -4,6 +4,23 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.30.0 (2026-12-02)
+- **Behaviour change: selling budget model** (setting *Selling: budget model*, on by default; off gives
+  the old behaviour). The sell plan now looks at the hours until the next charge moment, also after
+  the charge window (it assumes the next charge falls at the same time of day as the last one, which
+  is remembered). Own consumption and selling compete per hour on price: own consumption gets the
+  energy first (most expensive hours first), then it sells where the sell price is at least the sell
+  margin above what that costs in own consumption, or above the refill cost for leftover energy.
+  The expected sun counts as consumption it covers directly and as a share of the refill, valued at
+  the sell price of those hours (not free). The calculation uses the learned house profile per hour.
+- **Behaviour change: waiting before a sale.** In the hours before a planned sale the battery no
+  longer discharges (the existing *Hold* mechanism, max discharge power 0), because the energy is
+  worth more at the peak. It needs *Hold* and *Selling* on, and ends as soon as the selling hour
+  starts or the plan changes. The price chart shows these hours as hold.
+- The house power profile is tied to its sensor: choosing another sensor starts the learning over,
+  so a profile that included the car charger does not linger. Use a sensor without the car charger.
+- New attributes on the sell plan sensor: `wachturen`, `eigen_verbruik_kwh`, `zonaandeel`.
+
 ## 1.29.0 (2026-12-02)
 - **Price chart, expected holding**: after a planned charge the chart now already shows the hours
   where discharging will be held (purple): from the end of the charge until the price rises above

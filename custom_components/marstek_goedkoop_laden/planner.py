@@ -551,6 +551,11 @@ class SellParams:
     min_power_w: int = 400
     min_surplus_kwh: float = 0.3
     depreciation: float = 0.0  # afschrijving in euro per verkochte kWh
+    # Budgetmodel: reken met het verwachte huisverbruik en de zon tot het volgende laadmoment.
+    budget: bool = False
+    house_profile: tuple[float, ...] = ()  # 48 waarden in watt (werkdag/weekend per uur), 0 = onbekend
+    solar: tuple[tuple[datetime, float], ...] = ()  # (begin van het uur, verwachte Wh)
+    solar_factor: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -574,6 +579,130 @@ class SellPlan:
     # Alleen voor de grafiek: de verkoopdrempel zolang het laadvenster loopt en er nog niet
     # verkocht wordt. Verandert niets aan de beslissing.
     preview_threshold: float | None = None
+    # Budgetmodel: het uur van de dag en de prijs van het laatst bekende laadvenster, om later
+    # met te rekenen als er (nog) geen venster bekend is.
+    refill_memory: tuple[int, float] | None = None
+    # Budgetmodel: kWh die het huis tot het terugladen netto uit de accu nodig heeft, en het
+    # aandeel van de terugvulling dat de zon levert (0-1).
+    own_use_kwh: float | None = None
+    solar_share: float | None = None
+    # Budgetmodel: uren waarin de accu beter niet ontlaadt (de energie is later meer waard).
+    hold_hours: tuple[datetime, ...] = ()
+
+
+def _leg_hours(
+    params: SellParams,
+    start: datetime,
+    end: datetime,
+    prices: list[PriceSlot],
+    tz: tzinfo | None,
+    max_power_kw: float,
+    export,
+) -> list[dict]:
+    """De uren tussen start en end met wat het huis nodig heeft en de zon overlaat (kWh, wisselstroom).
+
+    Per uur: `start`, `price`, `export`, `deficit` (het verbruik dat de zon niet dekt), `surplus`
+    (wat de zon overlaat) en `cap` (hoeveel de accu in dat uur maximaal kan leveren). De zon telt
+    met de betrouwbaarheid mee. Uren zonder bekende prijs worden overgeslagen.
+    """
+    sun = {slot_start: wh for slot_start, wh in params.solar}
+    price_of = {slot.start: slot.price for slot in prices}
+    hours: list[dict] = []
+    moment = start
+    while moment < end:
+        local = moment.astimezone(tz) if tz else moment
+        hour_start = local.replace(minute=0, second=0, microsecond=0)
+        step_end = min(end, hour_start + timedelta(hours=1))
+        fraction = (step_end - moment).total_seconds() / 3600.0
+        price = price_of.get(hour_start)
+        if price is not None:
+            watts = 0.0
+            if len(params.house_profile) == 48:
+                watts = params.house_profile[(24 if local.weekday() >= 5 else 0) + local.hour]
+            house = (watts if watts > 0 else params.house_power_w) / 1000.0
+            solar = sun.get(hour_start, 0.0) * params.solar_factor / 1000.0
+            hours.append(
+                {
+                    "start": hour_start,
+                    "price": price,
+                    "export": export(price),
+                    "deficit": max(0.0, house - solar) * fraction,
+                    "surplus": max(0.0, solar - house) * fraction,
+                    "cap": max_power_kw * POWER_DERATE * fraction,
+                }
+            )
+        moment = step_end
+    return hours
+
+
+def _allocate(
+    hours: list[dict], usable: float, sale_limit: float, leftover_value: float, margin: float
+) -> dict:
+    """Verdeel de energie in de accu over de uren tot het volgende laadmoment.
+
+    Elke kWh die de accu levert is hetzelfde waard als wat hij in een uur oplevert: het eigen
+    verbruik bespaart de inkoopprijs, verkopen levert de exportprijs op. Het eigen verbruik krijgt
+    eerst de energie, de duurste uren eerst. Daarna wordt per uur (duurste exportprijs eerst)
+    verkocht zolang de exportprijs minstens `margin` hoger ligt dan wat er voor het eigen verbruik
+    van het goedkoopste nog gedekte uur verloren gaat. Blijft er energie over, dan is die
+    `leftover_value` waard (wat het kost haar later terug te laden).
+
+    Geeft de verkoop per uur, de uren waarin de accu beter kan wachten, en de drempel.
+    """
+    served = {h["start"]: 0.0 for h in hours}
+    left = max(usable, 0.0)
+    for hour in sorted(hours, key=lambda h: -h["price"]):
+        take = min(hour["deficit"], left)
+        served[hour["start"]] = take
+        left -= take
+    by_start = {h["start"]: h for h in hours}
+
+    def base() -> float:
+        # Wat de volgende verkochte kWh kost: de restenergie, of het goedkoopste gedekte eigen uur.
+        if left > 1e-6:
+            return leftover_value
+        used = [by_start[start]["price"] for start, kwh in served.items() if kwh > 1e-6]
+        return min(used) if used else leftover_value
+
+    threshold = base() + margin
+    sale: dict[datetime, float] = {}
+    sold = 0.0
+    gain = 0.0
+    chunk = 0.05
+    for hour in sorted(hours, key=lambda h: (-h["export"], h["start"])):
+        start = hour["start"]
+        while sold + chunk <= sale_limit + 1e-9 and sale.get(start, 0.0) + served[start] + chunk <= hour["cap"] + 1e-9:
+            value = base()
+            if hour["export"] - value < margin:
+                break
+            gain += (hour["export"] - value) * chunk
+            if left > 1e-6:
+                left -= chunk
+            else:
+                cheapest = min(
+                    (st for st, kwh in served.items() if kwh > 1e-6),
+                    key=lambda st: by_start[st]["price"],
+                    default=None,
+                )
+                if cheapest is None:
+                    break
+                served[cheapest] -= chunk
+            sale[start] = sale.get(start, 0.0) + chunk
+            sold += chunk
+        else:
+            continue
+        break
+    wait = ()
+    if sale:
+        last = max(sale)
+        wait = tuple(
+            sorted(
+                h["start"]
+                for h in hours
+                if h["start"] < last and h["deficit"] > 0 and served[h["start"]] < 0.5 * h["deficit"]
+            )
+        )
+    return {"sale": sale, "wait": wait, "threshold": threshold, "gain": gain}
 
 
 def compute_sell_plan(
@@ -589,6 +718,7 @@ def compute_sell_plan(
     previous_hours: tuple[datetime, ...] = (),
     params: SellParams | None = None,
     tz: tzinfo | None = None,
+    previous_refill: tuple[int, float] | None = None,
 ) -> SellPlan:
     """Bepaal of en wanneer er overschot aan het net wordt verkocht.
 
@@ -621,7 +751,10 @@ def compute_sell_plan(
 
     window = set(charge_plan.window)
     window_slots = [slot for slot in prices if slot.start in window]
-    if not window_slots:
+    running = bool(window_slots) and min(slot.start for slot in window_slots) <= now
+    discharge_efficiency = one_way_efficiency(efficiency)
+
+    def no_window() -> SellPlan:
         return SellPlan(
             status=SELL_NONE,
             text="Geen verkoop: er is nog geen goedkoop laadvenster bekend",
@@ -630,56 +763,126 @@ def compute_sell_plan(
                 later("Zodra de prijzen van morgen bekend zijn"),
             ),
         )
-    if min(slot.start for slot in window_slots) <= now:
-        upcoming = sorted((s for s in window_slots if s.end > now), key=lambda s: (s.price, s.start))[:REFILL_HOURS]
-        preview = (
-            sum(s.price for s in upcoming) / len(upcoming) / efficiency + params.margin + params.depreciation
-            if upcoming
-            else None
+
+    def cheapest_of(slots: list[PriceSlot]) -> tuple[float, datetime] | None:
+        ranked = sorted(slots, key=lambda s: (s.price, s.start))
+        if not ranked:
+            return None
+        picked = ranked[: min(REFILL_HOURS, len(ranked))]
+        return sum(s.price for s in picked) / len(picked), ranked[0].start
+
+    leg_start, soc_ref = now, soc
+    if params.budget and (running or not window_slots):
+        # Het budgetmodel kijkt ook na het laadvenster, of als er geen venster bekend is, naar het
+        # volgende laadmoment: de aanname is dat het op hetzelfde uur van de dag valt als het laatste.
+        known = cheapest_of([s for s in window_slots if s.end > now])
+        if known is not None:
+            refill_price, ref_hour = known[0], local(known[1]).hour
+        elif previous_refill is not None:
+            ref_hour, refill_price = previous_refill
+        else:
+            return no_window()
+        if running and charge_plan.window_end is not None:
+            leg_start = max(now, charge_plan.window_end)
+            if charge_plan.charge_hours:
+                added = charge_plan.energy_kwh * discharge_efficiency / capacity_kwh * 100.0
+                soc_ref = min(100.0, soc + added)
+        refill_at = local(leg_start).replace(hour=ref_hour, minute=0, second=0, microsecond=0)
+        if refill_at <= local(leg_start):
+            refill_at += timedelta(days=1)
+    else:
+        if not window_slots:
+            return no_window()
+        if running:
+            upcoming = sorted((s for s in window_slots if s.end > now), key=lambda s: (s.price, s.start))[:REFILL_HOURS]
+            preview = (
+                sum(s.price for s in upcoming) / len(upcoming) / efficiency + params.margin + params.depreciation
+                if upcoming
+                else None
+            )
+            return SellPlan(
+                status=SELL_NONE,
+                preview_threshold=None if preview is None else round(preview, 4),
+                text="Geen verkoop: het goedkope laadvenster loopt",
+                steps=(
+                    step("Laadvenster loopt nu", "Stroom is nu goedkoop", "wacht"),
+                    later("Na het laadvenster, als er overschot is"),
+                ),
+            )
+        refill_price, refill_at = cheapest_of(window_slots)
+        ref_hour = local(refill_at).hour
+
+    # Wat de terugvulling kost: het net in het laadvenster, en zon tegen de exportprijs van die uren.
+    refill_value = refill_price
+    floor_soc = max(min_soc + MIN_SOC_BUFFER, params.reserve_min_soc)
+    plan_hours: list[dict] = []
+    solar_share: float | None = None
+    own_use_kwh: float | None = None
+    allocation: dict | None = None
+    if params.budget:
+        plan_hours = _leg_hours(params, leg_start, refill_at, prices, tz, max_power_w / 1000.0, export)
+        sun_surplus = sum(h["surplus"] for h in plan_hours)
+        sun_price = (
+            sum(h["surplus"] * h["export"] for h in plan_hours) / sun_surplus if sun_surplus > 0 else None
         )
-        return SellPlan(
-            status=SELL_NONE,
-            preview_threshold=None if preview is None else round(preview, 4),
-            text="Geen verkoop: het goedkope laadvenster loopt",
-            steps=(
-                step("Laadvenster loopt nu", "Stroom is nu goedkoop", "wacht"),
-                later("Na het laadvenster, als er overschot is"),
+        usable_stored = max((soc_ref - min_soc) / 100.0 * capacity_kwh, 0.1)
+        solar_share = 0.0
+        if sun_price is not None:
+            solar_share = min(1.0, sun_surplus * discharge_efficiency / usable_stored)
+            refill_value = (1.0 - solar_share) * refill_price + solar_share * sun_price
+        own_use_kwh = sum(h["deficit"] for h in plan_hours) / discharge_efficiency
+        usable = max(0.0, soc_ref - min_soc - MIN_SOC_BUFFER) / 100.0 * capacity_kwh * discharge_efficiency
+        sale_limit = max(0.0, soc_ref - floor_soc) / 100.0 * capacity_kwh * discharge_efficiency
+        allocation = _allocate(
+            plan_hours,
+            usable,
+            sale_limit if soc_ref - floor_soc > 0 else 0.0,
+            refill_value / efficiency + params.depreciation,
+            params.margin,
+        )
+        threshold = allocation["threshold"]
+        surplus = sum(allocation["sale"].values())
+        reserve_soc = min(100.0, max(floor_soc, soc_ref - surplus / discharge_efficiency / capacity_kwh * 100.0))
+        # Zonder verkoop: is er ruimte boven de reserve, dan ligt het aan de prijzen, anders aan het budget.
+        no_room = sale_limit <= params.min_surplus_kwh
+    else:
+        hours_until = max((refill_at - now).total_seconds() / 3600.0, 0.0)
+        own_use_kwh_plain = params.house_power_w / 1000.0 * hours_until / discharge_efficiency
+        threshold = refill_value / efficiency + params.margin + params.depreciation
+        reserve_soc = min(
+            100.0,
+            max(
+                min_soc + MIN_SOC_BUFFER,
+                params.reserve_min_soc,
+                min_soc + own_use_kwh_plain / capacity_kwh * 100.0,
             ),
         )
-
-    cheapest = sorted(window_slots, key=lambda s: (s.price, s.start))
-    refill = cheapest[: min(REFILL_HOURS, len(cheapest))]
-    refill_price = sum(s.price for s in refill) / len(refill)
-    refill_at = cheapest[0].start
-    threshold = refill_price / efficiency + params.margin + params.depreciation
-
-    hours_until = max((refill_at - now).total_seconds() / 3600.0, 0.0)
-    discharge_efficiency = one_way_efficiency(efficiency)
-    own_use_kwh = params.house_power_w / 1000.0 * hours_until / discharge_efficiency
-    reserve_soc = min(
-        100.0,
-        max(
-            min_soc + MIN_SOC_BUFFER,
-            params.reserve_min_soc,
-            min_soc + own_use_kwh / capacity_kwh * 100.0,
-        ),
-    )
-    surplus = (soc - reserve_soc) / 100.0 * capacity_kwh * discharge_efficiency
+        surplus = (soc_ref - reserve_soc) / 100.0 * capacity_kwh * discharge_efficiency
+        no_room = False
     common = dict(
-        reserve_soc=round(reserve_soc, 1), threshold=round(threshold, 4), refill_price=round(refill_price, 4)
+        reserve_soc=round(reserve_soc, 1),
+        threshold=round(threshold, 4),
+        refill_price=round(refill_price, 4),
+        refill_memory=(ref_hour, round(refill_price, 4)),
+        own_use_kwh=None if own_use_kwh is None else round(own_use_kwh, 2),
+        solar_share=None if solar_share is None else round(solar_share, 2),
     )
 
-    candidates = [
-        slot
-        for slot in prices
-        if slot.start < refill_at and slot.start not in window and export(slot.price) >= threshold
-    ]
+    if allocation is not None and not no_room:
+        # Budgetmodel: alleen de uren waarin de toewijzing verkoopt.
+        candidates = [slot for slot in prices if slot.start in allocation["sale"]]
+    else:
+        candidates = [
+            slot
+            for slot in prices
+            if leg_start < slot.end and slot.start < refill_at and slot.start not in window and export(slot.price) >= threshold
+        ]
     refill_step = step(
         "Laadbeurt komt eraan",
         f"Terugladen vanaf {local(refill_at).strftime('%H:%M')} voor ca. € {_euro(refill_price)}",
         "ok",
     )
-    best = max((export(s.price) for s in prices if s.start < refill_at), default=None)
+    best = max((export(s.price) for s in prices if leg_start < s.end and s.start < refill_at), default=None)
     if not candidates:
         detail = f" (hoogste € {_euro(best)}, nodig € {_euro(threshold)})" if best is not None else ""
         short = f"€ {_euro(best)}, nodig € {_euro(threshold)}" if best is not None else "Geen uren"
@@ -715,6 +918,8 @@ def compute_sell_plan(
     kept = [slot for slot in candidates if slot.start in previous]
     if selling and kept and kept[0].start <= now:
         chosen = kept
+    elif allocation is not None:
+        chosen = sorted(candidates, key=lambda s: s.start)
     else:
         ranked = sorted(candidates, key=lambda s: (-export(s.price), s.start))[:needed]
         chosen = sorted(ranked, key=lambda s: s.start)
@@ -727,6 +932,11 @@ def compute_sell_plan(
     power = int(min(max(power, params.min_power_w), max_power_w))
 
     average = sum(export(s.price) for s in chosen) / len(chosen)
+    gain = (
+        allocation["gain"] * (sold / surplus if surplus > 0 else 0.0)
+        if allocation is not None
+        else sold * (average - refill_value / efficiency - params.depreciation)
+    )
     day = "morgen " if local(chosen[0].start).date() != local(now).date() else ""
     times = ", ".join(local(s.start).strftime("%H:%M") for s in chosen)
     text = (
@@ -742,8 +952,9 @@ def compute_sell_plan(
         average_price=round(average, 4),
         text=text,
         revenue_eur=round(sold * average, 2),
-        refill_cost_eur=round(sold * refill_price / efficiency, 2),
-        gain_eur=round(sold * (average - refill_price / efficiency - params.depreciation), 2),
+        refill_cost_eur=round(sold * average - gain, 2),
+        gain_eur=round(gain, 2),
+        hold_hours=allocation["wait"] if allocation is not None else (),
         steps=(
             refill_step,
             price_step,

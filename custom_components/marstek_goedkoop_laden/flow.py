@@ -150,6 +150,10 @@ def build_flow(
             step("Niet ingesteld", "Kies de entiteit voor het maximale ontlaadvermogen", "stop"),
             step("Niet actief", "Stopt bij deze stap", "eind"),
         ]
+    elif c.hold_active and (c.ledger.stock_kwh < HOLD_MIN_STOCK_KWH or cost is None):
+        # Wachten op de verkoop van een piek, zonder bijgeladen voorraad.
+        until = c.hold_until or (plan.prices[-1].end if plan.prices else now)
+        hold_steps = [step("Ontladen geblokkeerd", f"Tot {clock(until)}", "actie")]
     elif c.ledger.stock_kwh < HOLD_MIN_STOCK_KWH or cost is None:
         hold_steps = [
             step("Geen bijgeladen voorraad", "Niets om vast te houden", "stop"),
@@ -249,6 +253,9 @@ def build_flow(
         and slot.end > now
         and (c.hold_until is None or slot.start < c.hold_until)
     }
+    # Uren waarin de accu wacht op de verkoop van een piek (budgetmodel).
+    if c.hold_on and c.can_hold:
+        hold_hours |= {h for h in sell.hold_hours if h + timedelta(hours=1) > now}
     # Verwacht vasthouden: na de geplande laadbeurt blijft het ontladen geblokkeerd zolang de prijs
     # onder de verwachte kostprijs van de voorraad ligt (gewogen met wat er al in de accu zit).
     expected_cost = None

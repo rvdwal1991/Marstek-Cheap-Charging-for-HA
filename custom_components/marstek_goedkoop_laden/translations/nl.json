@@ -164,12 +164,13 @@
               "use_solar_forecast": "Houdt bij het bijladen 's nachts rekening met de verwachte zonne-opbrengst uit het Energie-dashboard, zodat er ruimte is voor de zon.",
               "solar_learn": "Vergelijkt per dag de zonneverwachting met wat de panelen echt leverden (uit het Energie-dashboard) en gebruikt de mediaan van de laatste dagen als betrouwbaarheid zodra er minstens 3 dagen zijn. Tot dan geldt de betrouwbaarheid hieronder.",
               "solar_reliability": "Het deel van de verwachting waarop je rekent. Lager is voorzichtiger.",
-              "house_power_entity": "Optioneel. Een vermogenssensor (W of kW) met het totale vermogen dat het huis verbruikt, zonder de accu. De integratie leert je gemiddelde verbruik per uur van de dag (werkdagen en weekend apart) en gebruikt dat voor het zonne-overschot in plaats van het vaste eigen verbruik."
+              "house_power_entity": "Optioneel. Een vermogenssensor (W of kW) met het totale vermogen dat het huis verbruikt, zonder de accu. De integratie leert je gemiddelde verbruik per uur van de dag (werkdagen en weekend apart) en gebruikt dat voor het zonne-overschot in plaats van het vaste eigen verbruik. Laat de laadpaal erbuiten: die laadt flexibel en maakt de reserve te hoog."
             }
           },
           "selling": {
             "name": "Verkoop",
             "data": {
+              "sell_budget": "Verkopen: budgetmodel",
               "sell_margin": "Verkoop: minimale winst per kWh",
               "house_power": "Verkoop: gemiddeld eigen verbruik",
               "reserve_min_soc": "Verkoop: minimale reserve",
@@ -177,6 +178,7 @@
               "sell_price_offset": "Verkoopprijs: aftrek"
             },
             "data_description": {
+              "sell_budget": "Plant verkopen met het verwachte eigen verbruik en de zon tot het volgende laadmoment: de energie van de accu gaat naar de uren waarin ze het meest oplevert, dus hij wacht op de piek. Kijkt ook voorbij het laadvenster, naar de piek van morgen. Uit: verkoopt alleen het overschot boven een vaste reserve vóór het volgende laadvenster.",
               "sell_margin": "Verkopen gebeurt alleen als de verkoopprijs hoger is dan terugladen kost (laadprijs gedeeld door het rendement) plus dit bedrag.",
               "house_power": "Bepaalt de reserve: dit vermogen maal de uren tot het terugladen blijft in de accu staan.",
               "reserve_min_soc": "Onder deze SoC wordt nooit verkocht.",

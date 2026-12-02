@@ -121,6 +121,7 @@ CONF = {
     "max_discharge_power_entity": "number.max_ontladen",
     "min_soc_entity": "number.min_soc",
     "house_power": 150,
+    "sell_budget": False,
 }
 
 
@@ -136,6 +137,7 @@ MODBUS_CONF = {
     "force_discharge_power_entity": "sensor.ontlaad_raw",
     "max_discharge_power_entity": "sensor.max_ontlaad_raw",
     "house_power": 150,
+    "sell_budget": False,
 }
 MODBUS_SENSORS = {
     42000: "sensor.rs485_raw",
@@ -153,6 +155,7 @@ VIPER_CONF = {
     "force_power_entity": "number.laadvermogen",
     "force_discharge_power_entity": "number.ontlaadvermogen",
     "house_power": 150,
+    "sell_budget": False,
 }
 
 
@@ -589,6 +592,31 @@ class SturingTest(unittest.TestCase):
         self.assertEqual(hass.get("select.rs485"), "disable")
         self.assertEqual(hass.get("select.forceer"), "charge")
         self.assertEqual(hass.get("number.ontlaadvermogen"), "2500")
+
+    def test_budgetmodel_laat_de_accu_wachten_op_de_piek(self):
+        at("2026-11-10T12:00:00")
+        hass, coordinator = make(95, dict(CONF, sell_budget=True))
+        run(coordinator.async_set_sell_enabled(True))
+        self.assertEqual(coordinator.sell_plan.status, "gepland")
+        # Voor de verkoop van 16:00 is de energie in de accu meer waard: niet ontladen in de uren ervoor.
+        self.assertTrue(coordinator.hold_active)
+        self.assertEqual(hass.get("number.max_ontladen"), "0")
+        self.assertEqual(coordinator._refill_memory[0], 3)
+
+        # In het verkoopuur zelf wordt het ontladen weer vrijgegeven en wordt er verkocht.
+        at("2026-11-10T16:00:20")
+        run(coordinator.async_refresh())
+        self.assertFalse(coordinator.hold_active)
+        self.assertEqual(coordinator.sell_plan.status, "verkopen")
+        self.assertEqual(hass.get("number.max_ontladen"), "2500")
+        self.assertEqual(hass.get("select.forceer"), "discharge")
+
+    def test_budgetmodel_zonder_verkoop_laat_ontladen_vrij(self):
+        at("2026-11-10T12:00:00")
+        hass, coordinator = make(95, dict(CONF, sell_budget=True))
+        run(coordinator.async_refresh())
+        self.assertFalse(coordinator.hold_active)
+        self.assertEqual(hass.calls, [])
 
     def test_verkoop_uit_tijdens_verkopen_geeft_vrij(self):
         at("2026-11-10T16:05:00")

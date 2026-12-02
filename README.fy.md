@@ -179,6 +179,8 @@ It ferkeapfermogen wurdt oer de keazen oeren ferspraat; oan de reserve hâldt it
 der selden oerskot; de opsje docht benammen wat as de sinne de batterij fol makket en der in
 jûnspriispiek is. Hy hat de entiteit foar it twongen ûntladefermogen nedich.
 
+**Budzjetmodel** (ynstelling *Ferkeapje: budzjetmodel*, standert oan). Yn plak fan ien fêste reserve sjocht it plan nei de oeren oant it folgjende laadmomint, ek nei it laadfinster (it giet derfan út dat it folgjende laden op itselde oere fan de dei falt as it lêste). Eigen ferbrûk en ferkeapje konkurrearje per oere op priis: eigen ferbrûk besparret de ynkeappriis, ferkeapje bringt de ferkeappriis op. Eigen ferbrûk krijt earst de enerzjy, de djoerste oeren earst. Dêrnei wurdt ferkocht yn de oeren mei de heechste ferkeappriis, salang't dy teminsten de ferkeapmarzje boppe leit wat it yn eigen ferbrûk kostet yn it goedkeapste oere dat noch dutsen is. Yn de oeren foar de ferkeap wachtet de accu (*Fêsthâlde*), omdat de enerzjy op de piek mear wurdich is. De ferwachte sinne telt mei as ferbrûk dat se direkt dekt, en as oanpart fan de weromfolling, wurdearre tsjin de ferkeappriis fan dy oeren: sinne is net fergees, se koe ek weromlevere wurde. Dêrfoar moat de húsferbrûksensor de laadpeal weilitte: dy laadt fleksibel en makket de reserve folle te heech. Set it model út foar it âlde gedrach (in fêste reserve, allinnich foar it folgjende laadfinster).
+
 **Nei it ein fan de salderingsregeling** (de Nederlânske *salderingsregeling*, 1 jannewaris 2027) bringt weromlevering
 minder op as de oerepriis. Stel dan *Ferkeappriis: faktor* en *ôftrek* yn: ferkeappriis =
 oerepriis × faktor − ôftrek. Foar de kale merkpriis by Zonneplan is dat sa'n 0,826
@@ -267,6 +269,7 @@ De yntegraasje lêst de prizen út in attribút fan ien sensor (standert `foreca
 | Sinne | Betrouberens leare fan de werklike produksje | Oan | Fergelykje de sinneprognose fan elke dei mei wat de panielen werklik produsearre hawwe en brûk de mediaan fan de lêste dagen as betrouberens (fan 3 dagen ôf). |
 | Sinne | Betrouberens fan de sinneprognose | 70 % | It part fan de prognose dêr't op rekkene wurdt. Leger is foarsichtiger. |
 | Sinne | Sensor foar húsfermogen | gjin | Opsjonele sensor mei it fermogen dat it hiele hûs brûkt (W of kW), sûnder de batterij. In laadpeal ferfoarmet it gemiddelde, lit dy dus fuort as it kin. |
+| Ferkeap | Ferkeapje: budzjetmodel | oan | Plan ferkeapje en wachtsje mei eigen ferbrûk en sinne oant it folgjende laden. Út: de âlde fêste reserve. |
 | Ferkeap | Ferkeapje: minimale winst per kWh | € 0,10 | Wat ferkeapje nei weromlade minstens opbringe moat. |
 | Ferkeap | Ferkeapje: gemiddeld eigen ferbrûk | 400 W | Bepaalt de reserve oant it weromlade, en is it fêste eigen ferbrûk foar it sinne-oerskot. |
 | Ferkeap | Ferkeapje: minimale reserve | 20 % | Ûnder dizze SoC wurdt neat ferkocht. |

@@ -53,6 +53,9 @@ def _sell_attributes(sell: SellPlan) -> dict[str, Any]:
         "gemiddelde_prijs": sell.average_price,
         "drempelprijs": sell.threshold,
         "terugkoopprijs": sell.refill_price,
+        "wachturen": [h.isoformat() for h in sell.hold_hours],
+        "eigen_verbruik_kwh": sell.own_use_kwh,
+        "zonaandeel": sell.solar_share,
         "tekst": sell.text,
     }
 

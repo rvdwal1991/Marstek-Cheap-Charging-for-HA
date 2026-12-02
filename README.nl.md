@@ -182,6 +182,19 @@ Het verkoopvermogen wordt over de gekozen uren gespreid; bij de reserve stopt he
 winter is er zelden overschot; de optie doet vooral iets als de zon de accu vult en er 's avonds
 een prijspiek is. Hij vraagt de entiteit voor het geforceerde ontlaadvermogen.
 
+**Budgetmodel** (instelling *Verkoop: budgetmodel*, standaard aan). In plaats van één vaste reserve
+kijkt het plan naar de uren tot het volgende laadmoment, ook na het laadvenster (het neemt dan aan
+dat het volgende laden op hetzelfde uur van de dag valt als het laatste). Eigen verbruik en verkopen
+concurreren per uur op prijs: eigen verbruik bespaart de inkoopprijs, verkopen levert de
+verkoopprijs op. Het eigen verbruik krijgt eerst de energie, de duurste uren eerst. Daarna wordt
+verkocht in de uren met de hoogste verkoopprijs, zolang die minstens de verkoopmarge boven ligt
+wat het kost aan eigen verbruik in het goedkoopste uur dat nog gedekt is. In de uren vóór de
+verkoop wacht de accu (*Vasthouden*), omdat de energie op de piek meer waard is. De verwachte zon
+telt mee als verbruik dat ze direct dekt, en als aandeel van de terugvulling, gewaardeerd tegen de
+verkoopprijs van die uren: zon is niet gratis, ze had ook teruggeleverd kunnen worden. Daarvoor moet
+de huisverbruiksensor de laadpaal weglaten: die laadt flexibel en maakt de reserve veel te hoog.
+Zet het model uit voor het oude gedrag (een vaste reserve, alleen vóór het volgende laadvenster).
+
 **Na het einde van de salderingsregeling** (1 januari 2027) levert terugleveren minder op dan de
 uurprijs. Stel dan *Verkoopprijs: factor* en *aftrek* in: verkoopprijs = uurprijs × factor −
 aftrek. Voor de kale marktprijs bij Zonneplan is dat ongeveer 0,826 en € 0,108.
@@ -270,6 +283,7 @@ De integratie leest de prijzen uit een attribuut van één sensor (standaard `fo
 | Zon | Betrouwbaarheid leren van de werkelijke opbrengst | Aan | Vergelijk per dag de zonneverwachting met wat de panelen echt leverden en gebruik de mediaan van de laatste dagen als betrouwbaarheid (vanaf 3 dagen). |
 | Zon | Betrouwbaarheid zonneverwachting | 70 % | Het deel van de verwachting waarop je rekent. Lager is voorzichtiger. |
 | Zon | Huisverbruiksensor | geen | Optionele sensor met het vermogen dat het hele huis verbruikt (W of kW), zonder de accu. Een laadpaal vertekent het gemiddelde, laat die er dus zo mogelijk buiten. |
+| Verkoop | Verkoop: budgetmodel | aan | Plan verkopen en wachten met eigen verbruik en zon tot het volgende laden. Uit: de oude vaste reserve. |
 | Verkoop | Verkoop: minimale winst per kWh | € 0,10 | Wat verkopen na terugladen minstens moet opleveren. |
 | Verkoop | Verkoop: gemiddeld eigen verbruik | 400 W | Bepaalt de reserve tot het terugladen, en is het vaste eigen verbruik voor het zonne-overschot. |
 | Verkoop | Verkoop: minimale reserve | 20 % | Onder deze SoC wordt niets verkocht. |

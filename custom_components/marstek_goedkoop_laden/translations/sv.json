@@ -164,12 +164,13 @@
               "use_solar_forecast": "Tar hänsyn till det förväntade solutbytet från Energipanelen vid nattladdning, så att det finns plats för solen.",
               "solar_learn": "Jämför varje dags solprognos med vad panelerna verkligen producerade (från Energipanelen) och använder medianen av de senaste dagarna som tillförlitlighet när det finns minst 3 dagar. Tills dess används tillförlitligheten nedan.",
               "solar_reliability": "Den del av prognosen som man räknar med. Lägre är försiktigare.",
-              "house_power_entity": "Valfri. En effektsensor (W eller kW) med den totala effekt som huset använder, utan batteriet. Integrationen lär sig din genomsnittliga förbrukning per timme på dygnet (vardagar och helger separat) och använder den för solöverskottet i stället för den fasta egna förbrukningen."
+              "house_power_entity": "Valfri. En effektsensor (W eller kW) med den totala effekt som huset använder, utan batteriet. Integrationen lär sig din genomsnittliga förbrukning per timme på dygnet (vardagar och helger separat) och använder den för solöverskottet i stället för den fasta egna förbrukningen. Lämna utanför laddboxen: den laddar flexibelt och skulle göra reserven för hög."
             }
           },
           "selling": {
             "name": "Försäljning",
             "data": {
+              "sell_budget": "Försäljning: budgetmodell",
               "sell_margin": "Försäljning: minsta vinst per kWh",
               "house_power": "Försäljning: genomsnittlig egen förbrukning",
               "reserve_min_soc": "Försäljning: minsta reserv",
@@ -177,6 +178,7 @@
               "sell_price_offset": "Försäljningspris: avdrag"
             },
             "data_description": {
+              "sell_budget": "Planerar försäljning med den förväntade egenförbrukningen och solen fram till nästa laddning: batteriets energi går till de timmar där den ger mest, så den väntar på toppen. Tittar också förbi laddfönstret, mot morgondagens topp. Av: säljer bara överskottet över en fast reserv före nästa laddfönster.",
               "sell_margin": "Försäljning sker bara när försäljningspriset överstiger kostnaden för att ladda om (laddpriset delat med verkningsgraden) plus detta belopp.",
               "house_power": "Styr reserven: denna effekt gånger timmarna till nästa laddning blir kvar i batteriet.",
               "reserve_min_soc": "Sälj aldrig under denna SoC.",

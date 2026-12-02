@@ -164,12 +164,13 @@
               "use_solar_forecast": "Berücksichtigt beim nächtlichen Laden den erwarteten Solarertrag aus dem Energie-Dashboard, damit Platz für die Sonne bleibt.",
               "solar_learn": "Vergleicht die Solarprognose jedes Tages mit dem, was die Module tatsächlich erzeugt haben (aus dem Energie-Dashboard), und nutzt ab mindestens 3 Tagen den Median der letzten Tage als Zuverlässigkeit. Bis dahin gilt die Zuverlässigkeit darunter.",
               "solar_reliability": "Der Teil der Prognose, auf den gezählt wird. Niedriger ist vorsichtiger.",
-              "house_power_entity": "Optional. Ein Leistungssensor (W oder kW) mit der gesamten Leistung, die das Haus verbraucht, ohne den Akku. Die Integration lernt deinen durchschnittlichen Verbrauch je Tageszeit-Stunde (Werktage und Wochenenden getrennt) und nutzt ihn für den Solarüberschuss anstelle des festen Eigenverbrauchs."
+              "house_power_entity": "Optional. Ein Leistungssensor (W oder kW) mit der gesamten Leistung, die das Haus verbraucht, ohne den Akku. Die Integration lernt deinen durchschnittlichen Verbrauch je Tageszeit-Stunde (Werktage und Wochenenden getrennt) und nutzt ihn für den Solarüberschuss anstelle des festen Eigenverbrauchs. Lass die Wallbox weg: sie lädt flexibel und würde die Reserve zu hoch machen."
             }
           },
           "selling": {
             "name": "Verkauf",
             "data": {
+              "sell_budget": "Verkauf: Budgetmodell",
               "sell_margin": "Verkauf: Mindestgewinn pro kWh",
               "house_power": "Verkauf: durchschnittlicher Eigenverbrauch",
               "reserve_min_soc": "Verkauf: Mindestreserve",
@@ -177,6 +178,7 @@
               "sell_price_offset": "Verkaufspreis: Abzug"
             },
             "data_description": {
+              "sell_budget": "Plant den Verkauf mit dem erwarteten Eigenverbrauch und der Sonne bis zum nächsten Laden: Die Energie der Batterie geht in die Stunden, in denen sie am meisten bringt, sie wartet also auf die Spitze. Schaut auch über das Ladefenster hinaus, auf die Spitze von morgen. Aus: verkauft nur den Überschuss über einer festen Reserve vor dem nächsten Ladefenster.",
               "sell_margin": "Verkauft wird nur, wenn der Verkaufspreis höher ist als die Kosten des Wiederaufladens (Ladepreis geteilt durch den Wirkungsgrad) plus dieser Betrag.",
               "house_power": "Bestimmt die Reserve: Diese Leistung mal die Stunden bis zum Wiederaufladen bleibt im Akku.",
               "reserve_min_soc": "Unter diesem SoC wird nie verkauft.",

@@ -547,3 +547,118 @@ class WorthTableTest(unittest.TestCase):
         self.assertFalse(any(r["loont"] for r in nacht))
         nul = next(r for r in nacht if r["start"].startswith("2026-12-02T00"))
         self.assertAlmostEqual(nul["drempel"], 0.2953, places=3)
+
+
+TOMORROW = [
+    0.5106, 0.505, 0.5014, 0.47, 0.4457, 0.4145,  # 2 dec 18:00-23:00
+    0.4237, 0.4164, 0.4127, 0.4043, 0.3943, 0.3927, 0.463, 0.8072, 1.0419, 1.0145, 0.8809, 0.8358,
+    0.8493, 0.9357, 1.0465, 1.1378, 1.1872, 1.2092, 1.221, 1.0646, 0.8164, 0.6283, 0.5301, 0.4818,
+]
+
+
+class BudgetSellTest(unittest.TestCase):
+    """Het budgetmodel: eigen verbruik en verkoop concurreren per uur op prijs, tot het volgende laadmoment."""
+
+    def prices(self, first="2026-12-02T18:00:00", values=None):
+        start = at(first)
+        return [planner.PriceSlot(start + timedelta(hours=i), p) for i, p in enumerate(values or TOMORROW)]
+
+    def run_sell(
+        self, now, soc=12.0, budget=True, house=450.0, solar=(), previous_refill=None,
+        first="2026-12-02T18:00:00", values=None, profile=(),
+    ):
+        prices = self.prices(first, values)
+        charge = planner.compute_plan(
+            prices=prices, now=at(now), soc=soc, capacity_kwh=5.12, max_power_w=2500,
+            efficiency=0.772, charging=False, active=True, tz=TZ,
+        )
+        params = planner.SellParams(
+            margin=0.10, house_power_w=house, budget=budget, solar=tuple(solar), solar_factor=1.0,
+            house_profile=tuple(profile),
+        )
+        return charge, planner.compute_sell_plan(
+            charge_plan=charge, now=at(now), soc=soc, capacity_kwh=5.12, max_power_w=2500,
+            efficiency=0.772, min_soc=12.0, selling=False, params=params, tz=TZ,
+            previous_refill=previous_refill,
+        )
+
+    def test_zonder_budget_blijft_het_oude_gedrag(self):
+        _, result = self.run_sell("2026-12-02T19:10:00", budget=False)
+        self.assertEqual(result.status, "geen")
+        self.assertIn("laadvenster loopt", result.text)
+        self.assertIsNone(result.own_use_kwh)
+        self.assertEqual(result.hold_hours, ())
+
+    def test_na_het_laadvenster_wordt_de_piek_verkocht(self):
+        charge, result = self.run_sell("2026-12-02T19:10:00")
+        self.assertEqual(charge.status, "gepland")
+        self.assertEqual(result.status, "gepland")
+        sold = [h.astimezone(TZ) for h in result.sell_hours]
+        # Alleen na het einde van het venster (08:00) en op de duurste uren.
+        self.assertEqual([(h.day, h.hour) for h in sold], [(3, 17), (3, 18)])
+        self.assertAlmostEqual(result.energy_kwh, 2.0, delta=0.5)
+        self.assertGreater(result.gain_eur, 0.0)
+        # Terugladen op hetzelfde uur van de dag, de dag erna.
+        self.assertIn("terugladen vanaf", result.text)
+        self.assertEqual(result.refill_memory[0], 5)
+
+    def test_accu_wacht_op_de_piek(self):
+        _, result = self.run_sell("2026-12-02T19:10:00")
+        waiting = [h.astimezone(TZ).hour for h in result.hold_hours]
+        # Overdag, tegen lagere prijzen, ontlaadt de accu niet: die energie is op de piek meer waard.
+        self.assertIn(8, waiting)
+        self.assertIn(13, waiting)
+        self.assertNotIn(17, waiting)
+        self.assertTrue(all(h.astimezone(TZ).hour < 18 for h in result.hold_hours))
+
+    def test_meer_verbruik_geeft_minder_verkoop(self):
+        _, light = self.run_sell("2026-12-02T19:10:00", house=150.0)
+        _, normal = self.run_sell("2026-12-02T19:10:00", house=450.0)
+        _, heavy = self.run_sell("2026-12-02T19:10:00", house=1200.0)
+        self.assertGreater(light.energy_kwh, normal.energy_kwh)
+        self.assertEqual(heavy.status, "geen")
+        self.assertEqual(heavy.hold_hours, ())
+        self.assertGreater(heavy.own_use_kwh, normal.own_use_kwh)
+
+    def test_hoge_marge_stopt_de_verkoop(self):
+        prices = self.prices()
+        charge = planner.compute_plan(
+            prices=prices, now=at("2026-12-02T19:10:00"), soc=12.0, capacity_kwh=5.12, max_power_w=2500,
+            efficiency=0.772, charging=False, active=True, tz=TZ,
+        )
+        params = planner.SellParams(margin=0.9, house_power_w=450.0, budget=True)
+        result = planner.compute_sell_plan(
+            charge_plan=charge, now=at("2026-12-02T19:10:00"), soc=12.0, capacity_kwh=5.12,
+            max_power_w=2500, efficiency=0.772, min_soc=12.0, selling=False, params=params, tz=TZ,
+        )
+        self.assertEqual(result.status, "geen")
+
+    def test_profiel_zonder_laadpaal_telt_per_uur(self):
+        # Hetzelfde totaal verbruik, maar 's nachts (voor het venster) of juist overdag.
+        night = tuple(3000.0 if h < 7 else 200.0 for h in range(24)) * 2
+        day = tuple(200.0 if h < 7 else 600.0 for h in range(24)) * 2
+        _, ev_at_night = self.run_sell("2026-12-02T19:10:00", profile=night)
+        _, no_ev = self.run_sell("2026-12-02T19:10:00", profile=day)
+        # De nacht ligt voor het volgende laadmoment pas vanaf 03:00, dus de laadpaal telt nauwelijks mee.
+        self.assertLess(ev_at_night.own_use_kwh, no_ev.own_use_kwh * 1.5)
+        self.assertEqual(ev_at_night.status, "gepland")
+
+    def test_zon_telt_mee_tegen_de_exportprijs(self):
+        sun = [(at("2026-12-03T%02d:00:00" % h), 3000.0) for h in range(10, 14)]
+        _, base = self.run_sell("2026-12-02T19:10:00")
+        _, with_sun = self.run_sell("2026-12-02T19:10:00", solar=sun)
+        self.assertEqual(base.solar_share, 0.0)
+        self.assertGreater(with_sun.solar_share, 0.5)
+        # De zon dekt het verbruik: er blijft minder eigen verbruik uit de accu over.
+        self.assertLess(with_sun.own_use_kwh, base.own_use_kwh)
+        self.assertGreaterEqual(with_sun.energy_kwh, base.energy_kwh)
+
+    def test_zonder_bekend_venster_rekent_met_het_geheugen(self):
+        flat = [0.8] * len(TOMORROW)
+        _, none = self.run_sell("2026-12-03T10:10:00", soc=100.0, values=flat)
+        self.assertIn("nog geen goedkoop laadvenster", none.text)
+        _, remembered = self.run_sell(
+            "2026-12-03T10:10:00", soc=100.0, values=flat, previous_refill=(3, 0.397)
+        )
+        self.assertNotIn("nog geen goedkoop laadvenster", remembered.text)
+        self.assertEqual(remembered.refill_memory, (3, 0.397))
