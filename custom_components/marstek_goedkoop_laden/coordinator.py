@@ -71,8 +71,10 @@ from .const import (
     CONF_RESERVE_MIN_SOC,
     CONF_SELL_MARGIN,
     CONF_SELL_PRICE_FACTOR,
+    CONF_SELL_PRICE_FACTOR_AFTER,
     CONF_SELL_BUDGET,
     CONF_SELL_PRICE_OFFSET,
+    CONF_SELL_PRICE_OFFSET_AFTER,
     CONF_SOC_ENTITY,
     CONF_TOP_HOURS,
     DEFAULT_CAPACITY_KWH,
@@ -92,8 +94,11 @@ from .const import (
     DEFAULT_RESERVE_MIN_SOC,
     DEFAULT_SELL_MARGIN,
     DEFAULT_SELL_PRICE_FACTOR,
+    DEFAULT_SELL_PRICE_FACTOR_AFTER,
     DEFAULT_SELL_BUDGET,
     DEFAULT_SELL_PRICE_OFFSET,
+    DEFAULT_SELL_PRICE_OFFSET_AFTER,
+    SALDERING_END,
     DEFAULT_TOP_HOURS,
     DOMAIN,
     FORCE_CHARGE,
@@ -417,6 +422,9 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             reserve_min_soc=float(conf.get(CONF_RESERVE_MIN_SOC, DEFAULT_RESERVE_MIN_SOC)),
             price_factor=float(conf.get(CONF_SELL_PRICE_FACTOR, DEFAULT_SELL_PRICE_FACTOR)),
             price_offset=float(conf.get(CONF_SELL_PRICE_OFFSET, DEFAULT_SELL_PRICE_OFFSET)),
+            terms_from=SALDERING_END,
+            price_factor_after=float(conf.get(CONF_SELL_PRICE_FACTOR_AFTER, DEFAULT_SELL_PRICE_FACTOR_AFTER)),
+            price_offset_after=float(conf.get(CONF_SELL_PRICE_OFFSET_AFTER, DEFAULT_SELL_PRICE_OFFSET_AFTER)),
             min_power_w=int(conf.get(CONF_MIN_POWER, DEFAULT_MIN_POWER)),
             depreciation=self.depreciation,
             budget=bool(conf.get(CONF_SELL_BUDGET, DEFAULT_SELL_BUDGET)),
@@ -614,12 +622,11 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         )
         return limit, slot
 
-    def _export_price(self, price: float | None) -> float | None:
+    def _export_price(self, price: float | None, moment: datetime) -> float | None:
         """Wat een kWh opbrengt als hij aan het net wordt geleverd."""
         if price is None:
             return None
-        params = self.sell_params
-        return price * params.price_factor - params.price_offset
+        return self.sell_params.export_price(price, dt_util.as_local(moment))
 
     def _update_ledger(
         self, plan: Plan, sell: SellPlan, inputs: dict[str, Any], now: datetime
@@ -641,7 +648,7 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
                 )
             ),
             selling=self._selling,
-            export_price=self._export_price(price_now),
+            export_price=self._export_price(price_now, now),
             replacement_cost=(
                 sell.refill_price / inputs["efficiency"] if sell.refill_price else None
             ),
@@ -666,7 +673,7 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             self._save()
         cost = self.stock_cost()
         has_stock = self.ledger.stock_kwh >= HOLD_MIN_STOCK_KWH and cost is not None
-        export_now = self._export_price(price_now)
+        export_now = self._export_price(price_now, now)
         # Geen verlies: bijgeladen voorraad niet verkopen onder de kostprijs.
         self.sell_blocked = bool(
             self.no_loss_enabled and has_stock and export_now is not None and export_now < cost

@@ -175,14 +175,17 @@
               "house_power": "Verkauf: durchschnittlicher Eigenverbrauch",
               "reserve_min_soc": "Verkauf: Mindestreserve",
               "sell_price_factor": "Verkaufspreis: Faktor",
-              "sell_price_offset": "Verkaufspreis: Abzug"
+              "sell_price_offset": "Verkaufspreis: Abzug",
+              "sell_price_factor_after": "Verkaufspreis ab 1. Jan. 2027: Faktor",
+              "sell_price_offset_after": "Verkaufspreis ab 1. Jan. 2027: Abzug"
             },
             "data_description": {
               "sell_budget": "Plant den Verkauf mit dem erwarteten Eigenverbrauch und der Sonne bis zum nächsten Laden: Die Energie der Batterie geht in die Stunden, in denen sie am meisten bringt, sie wartet also auf die Spitze. Schaut auch über das Ladefenster hinaus, auf die Spitze von morgen. Aus: verkauft nur den Überschuss über einer festen Reserve vor dem nächsten Ladefenster.",
               "sell_margin": "Verkauft wird nur, wenn der Verkaufspreis höher ist als die Kosten des Wiederaufladens (Ladepreis geteilt durch den Wirkungsgrad) plus dieser Betrag.",
               "house_power": "Bestimmt die Reserve: Diese Leistung mal die Stunden bis zum Wiederaufladen bleibt im Akku.",
               "reserve_min_soc": "Unter diesem SoC wird nie verkauft.",
-              "sell_price_factor": "Verkaufspreis = Stundenpreis mal diesen Faktor, minus den Abzug. Mit Netto-Messung (Saldierung): 1 und 0. Ohne z. B. 0,826 und 0,108 für den reinen Marktpreis."
+              "sell_price_factor": "Verkaufspreis = Stundenpreis mal diesen Faktor, minus den Abzug. Mit Netto-Messung (Saldierung): 1 und 0. Ohne z. B. 0,826 und 0,108 für den reinen Marktpreis.",
+              "sell_price_factor_after": "Verkaufspreis ab dem 1. Januar 2027, wenn die Saldierung endet: Stundenpreis mal Faktor, minus Abzug. Standard 0,826 und 0,108 (reiner Marktpreis bei Zonneplan); prüfe deinen Vertrag."
             }
           },
           "entities": {

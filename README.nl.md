@@ -198,6 +198,7 @@ Zet het model uit voor het oude gedrag (een vaste reserve, alleen vóór het vol
 **Na het einde van de salderingsregeling** (1 januari 2027) levert terugleveren minder op dan de
 uurprijs. Stel dan *Verkoopprijs: factor* en *aftrek* in: verkoopprijs = uurprijs × factor −
 aftrek. Voor de kale marktprijs bij Zonneplan is dat ongeveer 0,826 en € 0,108.
+Vanaf 1 januari 2027 schakelt de integratie zelf over op de aparte factor en aftrek *Verkoopprijs vanaf 1 jan 2027* (standaard 0,826 en € 0,108); controleer ze met je contract.
 
 ## Compatibiliteit
 
@@ -288,6 +289,7 @@ De integratie leest de prijzen uit een attribuut van één sensor (standaard `fo
 | Verkoop | Verkoop: gemiddeld eigen verbruik | 400 W | Bepaalt de reserve tot het terugladen, en is het vaste eigen verbruik voor het zonne-overschot. |
 | Verkoop | Verkoop: minimale reserve | 20 % | Onder deze SoC wordt niets verkocht. |
 | Verkoop | Verkoopprijs: factor en aftrek | 1 en € 0 | Verkoopprijs = uurprijs × factor − aftrek. |
+| Verkoop | Verkoopprijs vanaf 1 jan 2027: factor en aftrek | 0,826 en € 0,108 | Vervangt de twee hierboven vanaf 1 januari 2027, als de salderingsregeling stopt. Controleer je contract. |
 
 Het maximale laadvermogen (*Max. Charge power* van de Marstek) bepaalt het aantal laaduren. Zet
 je dat lager, dan plant hij meer uren en laadt hij rustiger.

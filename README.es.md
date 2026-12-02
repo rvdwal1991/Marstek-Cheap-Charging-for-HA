@@ -194,6 +194,7 @@ forzada.
 a la red rinde menos que el precio horario. Entonces ajusta *Precio de venta: factor* y
 *deducción*: precio de venta = precio horario × factor − deducción. Para el precio de mercado
 puro en Zonneplan son aproximadamente 0,826 y € 0,108.
+Desde el 1 de enero de 2027 la integración cambia sola al factor y la deducción *Precio de venta desde 1 ene 2027* (por defecto 0,826 y € 0,108); compruébalos con tu contrato.
 
 ## Compatibilidad
 
@@ -284,6 +285,7 @@ La integración lee los precios de un atributo de un sensor (por defecto `foreca
 | Venta | Venta: consumo propio medio | 400 W | Determina la reserva hasta volver a cargar, y es el consumo propio fijo para el excedente solar. |
 | Venta | Venta: reserva mínima | 20 % | No se vende nada por debajo de este SoC. |
 | Venta | Precio de venta: factor y deducción | 1 y € 0 | Precio de venta = precio horario × factor − deducción. |
+| Venta | Precio de venta desde 1 ene 2027: factor y deducción | 0,826 y € 0,108 | Sustituye a los dos anteriores desde el 1 de enero de 2027, cuando termina el balance neto. Revisa tu contrato. |
 
 La potencia máxima de carga (*Max. Charge power* de la Marstek) determina el número de horas de
 carga. Si la bajas, planifica más horas y carga más suavemente.

@@ -12,7 +12,7 @@ bijladen wordt de accu niet vastgehouden.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, tzinfo
+from datetime import date, datetime, timedelta, tzinfo
 import math
 
 STATUS_CHARGING = "laden"
@@ -548,6 +548,10 @@ class SellParams:
     reserve_min_soc: float = 20.0
     price_factor: float = 1.0
     price_offset: float = 0.0
+    # Vanaf `terms_from` (einde salderingsregeling) gelden deze voorwaarden; None = ongewijzigd.
+    terms_from: date | None = None
+    price_factor_after: float = 1.0
+    price_offset_after: float = 0.0
     min_power_w: int = 400
     min_surplus_kwh: float = 0.3
     depreciation: float = 0.0  # afschrijving in euro per verkochte kWh
@@ -556,6 +560,12 @@ class SellParams:
     house_profile: tuple[float, ...] = ()  # 48 waarden in watt (werkdag/weekend per uur), 0 = onbekend
     solar: tuple[tuple[datetime, float], ...] = ()  # (begin van het uur, verwachte Wh)
     solar_factor: float = 1.0
+
+    def export_price(self, price: float, local_moment: datetime) -> float:
+        """Wat een kWh opbrengt op dit (lokale) moment: voor of na het einde van de saldering."""
+        if self.terms_from is not None and local_moment.date() >= self.terms_from:
+            return price * self.price_factor_after - self.price_offset_after
+        return price * self.price_factor - self.price_offset
 
 
 @dataclass(frozen=True)
@@ -625,7 +635,7 @@ def _leg_hours(
                 {
                     "start": hour_start,
                     "price": price,
-                    "export": export(price),
+                    "export": export(price, hour_start),
                     "deficit": max(0.0, house - solar) * fraction,
                     "surplus": max(0.0, solar - house) * fraction,
                     "cap": max_power_kw * POWER_DERATE * fraction,
@@ -746,8 +756,8 @@ def compute_sell_plan(
     def local(moment: datetime) -> datetime:
         return moment.astimezone(tz) if tz else moment
 
-    def export(price: float) -> float:
-        return price * params.price_factor - params.price_offset
+    def export(price: float, moment: datetime) -> float:
+        return params.export_price(price, local(moment))
 
     window = set(charge_plan.window)
     window_slots = [slot for slot in prices if slot.start in window]
@@ -875,14 +885,14 @@ def compute_sell_plan(
         candidates = [
             slot
             for slot in prices
-            if leg_start < slot.end and slot.start < refill_at and slot.start not in window and export(slot.price) >= threshold
+            if leg_start < slot.end and slot.start < refill_at and slot.start not in window and export(slot.price, slot.start) >= threshold
         ]
     refill_step = step(
         "Laadbeurt komt eraan",
         f"Terugladen vanaf {local(refill_at).strftime('%H:%M')} voor ca. € {_euro(refill_price)}",
         "ok",
     )
-    best = max((export(s.price) for s in prices if leg_start < s.end and s.start < refill_at), default=None)
+    best = max((export(s.price, s.start) for s in prices if leg_start < s.end and s.start < refill_at), default=None)
     if not candidates:
         detail = f" (hoogste € {_euro(best)}, nodig € {_euro(threshold)})" if best is not None else ""
         short = f"€ {_euro(best)}, nodig € {_euro(threshold)}" if best is not None else "Geen uren"
@@ -921,7 +931,7 @@ def compute_sell_plan(
     elif allocation is not None:
         chosen = sorted(candidates, key=lambda s: s.start)
     else:
-        ranked = sorted(candidates, key=lambda s: (-export(s.price), s.start))[:needed]
+        ranked = sorted(candidates, key=lambda s: (-export(s.price, s.start), s.start))[:needed]
         chosen = sorted(ranked, key=lambda s: s.start)
 
     remaining = sum((s.end - max(now, s.start)).total_seconds() / 3600.0 for s in chosen)
@@ -931,7 +941,7 @@ def compute_sell_plan(
     power = int(math.ceil(raw / POWER_STEP_W) * POWER_STEP_W)
     power = int(min(max(power, params.min_power_w), max_power_w))
 
-    average = sum(export(s.price) for s in chosen) / len(chosen)
+    average = sum(export(s.price, s.start) for s in chosen) / len(chosen)
     gain = (
         allocation["gain"] * (sold / surplus if surplus > 0 else 0.0)
         if allocation is not None

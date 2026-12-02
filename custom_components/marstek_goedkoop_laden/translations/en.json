@@ -175,14 +175,17 @@
               "house_power": "Selling: average own consumption",
               "reserve_min_soc": "Selling: minimum reserve",
               "sell_price_factor": "Sell price: factor",
-              "sell_price_offset": "Sell price: deduction"
+              "sell_price_offset": "Sell price: deduction",
+              "sell_price_factor_after": "Sell price from 1 Jan 2027: factor",
+              "sell_price_offset_after": "Sell price from 1 Jan 2027: deduction"
             },
             "data_description": {
               "sell_budget": "Plans selling with the expected own consumption and the sun until the next charge: the battery's energy goes to the hours where it earns most, so it waits for the peak. Also looks past the charge window, to tomorrow's peak. Off: sells only the surplus above a fixed reserve before the next charge window.",
               "sell_margin": "Selling only happens when the sell price exceeds the cost of recharging (charge price divided by the efficiency) plus this amount.",
               "house_power": "Sets the reserve: this power times the hours until recharging stays in the battery.",
               "reserve_min_soc": "Never sell below this SoC.",
-              "sell_price_factor": "Sell price = hourly price times this factor, minus the deduction. With net metering: 1 and 0. Without, for example 0.826 and 0.108 for the bare market price."
+              "sell_price_factor": "Sell price = hourly price times this factor, minus the deduction. With net metering: 1 and 0. Without, for example 0.826 and 0.108 for the bare market price.",
+              "sell_price_factor_after": "Sell price from 1 January 2027, when net metering ends: hourly price times the factor, minus the deduction. Default 0.826 and 0.108 (bare market price at Zonneplan); check your contract."
             }
           },
           "entities": {

@@ -186,6 +186,7 @@ kvelden. Det krever entiteten for tvungen utladeeffekt.
 innmating mindre enn timeprisen. Sett da *Salgspris: faktor* og *fradrag*: salgspris =
 timepris × faktor − fradrag. For den rene markedsprisen hos Zonneplan er det omtrent 0,826
 og € 0,108.
+Fra 1. januar 2027 bytter integrasjonen selv til egen faktor og eget fradrag *Salgspris fra 1. jan. 2027* (standard 0,826 og € 0,108); sjekk dem mot avtalen din.
 
 ## Kompatibilitet
 
@@ -275,6 +276,7 @@ Integrasjonen leser prisene fra et attributt på én sensor (standard `forecast`
 | Salg | Salg: gjennomsnittlig eget forbruk | 400 W | Bestemmer reserven fram til gjenlading, og er det faste egne forbruket for solcelleoverskuddet. |
 | Salg | Salg: minste reserve | 20 % | Under dette SoC-nivået selges ingenting. |
 | Salg | Salgspris: faktor og fradrag | 1 og € 0 | Salgspris = timepris × faktor − fradrag. |
+| Salg | Salgspris fra 1. jan. 2027: faktor og fradrag | 0,826 og € 0,108 | Erstatter de to over fra 1. januar 2027, når nettmålingen opphører. Sjekk avtalen din. |
 
 Maksimal ladeeffekt (*Max. Charge power* hos Marstek) bestemmer antall ladetimer.
 Sett den lavere, så planlegger den flere timer og lader roligere.

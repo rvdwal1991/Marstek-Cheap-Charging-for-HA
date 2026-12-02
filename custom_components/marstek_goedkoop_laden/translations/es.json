@@ -175,14 +175,17 @@
               "house_power": "Venta: consumo propio medio",
               "reserve_min_soc": "Venta: reserva mínima",
               "sell_price_factor": "Precio de venta: factor",
-              "sell_price_offset": "Precio de venta: deducción"
+              "sell_price_offset": "Precio de venta: deducción",
+              "sell_price_factor_after": "Precio de venta desde 1 ene 2027: factor",
+              "sell_price_offset_after": "Precio de venta desde 1 ene 2027: deducción"
             },
             "data_description": {
               "sell_budget": "Planifica la venta con el consumo propio previsto y el sol hasta la próxima carga: la energía de la batería va a las horas en que más rinde, así que espera al pico. También mira más allá de la ventana de carga, hacia el pico de mañana. Desactivado: solo vende el excedente por encima de una reserva fija antes de la próxima ventana de carga.",
               "sell_margin": "Solo se vende cuando el precio de venta supera el coste de volver a cargar (precio de carga dividido por el rendimiento) más esta cantidad.",
               "house_power": "Determina la reserva: esta potencia multiplicada por las horas hasta la próxima carga se queda en la batería.",
               "reserve_min_soc": "Nunca se vende por debajo de este SoC.",
-              "sell_price_factor": "Precio de venta = precio horario multiplicado por este factor, menos la deducción. Con balance neto: 1 y 0. Sin él, por ejemplo 0,826 y 0,108 para el precio de mercado puro."
+              "sell_price_factor": "Precio de venta = precio horario multiplicado por este factor, menos la deducción. Con balance neto: 1 y 0. Sin él, por ejemplo 0,826 y 0,108 para el precio de mercado puro.",
+              "sell_price_factor_after": "Precio de venta desde el 1 de enero de 2027, cuando termina el balance neto: precio horario por el factor, menos la deducción. Por defecto 0,826 y 0,108 (precio de mercado puro en Zonneplan); revisa tu contrato."
             }
           },
           "entities": {

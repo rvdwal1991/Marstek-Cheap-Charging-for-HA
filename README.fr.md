@@ -196,6 +196,7 @@ qu'il y a un pic de prix en soirée. Elle nécessite l'entité de la puissance d
 l'injection rapporte moins que le prix horaire. Réglez alors *Prix de vente : facteur* et
 *déduction* : prix de vente = prix horaire × facteur − déduction. Pour le prix de marché brut chez
 Zonneplan, cela donne environ 0,826 et € 0,108.
+À partir du 1er janvier 2027, l'intégration passe d'elle-même au facteur et à la déduction *Prix de vente dès le 1er janv. 2027* (par défaut 0,826 et € 0,108) ; vérifie-les d'après ton contrat.
 
 ## Compatibilité
 
@@ -288,6 +289,7 @@ L'intégration lit les prix dans un attribut d'un capteur (par défaut `forecast
 | Vente | Vente : consommation propre moyenne | 400 W | Détermine la réserve jusqu'à la recharge, et sert de consommation propre fixe pour le surplus solaire. |
 | Vente | Vente : réserve minimale | 20 % | Rien n'est vendu sous ce SoC. |
 | Vente | Prix de vente : facteur et déduction | 1 et € 0 | Prix de vente = prix horaire × facteur − déduction. |
+| Vente | Prix de vente dès le 1er janv. 2027 : facteur et déduction | 0,826 et € 0,108 | Remplace les deux précédents à partir du 1er janvier 2027, quand la compensation prend fin. Vérifie ton contrat. |
 
 La puissance de charge maximale (la *Max. Charge power* de la Marstek) détermine le nombre
 d'heures de charge. Réglez-la plus bas et elle planifie plus d'heures et charge plus doucement.

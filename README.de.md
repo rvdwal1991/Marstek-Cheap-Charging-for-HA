@@ -186,6 +186,7 @@ abends eine Preisspitze gibt. Sie braucht die Entität für die erzwungene Entla
 weniger als der Stundenpreis. Stelle dann *Verkaufspreis: Faktor* und *Abzug* ein: Verkaufspreis =
 Stundenpreis × Faktor − Abzug. Für den reinen Marktpreis bei Zonneplan sind das etwa 0,826
 und € 0,108.
+Ab dem 1. Januar 2027 wechselt die Integration selbst zu Faktor und Abzug *Verkaufspreis ab 1. Jan. 2027* (Standard 0,826 und € 0,108); prüfe sie anhand deines Vertrags.
 
 ## Kompatibilität
 
@@ -275,6 +276,7 @@ Die Integration liest die Preise aus einem Attribut eines Sensors (Standard `for
 | Verkauf | Verkauf: durchschnittlicher Eigenverbrauch | 400 W | Bestimmt die Reserve bis zum Wiederaufladen und ist der feste Eigenverbrauch für den Solarüberschuss. |
 | Verkauf | Verkauf: Mindestreserve | 20 % | Unter diesem SoC wird nichts verkauft. |
 | Verkauf | Verkaufspreis: Faktor und Abzug | 1 und € 0 | Verkaufspreis = Stundenpreis × Faktor − Abzug. |
+| Verkauf | Verkaufspreis ab 1. Jan. 2027: Faktor und Abzug | 0,826 und € 0,108 | Ersetzt die beiden oberen ab dem 1. Januar 2027, wenn die Saldierung endet. Prüfe deinen Vertrag. |
 
 Die maximale Ladeleistung (die *Max. Charge power* der Marstek) bestimmt die Anzahl der Ladestunden.
 Stellst du sie niedriger ein, plant sie mehr Stunden und lädt sanfter.

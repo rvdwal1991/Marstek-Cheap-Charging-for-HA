@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 DOMAIN = "marstek_goedkoop_laden"
 
 # Entiteiten
@@ -58,6 +60,8 @@ CONF_MIN_SOC = "min_soc"
 CONF_SELL_PRICE_FACTOR = "sell_price_factor"
 CONF_SELL_PRICE_OFFSET = "sell_price_offset"
 CONF_SELL_BUDGET = "sell_budget"
+CONF_SELL_PRICE_FACTOR_AFTER = "sell_price_factor_after"
+CONF_SELL_PRICE_OFFSET_AFTER = "sell_price_offset_after"
 CONF_NEGATIVE_PRICE_LIMIT = "negative_price_limit"
 CONF_NEGATIVE_STRATEGY = "negative_strategy"
 NEGATIVE_STRATEGY_VALUE = "value"  # energie verdelen naar de waarde van de uren
@@ -86,6 +90,10 @@ DEFAULT_MIN_SOC = 12
 DEFAULT_SELL_PRICE_FACTOR = 1.0
 DEFAULT_SELL_PRICE_OFFSET = 0.0
 DEFAULT_SELL_BUDGET = True
+# Na het einde van de salderingsregeling (1 januari 2027) geldt een lagere terugleverprijs.
+SALDERING_END = date(2027, 1, 1)
+DEFAULT_SELL_PRICE_FACTOR_AFTER = 0.826
+DEFAULT_SELL_PRICE_OFFSET_AFTER = 0.108
 DEFAULT_NEGATIVE_PRICE_LIMIT = 0.0
 DEFAULT_NEGATIVE_STRATEGY = "value"
 DEFAULT_LANGUAGE = "auto"

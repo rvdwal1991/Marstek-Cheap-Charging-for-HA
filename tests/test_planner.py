@@ -505,6 +505,27 @@ class ZonneverwachtingTest(unittest.TestCase):
         self.assertIn("De zon vult de accu bij", result.text)
 
 
+class Saldering2027Test(unittest.TestCase):
+    def test_export_price_switches_on_new_year(self):
+        from datetime import date, datetime
+        params = planner.SellParams(
+            price_factor=1.0,
+            price_offset=0.0,
+            terms_from=date(2027, 1, 1),
+            price_factor_after=0.8,
+            price_offset_after=0.1,
+        )
+        before = datetime(2026, 12, 31, 23, 0)
+        after = datetime(2027, 1, 1, 0, 0)
+        self.assertAlmostEqual(params.export_price(1.0, before), 1.0)
+        self.assertAlmostEqual(params.export_price(1.0, after), 0.7)
+
+    def test_without_terms_date_nothing_changes(self):
+        from datetime import datetime
+        params = planner.SellParams(price_factor=0.9, price_offset=0.05)
+        self.assertAlmostEqual(params.export_price(1.0, datetime(2030, 1, 1)), 0.85)
+
+
 if __name__ == "__main__":
     unittest.main()
 

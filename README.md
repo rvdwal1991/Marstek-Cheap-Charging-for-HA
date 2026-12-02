@@ -198,6 +198,7 @@ off to get the old behaviour back (a fixed reserve, only before the next charge 
 earns less than the hourly price. Then set *Sell price: factor* and *deduction*: sell price =
 hourly price × factor − deduction. For the bare market price at Zonneplan that is roughly 0.826
 and €0.108.
+From 1 January 2027 the integration switches by itself to the separate *Sell price from 1 Jan 2027* factor and deduction (default 0.826 and €0.108); check them against your contract.
 
 ## Compatibility
 
@@ -287,6 +288,7 @@ The integration reads the prices from an attribute of one sensor (default `forec
 | Selling | Selling: average own consumption | 400 W | Determines the reserve until recharging, and is the fixed own consumption for the solar surplus. |
 | Selling | Selling: minimum reserve | 20 % | Nothing is sold below this SoC. |
 | Selling | Sell price: factor and deduction | 1 and €0 | Sell price = hourly price × factor − deduction. |
+| Selling | Sell price from 1 Jan 2027: factor and deduction | 0.826 and €0.108 | Replaces the two above from 1 January 2027, when net metering ends. Check your contract. |
 
 The maximum charge power (the Marstek's *Max. Charge power*) determines the number of charge
 hours. Set it lower and it plans more hours and charges more gently.

@@ -186,6 +186,7 @@ en kvällsprisspik. Det kräver entiteten för den tvingade urladdningseffekten.
 inmatning mindre än timpriset. Ange då *Försäljningspris: faktor* och *avdrag*: försäljningspris =
 timpris × faktor − avdrag. För det rena marknadspriset hos Zonneplan är det ungefär 0,826
 och € 0,108.
+Från 1 januari 2027 byter integrationen själv till separat faktor och avdrag *Försäljningspris från 1 jan 2027* (standard 0,826 och € 0,108); kontrollera dem mot ditt avtal.
 
 ## Kompatibilitet
 
@@ -275,6 +276,7 @@ Integrationen läser priserna från ett attribut på en sensor (standard `foreca
 | Försäljning | Försäljning: genomsnittlig egen förbrukning | 400 W | Avgör reserven fram till omladdning, och är den fasta egna förbrukningen för solöverskottet. |
 | Försäljning | Försäljning: minsta reserv | 20 % | Inget säljs under denna SoC. |
 | Försäljning | Försäljningspris: faktor och avdrag | 1 och € 0 | Försäljningspris = timpris × faktor − avdrag. |
+| Försäljning | Försäljningspris från 1 jan 2027: faktor och avdrag | 0,826 och € 0,108 | Ersätter de två ovan från 1 januari 2027, när nettodebiteringen upphör. Kontrollera ditt avtal. |
 
 Den maximala laddeffekten (Marsteks *Max. Charge power*) avgör antalet laddtimmar. Sätt den
 lägre så planeras fler timmar och laddningen blir mjukare.

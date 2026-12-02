@@ -185,6 +185,7 @@ jûnspriispiek is. Hy hat de entiteit foar it twongen ûntladefermogen nedich.
 minder op as de oerepriis. Stel dan *Ferkeappriis: faktor* en *ôftrek* yn: ferkeappriis =
 oerepriis × faktor − ôftrek. Foar de kale merkpriis by Zonneplan is dat sa'n 0,826
 en € 0,108.
+Fan 1 jannewaris 2027 ôf skeakelet de yntegraasje sels oer op de apart faktor en ôftrek *Ferkeappriis fan 1 jan 2027 ôf* (standert 0,826 en € 0,108); kontrolearje se mei dyn kontrakt.
 
 ## Kompatibiliteit
 
@@ -274,6 +275,7 @@ De yntegraasje lêst de prizen út in attribút fan ien sensor (standert `foreca
 | Ferkeap | Ferkeapje: gemiddeld eigen ferbrûk | 400 W | Bepaalt de reserve oant it weromlade, en is it fêste eigen ferbrûk foar it sinne-oerskot. |
 | Ferkeap | Ferkeapje: minimale reserve | 20 % | Ûnder dizze SoC wurdt neat ferkocht. |
 | Ferkeap | Ferkeappriis: faktor en ôftrek | 1 en € 0 | Ferkeappriis = oerepriis × faktor − ôftrek. |
+| Ferkeap | Ferkeappriis fan 1 jan 2027 ôf: faktor en ôftrek | 0,826 en € 0,108 | Ferfangt de twa hjirboppe fan 1 jannewaris 2027 ôf, as salderen ophâldt. Kontrolearje dyn kontrakt. |
 
 It maksimale laadfermogen (de *Max. Charge power* fan de Marstek) bepaalt it oantal laadoeren.
 Set it leger en der wurde mear oeren plend en der wurdt rêstiger laden.

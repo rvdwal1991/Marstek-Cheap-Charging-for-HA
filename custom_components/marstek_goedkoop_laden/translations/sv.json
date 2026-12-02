@@ -175,14 +175,17 @@
               "house_power": "Försäljning: genomsnittlig egen förbrukning",
               "reserve_min_soc": "Försäljning: minsta reserv",
               "sell_price_factor": "Försäljningspris: faktor",
-              "sell_price_offset": "Försäljningspris: avdrag"
+              "sell_price_offset": "Försäljningspris: avdrag",
+              "sell_price_factor_after": "Försäljningspris från 1 jan 2027: faktor",
+              "sell_price_offset_after": "Försäljningspris från 1 jan 2027: avdrag"
             },
             "data_description": {
               "sell_budget": "Planerar försäljning med den förväntade egenförbrukningen och solen fram till nästa laddning: batteriets energi går till de timmar där den ger mest, så den väntar på toppen. Tittar också förbi laddfönstret, mot morgondagens topp. Av: säljer bara överskottet över en fast reserv före nästa laddfönster.",
               "sell_margin": "Försäljning sker bara när försäljningspriset överstiger kostnaden för att ladda om (laddpriset delat med verkningsgraden) plus detta belopp.",
               "house_power": "Styr reserven: denna effekt gånger timmarna till nästa laddning blir kvar i batteriet.",
               "reserve_min_soc": "Sälj aldrig under denna SoC.",
-              "sell_price_factor": "Försäljningspris = timpris gånger denna faktor, minus avdraget. Med nettodebitering: 1 och 0. Utan, till exempel 0,826 och 0,108 för det rena marknadspriset."
+              "sell_price_factor": "Försäljningspris = timpris gånger denna faktor, minus avdraget. Med nettodebitering: 1 och 0. Utan, till exempel 0,826 och 0,108 för det rena marknadspriset.",
+              "sell_price_factor_after": "Försäljningspris från 1 januari 2027, när nettodebiteringen upphör: timpris gånger faktorn, minus avdraget. Standard 0,826 och 0,108 (rent marknadspris hos Zonneplan); kontrollera ditt avtal."
             }
           },
           "entities": {

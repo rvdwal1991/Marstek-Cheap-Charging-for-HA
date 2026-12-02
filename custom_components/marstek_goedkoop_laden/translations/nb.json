@@ -175,14 +175,17 @@
               "house_power": "Salg: gjennomsnittlig eget forbruk",
               "reserve_min_soc": "Salg: minste reserve",
               "sell_price_factor": "Salgspris: faktor",
-              "sell_price_offset": "Salgspris: fradrag"
+              "sell_price_offset": "Salgspris: fradrag",
+              "sell_price_factor_after": "Salgspris fra 1. jan. 2027: faktor",
+              "sell_price_offset_after": "Salgspris fra 1. jan. 2027: fradrag"
             },
             "data_description": {
               "sell_budget": "Planlegger salg med forventet eget forbruk og sola fram til neste lading: energien i batteriet går til timene der den gir mest, så det venter på toppen. Ser også forbi ladevinduet, mot morgendagens topp. Av: selger bare overskuddet over en fast reserve før neste ladevindu.",
               "sell_margin": "Det selges bare når salgsprisen overstiger kostnaden ved å lade opp igjen (ladepris delt på virkningsgraden) pluss dette beløpet.",
               "house_power": "Bestemmer reserven: denne effekten ganger timene til neste lading blir værende i batteriet.",
               "reserve_min_soc": "Selg aldri under dette SoC-nivået.",
-              "sell_price_factor": "Salgspris = timepris ganger denne faktoren, minus fradraget. Med nettmåling (saldering): 1 og 0. Uten, for eksempel 0,826 og 0,108 for ren markedspris."
+              "sell_price_factor": "Salgspris = timepris ganger denne faktoren, minus fradraget. Med nettmåling (saldering): 1 og 0. Uten, for eksempel 0,826 og 0,108 for ren markedspris.",
+              "sell_price_factor_after": "Salgspris fra 1. januar 2027, når nettmålingen (saldering) opphører: timepris ganger faktoren, minus fradraget. Standard 0,826 og 0,108 (ren markedspris hos Zonneplan); sjekk avtalen din."
             }
           },
           "entities": {
