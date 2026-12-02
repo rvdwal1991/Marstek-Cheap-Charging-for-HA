@@ -200,6 +200,14 @@ class SellPlannerTest(unittest.TestCase):
         self.assertEqual(sell("2026-11-11T12:00:00", 95).status, "geen")
         self.assertEqual(sell("2026-11-10T16:05:00", None).status, "onbekend")
 
+    def test_drempel_voor_de_grafiek_tijdens_het_laadvenster(self):
+        during = sell("2026-11-11T03:10:00", 95)
+        self.assertEqual(during.status, "geen")
+        self.assertIsNone(during.threshold)  # de beslissing en het grootboek merken er niets van
+        self.assertIsNone(during.refill_price)
+        self.assertIsNotNone(during.preview_threshold)
+        self.assertGreater(during.preview_threshold, 0)
+
     def test_lopende_verkoop_houdt_zijn_uren(self):
         first = sell("2026-11-10T16:05:00", 95)
         later = sell("2026-11-10T16:30:00", 80, selling=True, previous=first.sell_hours)

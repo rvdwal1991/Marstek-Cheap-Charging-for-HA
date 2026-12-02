@@ -571,6 +571,9 @@ class SellPlan:
     revenue_eur: float | None = None
     refill_cost_eur: float | None = None
     gain_eur: float | None = None
+    # Alleen voor de grafiek: de verkoopdrempel zolang het laadvenster loopt en er nog niet
+    # verkocht wordt. Verandert niets aan de beslissing.
+    preview_threshold: float | None = None
 
 
 def compute_sell_plan(
@@ -628,8 +631,15 @@ def compute_sell_plan(
             ),
         )
     if min(slot.start for slot in window_slots) <= now:
+        upcoming = sorted((s for s in window_slots if s.end > now), key=lambda s: (s.price, s.start))[:REFILL_HOURS]
+        preview = (
+            sum(s.price for s in upcoming) / len(upcoming) / efficiency + params.margin + params.depreciation
+            if upcoming
+            else None
+        )
         return SellPlan(
             status=SELL_NONE,
+            preview_threshold=None if preview is None else round(preview, 4),
             text="Geen verkoop: het goedkope laadvenster loopt",
             steps=(
                 step("Laadvenster loopt nu", "Stroom is nu goedkoop", "wacht"),

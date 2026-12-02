@@ -249,6 +249,22 @@ def build_flow(
         and slot.end > now
         and (c.hold_until is None or slot.start < c.hold_until)
     }
+    # Verwacht vasthouden: na de geplande laadbeurt blijft het ontladen geblokkeerd zolang de prijs
+    # onder de verwachte kostprijs van de voorraad ligt (gewogen met wat er al in de accu zit).
+    expected_cost = None
+    if plan.charge_hours and plan.average_price is not None and c.hold_on and c.can_hold and not c.hold_active:
+        added = (plan.energy_kwh or 0.0)
+        stock_kwh, stock_eur = c.ledger.stock_kwh, c.ledger.stock_cost
+        new_kwh = stock_kwh + added * inputs["efficiency"]
+        if new_kwh > 0:
+            expected_cost = (stock_eur + added * plan.average_price) / new_kwh + c.depreciation
+            after = max(plan.charge_hours) + timedelta(hours=1)
+            for slot in plan.prices:
+                if slot.start < after:
+                    continue
+                if slot.price >= expected_cost:
+                    break
+                hold_hours.add(slot.start)
     prices = []
     for slot in plan.prices:
         if slot.end <= window_start:
@@ -285,8 +301,17 @@ def build_flow(
         # Horizontale lijnen in de prijsgrafiek: onder de kostprijs blijft de voorraad staan,
         # boven de verkoopdrempel wordt verkocht.
         "grenzen": {
-            "kostprijs": None if cost is None or c.ledger.stock_kwh < HOLD_MIN_STOCK_KWH else round(cost, 4),
-            "verkoop": sell.threshold if c.sell_enabled and sell.threshold is not None else None,
+            "kostprijs": (
+                round(cost, 4) if cost is not None and c.ledger.stock_kwh >= HOLD_MIN_STOCK_KWH
+                else None if expected_cost is None else round(expected_cost, 4)
+            ),
+            "kostprijs_verwacht": not (cost is not None and c.ledger.stock_kwh >= HOLD_MIN_STOCK_KWH)
+            and expected_cost is not None,
+            "verkoop": (
+                None if not c.sell_enabled
+                else sell.threshold if sell.threshold is not None
+                else sell.preview_threshold
+            ),
         },
         "berekening": worth_table(list(plan.prices), inputs["efficiency"], c.params, now),
         "resultaat": {

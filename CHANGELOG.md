@@ -4,6 +4,16 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.29.0 (2026-12-02)
+- **Price chart, expected holding**: after a planned charge the chart now already shows the hours
+  where discharging will be held (purple): from the end of the charge until the price rises above
+  the expected cost price. The dashed cost price line then reads "Expected cost price" (average
+  charge price divided by the efficiency, plus wear, weighted with any stock already in the battery).
+- **Price chart, selling threshold while the charge window runs**: the line is now also shown while
+  the cheap window is running, based on the cheapest remaining hours of that window.
+- The charge plan sensor's `stroomschema.grenzen` has the extra field `kostprijs_verwacht`. Display
+  only; the selling and holding decisions are unchanged.
+
 ## 1.28.2 (2026-12-02)
 - Fixes a broken `manifest.json` in 1.28.1 (the file was empty). Use 1.28.2 instead of 1.28.1.
 

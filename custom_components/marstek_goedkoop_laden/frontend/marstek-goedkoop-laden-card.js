@@ -305,6 +305,7 @@ const TEXTS = {
     "Prijs in dit uur": "Preis in dieser Stunde",
     "Laden loont: € {x} onder de drempel": "Laden lohnt sich: € {x} unter der Schwelle",
     "Verkoopdrempel": "Verkaufsschwelle",
+    "Verwachte kostprijs": "Erwarteter Einstandspreis",
     "Gelijk aan de kostprijs": "Gleich dem Einstandspreis",
     "€ {x} onder de kostprijs": "€ {x} unter dem Einstandspreis",
     "€ {x} boven de kostprijs": "€ {x} über dem Einstandspreis",
@@ -410,6 +411,7 @@ const TEXTS = {
     "Prijs in dit uur": "Price in this hour",
     "Laden loont: € {x} onder de drempel": "Charging pays: € {x} below the threshold",
     "Verkoopdrempel": "Selling threshold",
+    "Verwachte kostprijs": "Expected cost price",
     "Gelijk aan de kostprijs": "Equal to the cost price",
     "€ {x} onder de kostprijs": "€ {x} below the cost price",
     "€ {x} boven de kostprijs": "€ {x} above the cost price",
@@ -515,6 +517,7 @@ const TEXTS = {
     "Prijs in dit uur": "Precio en esta hora",
     "Laden loont: € {x} onder de drempel": "Cargar compensa: € {x} por debajo del umbral",
     "Verkoopdrempel": "Umbral de venta",
+    "Verwachte kostprijs": "Precio de coste previsto",
     "Gelijk aan de kostprijs": "Igual al precio de coste",
     "€ {x} onder de kostprijs": "€ {x} por debajo del precio de coste",
     "€ {x} boven de kostprijs": "€ {x} por encima del precio de coste",
@@ -620,6 +623,7 @@ const TEXTS = {
     "Prijs in dit uur": "Prix à cette heure",
     "Laden loont: € {x} onder de drempel": "Charger est rentable : € {x} sous le seuil",
     "Verkoopdrempel": "Seuil de vente",
+    "Verwachte kostprijs": "Prix de revient attendu",
     "Gelijk aan de kostprijs": "Égal au prix de revient",
     "€ {x} onder de kostprijs": "€ {x} sous le prix de revient",
     "€ {x} boven de kostprijs": "€ {x} au-dessus du prix de revient",
@@ -725,6 +729,7 @@ const TEXTS = {
     "Prijs in dit uur": "Priis yn dizze oere",
     "Laden loont: € {x} onder de drempel": "Lade lonet: € {x} ûnder de drompel",
     "Verkoopdrempel": "Ferkeapdrompel",
+    "Verwachte kostprijs": "Ferwachte kostpriis",
     "Gelijk aan de kostprijs": "Gelyk oan de kostpriis",
     "€ {x} onder de kostprijs": "€ {x} ûnder de kostpriis",
     "€ {x} boven de kostprijs": "€ {x} boppe de kostpriis",
@@ -830,6 +835,7 @@ const TEXTS = {
     "Prijs in dit uur": "Pris i denne timen",
     "Laden loont: € {x} onder de drempel": "Lading lønner seg: € {x} under terskelen",
     "Verkoopdrempel": "Salgsterskel",
+    "Verwachte kostprijs": "Forventet kostpris",
     "Gelijk aan de kostprijs": "Lik kostprisen",
     "€ {x} onder de kostprijs": "€ {x} under kostprisen",
     "€ {x} boven de kostprijs": "€ {x} over kostprisen",
@@ -935,6 +941,7 @@ const TEXTS = {
     "Prijs in dit uur": "Pris i den här timmen",
     "Laden loont: € {x} onder de drempel": "Laddning lönar sig: € {x} under tröskeln",
     "Verkoopdrempel": "Försäljningströskel",
+    "Verwachte kostprijs": "Förväntat kostnadspris",
     "Gelijk aan de kostprijs": "Lika med kostnadspriset",
     "€ {x} onder de kostprijs": "€ {x} under kostnadspriset",
     "€ {x} boven de kostprijs": "€ {x} över kostnadspriset",
@@ -1492,7 +1499,7 @@ class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
     const kinds = ["laden", "verkoop", "negatief", "vasthouden"].filter((kind) => rows.some((row) => row.soort === kind || (kind === "negatief" && row.soort === "negatief_venster")));
     const swatch = { laden: "var(--success-color, #43a047)", verkoop: "var(--warning-color, #ffa600)", negatief: "var(--info-color, #039be5)", vasthouden: "var(--purple-color, #8e24aa)" };
     const legend = kinds.map((kind) => `<span><i style="background:${swatch[kind]}"></i>${labels[kind]}</span>`).join("")
-      + (costLine !== null ? `<span><i class="ln" style="color:var(--purple-color, #8e24aa)"></i>${t("Kostprijs")} € ${number(costLine, 3)}</span>` : "")
+      + (costLine !== null ? `<span><i class="ln" style="color:var(--purple-color, #8e24aa)"></i>${limits.kostprijs_verwacht ? t("Verwachte kostprijs") : t("Kostprijs")} € ${number(costLine, 3)}</span>` : "")
       + (sellLine !== null ? `<span><i class="ln" style="color:var(--warning-color, #ffa600)"></i>${t("Verkoopdrempel")} € ${number(sellLine, 3)}</span>` : "")
       + (current >= 0 ? `<span><i style="background:var(--primary-color)"></i>${t("Nu")}</span>` : "");
 
