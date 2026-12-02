@@ -4,6 +4,9 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.28.2 (2026-12-02)
+- Fixes a broken `manifest.json` in 1.28.1 (the file was empty). Use 1.28.2 instead of 1.28.1.
+
 ## 1.28.1 (2026-12-02)
 - Price chart legend: the cost price and selling threshold show a dashed line instead of a block.
 
