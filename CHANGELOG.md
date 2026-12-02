@@ -4,6 +4,11 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.31.0 (2026-12-02)
+- **Price chart shows the power per hour**: in every hour with charging, selling or a negative-price
+  charge the bar shows the planned power (W or kW), and the details of a touched hour show it next
+  to the kind. The `prijzen` rows of the `stroomschema` have a new field `vermogen_w`. Display only.
+
 ## 1.30.0 (2026-12-02)
 - **Behaviour change: selling budget model** (setting *Selling: budget model*, on by default; off gives
   the old behaviour). The sell plan now looks at the hours until the next charge moment, also after

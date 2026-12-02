@@ -284,7 +284,18 @@ def build_flow(
             else "negatief_venster" if slot.price < limit
             else ""
         )
-        prices.append({"start": slot.start.isoformat(), "prijs": round(slot.price, 4), "soort": kind})
+        # Het vermogen waarmee in dit uur geladen of verkocht wordt (W), als het in het plan staat.
+        power = None
+        if kind == "laden":
+            power = plan.power_w
+        elif kind == "verkoop":
+            power = sell.power_w
+        elif kind == "negatief" and c.negative_plan and c.negative_plan.allocation:
+            kwh = c.negative_plan.allocation.get(slot.start)
+            power = None if kwh is None else int(round(kwh * 1000.0 / 100.0) * 100)
+        prices.append(
+            {"start": slot.start.isoformat(), "prijs": round(slot.price, 4), "soort": kind, "vermogen_w": power}
+        )
     current_price = next((s.price for s in plan.prices if s.start <= now < s.end), None)
     stock_cost = c.stock_cost()
     overview = {

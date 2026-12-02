@@ -764,7 +764,11 @@ class SturingTest(unittest.TestCase):
         self.assertIn("kostprijs", overview)
         kinds = {row["soort"] for row in flow["prijzen"]}
         self.assertIn("laden", kinds)
-        self.assertTrue(all(set(row) == {"start", "prijs", "soort"} for row in flow["prijzen"]))
+        self.assertTrue(all(set(row) == {"start", "prijs", "soort", "vermogen_w"} for row in flow["prijzen"]))
+        # Het laadvermogen staat bij de laaduren, en alleen daar.
+        charging = [row for row in flow["prijzen"] if row["soort"] == "laden"]
+        self.assertTrue(all(row["vermogen_w"] and row["vermogen_w"] > 0 for row in charging))
+        self.assertTrue(all(row["vermogen_w"] is None for row in flow["prijzen"] if row["soort"] == ""))
         self.assertFalse(lanes["Verkoop"]["aan"])
         self.assertEqual(lanes["Verkoop"]["stappen"][-1]["soort"], "eind")
         self.assertEqual([s["soort"] for s in lanes["Negatieve prijs"]["stappen"]], ["stop", "eind"])

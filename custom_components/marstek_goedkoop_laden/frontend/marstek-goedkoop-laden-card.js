@@ -189,6 +189,7 @@ const STYLE = `
   .chart .limit.cost { stroke: var(--purple-color, #8e24aa); }
   .chart .limit.sell { stroke: var(--warning-color, #ffa600); }
   .chart text { fill: var(--secondary-text-color); font-size: 11px; }
+  .chart text.pw { fill: #fff; font-size: 10px; font-weight: 500; pointer-events: none; }
   .chart .zero { stroke: var(--divider-color); stroke-width: 1; }
   .chart .now { stroke: var(--primary-color); stroke-width: 1.5; stroke-dasharray: 3 3; }
   .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--secondary-text-color); }
@@ -1468,12 +1469,18 @@ class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
     let chosen = rows.findIndex((row) => row.time.getTime() === this._selected);
     if (chosen < 0) chosen = current >= 0 ? current : 0;
 
-    let bars = "", axis = "", marks = "", hits = "";
+    let bars = "", axis = "", marks = "", hits = "", power = "";
     rows.forEach((row, i) => {
       const x = left + i * bw;
       const y0 = y(0), y1 = y(row.prijs);
       const barTop = Math.min(y0, y1), barHeight = Math.max(2, Math.abs(y0 - y1));
       bars += `<rect class="b ${row.soort || ""}" x="${(x + gap / 2).toFixed(1)}" y="${barTop.toFixed(1)}" width="${Math.max(1, bw - gap).toFixed(1)}" height="${barHeight.toFixed(1)}" rx="2"/>`;
+      // Het vermogen waarmee er in dit uur geladen of verkocht wordt, in de staaf zelf.
+      if (Number.isFinite(row.vermogen_w) && row.vermogen_w > 0 && bw >= 12 && barHeight >= 34) {
+        const kw = row.vermogen_w >= 1000 ? `${number(row.vermogen_w / 1000, 1)} kW` : `${Math.round(row.vermogen_w)} W`;
+        const cx = x + bw / 2 + 3.5, cy = barTop + barHeight - 5;
+        power += `<text class="pw" transform="rotate(-90 ${cx.toFixed(1)} ${cy.toFixed(1)})" x="${cx.toFixed(1)}" y="${cy.toFixed(1)}">${kw}</text>`;
+      }
       // De hele kolom is aan te raken, ook als de staaf zelf laag is.
       hits += `<rect class="hit" data-i="${i}" x="${x.toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}"/>`;
       if (i % every === 0) axis += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle">${hourLabel(row.time)}</text>`;
@@ -1506,7 +1513,9 @@ class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
     // Wat je aanraakt (of het huidige uur) staat in tekst boven de grafiek.
     const pick = rows[chosen];
     const isNow = chosen === current;
-    const what = labels[pick.soort] ? `<span>${labels[pick.soort]}</span>` : "";
+    const watts = Number.isFinite(pick.vermogen_w) && pick.vermogen_w > 0
+      ? ` · ${pick.vermogen_w >= 1000 ? number(pick.vermogen_w / 1000, 1) + " kW" : Math.round(pick.vermogen_w) + " W"}` : "";
+    const what = labels[pick.soort] ? `<span>${labels[pick.soort]}${watts}</span>` : "";
     const vsCost = costLine === null ? "" : `<span>${Math.abs(pick.prijs - costLine) < 0.0005 ? t("Gelijk aan de kostprijs")
       : pick.prijs < costLine ? t("€ {x} onder de kostprijs", { x: number(costLine - pick.prijs, 3) })
       : t("€ {x} boven de kostprijs", { x: number(pick.prijs - costLine, 3) })}</span>`;
@@ -1522,7 +1531,7 @@ class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
         ${detail}
         <svg viewBox="0 0 ${W.toFixed(0)} ${H}" role="img" aria-label="${t("Prijzen per uur in € per kWh")}">
           <line class="zero" x1="${left}" y1="${y(0).toFixed(1)}" x2="${W}" y2="${y(0).toFixed(1)}"/>
-          ${scale}${bars}${limitLines}${marks}${nowLine}${selected}${axis}${hits}
+          ${scale}${bars}${power}${limitLines}${marks}${nowLine}${selected}${axis}${hits}
         </svg>
         ${legend ? `<div class="legend">${legend}</div>` : ""}
       </div>`;
