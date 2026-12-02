@@ -193,6 +193,7 @@ const STYLE = `
   .chart .now { stroke: var(--primary-color); stroke-width: 1.5; stroke-dasharray: 3 3; }
   .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--secondary-text-color); }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .legend i.ln { width: 16px; height: 0; border-radius: 0; border-top: 2px dashed currentColor; vertical-align: 3px; }
 `;
 
 function escapeHtml(value) {
@@ -1491,8 +1492,8 @@ class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
     const kinds = ["laden", "verkoop", "negatief", "vasthouden"].filter((kind) => rows.some((row) => row.soort === kind || (kind === "negatief" && row.soort === "negatief_venster")));
     const swatch = { laden: "var(--success-color, #43a047)", verkoop: "var(--warning-color, #ffa600)", negatief: "var(--info-color, #039be5)", vasthouden: "var(--purple-color, #8e24aa)" };
     const legend = kinds.map((kind) => `<span><i style="background:${swatch[kind]}"></i>${labels[kind]}</span>`).join("")
-      + (costLine !== null ? `<span><i style="background:var(--purple-color, #8e24aa)"></i>${t("Kostprijs")} € ${number(costLine, 3)}</span>` : "")
-      + (sellLine !== null ? `<span><i style="background:var(--warning-color, #ffa600)"></i>${t("Verkoopdrempel")} € ${number(sellLine, 3)}</span>` : "")
+      + (costLine !== null ? `<span><i class="ln" style="color:var(--purple-color, #8e24aa)"></i>${t("Kostprijs")} € ${number(costLine, 3)}</span>` : "")
+      + (sellLine !== null ? `<span><i class="ln" style="color:var(--warning-color, #ffa600)"></i>${t("Verkoopdrempel")} € ${number(sellLine, 3)}</span>` : "")
       + (current >= 0 ? `<span><i style="background:var(--primary-color)"></i>${t("Nu")}</span>` : "");
 
     // Wat je aanraakt (of het huidige uur) staat in tekst boven de grafiek.

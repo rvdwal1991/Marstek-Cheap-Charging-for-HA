@@ -4,6 +4,9 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.28.1 (2026-12-02)
+- Price chart legend: the cost price and selling threshold show a dashed line instead of a block.
+
 ## 1.28.0 (2026-12-02)
 - **Price chart shows more**: hours where discharging is held (price below the cost price of the
   charged stock) are now coloured purple, next to charging, selling and negative price. Dashed lines
