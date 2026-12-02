@@ -785,6 +785,10 @@ def compute_sell_plan(
         if running and charge_plan.window_end is not None:
             leg_start = max(now, charge_plan.window_end)
             if charge_plan.charge_hours:
+                # Het laden is klaar na het laatste laaduur, ook als het goedkope venster langer duurt:
+                # vanaf dat moment levert de accu weer en telt het budgetmodel mee.
+                done = charge_plan.charge_end or max(charge_plan.charge_hours) + timedelta(hours=1)
+                leg_start = max(now, min(leg_start, done))
                 added = charge_plan.energy_kwh * discharge_efficiency / capacity_kwh * 100.0
                 soc_ref = min(100.0, soc + added)
         refill_at = local(leg_start).replace(hour=ref_hour, minute=0, second=0, microsecond=0)

@@ -611,6 +611,16 @@ class BudgetSellTest(unittest.TestCase):
         self.assertNotIn(17, waiting)
         self.assertTrue(all(h.astimezone(TZ).hour < 18 for h in result.hold_hours))
 
+    def test_wachten_begint_na_de_laatste_laadbeurt(self):
+        charge, result = self.run_sell("2026-12-02T19:10:00")
+        # Er wordt van 03:00 tot 06:00 geladen, het goedkope venster loopt door tot 08:00.
+        self.assertEqual(charge.charge_end.astimezone(TZ).hour, 6)
+        self.assertEqual(charge.window_end.astimezone(TZ).hour, 8)
+        waiting = [h.astimezone(TZ).hour for h in result.hold_hours]
+        # Ook 07:00 (te goedkoop voor eigen verbruik) wacht op de piek, niet pas 08:00.
+        self.assertIn(7, waiting)
+        self.assertNotIn(5, waiting)
+
     def test_meer_verbruik_geeft_minder_verkoop(self):
         _, light = self.run_sell("2026-12-02T19:10:00", house=150.0)
         _, normal = self.run_sell("2026-12-02T19:10:00", house=450.0)

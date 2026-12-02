@@ -4,6 +4,13 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.34.1 (2026-12-02)
+- **Behaviour change: the budget model starts waiting right after the last charge hour.** The period
+  in which the battery waits for the evening peak started at the end of the cheap window, not at the
+  end of the planned charge. With charging from 03:00 to 06:00 and a window until 08:00, the battery
+  could still discharge at 07:00 for the house at a price lower than what the same energy fetches
+  later. The period now starts when charging is done, so those hours are held as well.
+
 ## 1.34.0 (2026-12-02)
 - **Card editor shows what a card does without settings.** The editor of all cards now has its own
   form: switches that are on by default (*Timeline*, *Show SoC*, *Note* and the like) show as on,
