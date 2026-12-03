@@ -320,7 +320,7 @@ notes: false                                          # oculta la nota bajo la t
 | flujo, compacta | `show_timeline` | `true` | Mostrar la cronología de hoy. |
 | flujo, compacta | `opbrengst` | no | Mostrar también el beneficio. |
 | flujo, compacta, interruptores | `lanes` | ninguna (solo la cronología); interruptores: `bijladen` | Qué partes mostrar: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
-| beneficio | `tiles` | las seis | Cualquiera de `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, en este orden. |
+| beneficio | `tiles` | las siete | Cualquiera de `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, en este orden. |
 | beneficio | `expected_details`, `notes` | `true` | Las líneas por parte del plan; la nota con existencias, carga de hoy y amortización. |
 | estado | `show_soc`, `show_price`, `show_next` | `true` | La barra del nivel de carga, el precio actual, el siguiente paso. |
 | precios | `hours_back`, `hours_ahead` | `2`, `0` | Horas del pasado; horas por delante (0 es hasta el último precio conocido). |

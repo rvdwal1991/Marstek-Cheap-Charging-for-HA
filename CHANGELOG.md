@@ -4,6 +4,14 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.35.0 (2026-12-03)
+- **New tile *Expected today* on the gain card.** The expected gain of the plan only counted what
+  was still to be bought and sold, so it dropped sharply once charging was done. The new tile adds
+  what was earned today and what the energy already in the battery will still yield until the next
+  charge (value of the hours it is used or sold in, minus its cost price including wear). It is on by
+  default; the gain card's tile list can hide it. `resultaat` of the `stroomschema` has two new
+  fields, `voorraad_winst` and `verwacht_vandaag`.
+
 ## 1.34.3 (2026-12-03)
 - **Fix: 1.34.2 shipped with an empty `manifest.json`** and could not load. 1.34.3 is the same code
   with the manifest restored. Skip 1.34.2.

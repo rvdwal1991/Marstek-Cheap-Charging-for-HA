@@ -310,7 +310,7 @@ notes: false                                     # Hinweis unter der Karte ausbl
 | Fluss, kompakt | `show_timeline` | `true` | Die Zeitleiste von heute anzeigen. |
 | Fluss, kompakt | `opbrengst` | aus | Auch den Ertrag anzeigen. |
 | Fluss, kompakt, Schalter | `lanes` | keine (nur die Zeitleiste); Schalter: `bijladen` | Welche Teile angezeigt werden: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
-| Ertrag | `tiles` | alle sechs | Beliebige aus `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in dieser Reihenfolge. |
+| Ertrag | `tiles` | alle sieben | Beliebige aus `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in dieser Reihenfolge. |
 | Ertrag | `expected_details`, `notes` | `true` | Die Zeilen je Planteil; der Hinweis mit Vorrat, heutiger Ladung und Abschreibung. |
 | Status | `show_soc`, `show_price`, `show_next` | `true` | Der Ladestand-Balken, der Preis jetzt, der nächste Schritt. |
 | Preise | `hours_back`, `hours_ahead` | `2`, `0` | Stunden der Vergangenheit; Stunden im Voraus (0 reicht bis zum letzten bekannten Preis). |

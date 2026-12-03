@@ -588,6 +588,9 @@ class SellPlan:
     solar_share: float | None = None
     # Budgetmodel: uren waarin de accu beter niet ontlaadt (de energie is later meer waard).
     hold_hours: tuple[datetime, ...] = ()
+    # Wat de energie in de accu tot het volgende laadmoment oplevert (euro) en hoeveel energie dat is (kWh).
+    stock_value_eur: float | None = None
+    stock_energy_kwh: float | None = None
 
 
 def _leg_hours(
@@ -702,7 +705,13 @@ def _allocate(
                 if h["start"] < last and h["deficit"] > 0 and served[h["start"]] < 0.5 * h["deficit"]
             )
         )
-    return {"sale": sale, "wait": wait, "threshold": threshold, "gain": gain}
+    # Wat de energie in de accu in totaal oplevert: eigen verbruik tegen de inkoopprijs van dat uur,
+    # verkoop tegen de exportprijs en wat overblijft tegen wat het kost haar terug te laden.
+    value = sum(by_start[start]["price"] * kwh for start, kwh in served.items() if kwh > 1e-6)
+    value += sum(by_start[start]["export"] * kwh for start, kwh in sale.items())
+    value += max(left, 0.0) * leftover_value
+    energy = sum(kwh for kwh in served.values() if kwh > 1e-6) + sold + max(left, 0.0)
+    return {"sale": sale, "wait": wait, "threshold": threshold, "gain": gain, "value": value, "energy": energy}
 
 
 def compute_sell_plan(
@@ -961,6 +970,8 @@ def compute_sell_plan(
         refill_cost_eur=round(sold * average - gain, 2),
         gain_eur=round(gain, 2),
         hold_hours=allocation["wait"] if allocation is not None else (),
+        stock_value_eur=round(allocation["value"], 4) if allocation is not None else None,
+        stock_energy_kwh=round(allocation["energy"], 4) if allocation is not None else None,
         steps=(
             refill_step,
             price_step,

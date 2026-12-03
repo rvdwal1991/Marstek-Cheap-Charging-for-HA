@@ -322,7 +322,7 @@ notes: false                                     # hide the note below the card
 | flow, compact | `show_timeline` | `true` | Show today's timeline. |
 | flow, compact | `opbrengst` | off | Also show the gain. |
 | flow, compact, switches | `lanes` | none (timeline only); switches: `bijladen` | Which parts to show: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
-| gain | `tiles` | all six | Any of `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in this order. |
+| gain | `tiles` | all seven | Any of `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in this order. |
 | gain | `expected_details`, `notes` | `true` | The lines per part of the plan; the note with stock, today's charge and depreciation. |
 | status | `show_soc`, `show_price`, `show_next` | `true` | The state of charge bar, the price now, the next step. |
 | prices | `hours_back`, `hours_ahead` | `2`, `0` | Hours of the past; hours ahead (0 is up to the last known price). |

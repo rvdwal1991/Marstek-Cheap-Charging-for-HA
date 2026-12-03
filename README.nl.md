@@ -323,7 +323,7 @@ notes: false                                     # verberg de toelichting onder 
 | stroomschema, compact | `show_timeline` | `true` | De tijdlijn van vandaag tonen. |
 | stroomschema, compact | `opbrengst` | uit | Ook de opbrengst tonen. |
 | stroomschema, compact, schakelaars | `lanes` | geen (alleen de tijdlijn); schakelaars: `bijladen` | Welke onderdelen: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
-| opbrengst | `tiles` | alle zes | Kies uit `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in deze volgorde. |
+| opbrengst | `tiles` | alle zeven | Kies uit `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in deze volgorde. |
 | opbrengst | `expected_details`, `notes` | `true` | De regels per onderdeel van het plan; de toelichting met voorraad, wat er vandaag is bijgeladen en de afschrijving. |
 | status | `show_soc`, `show_price`, `show_next` | `true` | De laadtoestandbalk, de prijs nu, de volgende stap. |
 | prijzen | `hours_back`, `hours_ahead` | `2`, `0` | Aantal uren terug; aantal uren vooruit (0 is tot de laatste bekende prijs). |

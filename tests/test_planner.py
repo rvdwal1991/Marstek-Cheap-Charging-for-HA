@@ -623,6 +623,15 @@ class BudgetSellTest(unittest.TestCase):
         _, cheaper = self.run_sell("2026-12-03T06:10:00", previous_refill=(5, 0.9), **mid)
         self.assertEqual(cheaper.refill_memory[0], 6)
 
+    def test_waarde_van_de_voorraad(self):
+        _, result = self.run_sell("2026-12-02T19:10:00")
+        # De energie in de accu levert per kWh meer op dan de kostprijs: eigen verbruik en verkoop op dure uren.
+        self.assertAlmostEqual(result.stock_energy_kwh, 3.85, delta=0.3)
+        self.assertGreater(result.stock_value_eur / result.stock_energy_kwh, 1.0)
+        # Zonder budgetmodel is er geen schatting.
+        _, plain = self.run_sell("2026-12-02T19:10:00", budget=False)
+        self.assertIsNone(plain.stock_value_eur)
+
     def test_wachten_begint_na_de_laatste_laadbeurt(self):
         charge, result = self.run_sell("2026-12-02T19:10:00")
         # Er wordt van 03:00 tot 06:00 geladen, het goedkope venster loopt door tot 08:00.

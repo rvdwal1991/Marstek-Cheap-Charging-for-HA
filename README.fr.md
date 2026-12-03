@@ -324,7 +324,7 @@ notes: false                                           # masquer la note sous la
 | flow, compact | `show_timeline` | `true` | Afficher la chronologie du jour. |
 | flow, compact | `opbrengst` | désactivé | Afficher aussi le gain. |
 | flow, compact, switches | `lanes` | aucune (seulement la chronologie) ; switches : `bijladen` | Quelles parties afficher : `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
-| gain | `tiles` | les six | Parmi `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, dans cet ordre. |
+| gain | `tiles` | les sept | Parmi `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, dans cet ordre. |
 | gain | `expected_details`, `notes` | `true` | Les lignes par partie du plan ; la note avec le stock, la charge du jour et l'amortissement. |
 | status | `show_soc`, `show_price`, `show_next` | `true` | La barre du niveau de charge, le prix actuel, l'étape suivante. |
 | prices | `hours_back`, `hours_ahead` | `2`, `0` | Heures passées ; heures à venir (0 correspond au dernier prix connu). |

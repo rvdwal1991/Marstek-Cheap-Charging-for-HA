@@ -310,7 +310,7 @@ notes: false                                     # skjul merknaden under kortet
 | flyt, kompakt | `show_timeline` | `true` | Vis dagens tidslinje. |
 | flyt, kompakt | `opbrengst` | av | Vis også gevinsten. |
 | flyt, kompakt, brytere | `lanes` | ingen (bare tidslinjen); brytere: `bijladen` | Hvilke deler som vises: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
-| gevinst | `tiles` | alle seks | Hvilke som helst av `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, i denne rekkefølgen. |
+| gevinst | `tiles` | alle syv | Hvilke som helst av `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, i denne rekkefølgen. |
 | gevinst | `expected_details`, `notes` | `true` | Linjene per del av planen; merknaden med beholdning, dagens lading og avskrivning. |
 | status | `show_soc`, `show_price`, `show_next` | `true` | Ladenivå-søylen, prisen nå, neste trinn. |
 | priser | `hours_back`, `hours_ahead` | `2`, `0` | Timer av fortiden; timer fremover (0 er til siste kjente pris). |

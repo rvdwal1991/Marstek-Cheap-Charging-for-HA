@@ -305,6 +305,18 @@ def build_flow(
         )
     current_price = next((s.price for s in plan.prices if s.start <= now < s.end), None)
     stock_cost = c.stock_cost()
+    # Wat de bijgeladen voorraad nog oplevert tot het volgende laadmoment: de waarde van de uren waarin
+    # de energie wordt gebruikt of verkocht, min de kostprijs (met afschrijving). Samen met wat vandaag
+    # al is verdiend geeft dat de verwachte opbrengst van vandaag.
+    stock_gain = None
+    if (
+        sell.stock_value_eur is not None
+        and sell.stock_energy_kwh
+        and stock_cost is not None
+        and c.ledger.stock_kwh >= HOLD_MIN_STOCK_KWH
+    ):
+        kwh = min(c.ledger.stock_kwh, sell.stock_energy_kwh)
+        stock_gain = sell.stock_value_eur * kwh / sell.stock_energy_kwh - kwh * stock_cost
     overview = {
         "status": plan.status,
         "bezig": doing,
@@ -354,6 +366,8 @@ def build_flow(
             "afschrijving": round(c.ledger.day_depreciation, 2),
             "gebruikt_kwh": round(c.ledger.day_used_kwh + c.ledger.day_sold_kwh, 2),
             "voorraad_kwh": round(c.ledger.stock_kwh, 2),
+            "voorraad_winst": None if stock_gain is None else round(stock_gain, 2),
+            "verwacht_vandaag": None if stock_gain is None else round(c.ledger.day_gain + stock_gain, 2),
             "voorraad_prijs": (
                 round(c.ledger.stock_price, 3) if c.ledger.stock_price is not None else None
             ),

@@ -310,7 +310,7 @@ notes: false                                     # dölj anteckningen under kort
 | flöde, kompakt | `show_timeline` | `true` | Visa dagens tidslinje. |
 | flöde, kompakt | `opbrengst` | av | Visa också vinsten. |
 | flöde, kompakt, brytare | `lanes` | inga (bara tidslinjen); brytare: `bijladen` | Vilka delar som visas: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
-| vinst | `tiles` | alla sex | Valfria av `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, i denna ordning. |
+| vinst | `tiles` | alla sju | Valfria av `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, i denna ordning. |
 | vinst | `expected_details`, `notes` | `true` | Raderna per del av planen; anteckningen med lager, dagens laddning och avskrivning. |
 | status | `show_soc`, `show_price`, `show_next` | `true` | Stapeln för laddningsnivån, priset nu, nästa steg. |
 | priser | `hours_back`, `hours_ahead` | `2`, `0` | Timmar bakåt i tiden; timmar framåt (0 är till det sista kända priset). |

@@ -233,6 +233,7 @@ const TEXTS = {
     "Titel": "Titel",
     "maand": "Monat",
     "Verwacht (plan)": "Erwartet (Plan)",
+    "Verwacht vandaag": "Erwartet heute",
     "niet gevonden.": "nicht gefunden.",
     "Entiteit": "Entität",
     "Nog geen gegevens beschikbaar.": "Noch keine Daten verfügbar.",
@@ -342,6 +343,7 @@ const TEXTS = {
     "Titel": "Title",
     "maand": "month",
     "Verwacht (plan)": "Expected (plan)",
+    "Verwacht vandaag": "Expected today",
     "niet gevonden.": "not found.",
     "Entiteit": "Entity",
     "Nog geen gegevens beschikbaar.": "No data available yet.",
@@ -451,6 +453,7 @@ const TEXTS = {
     "Titel": "Título",
     "maand": "mes",
     "Verwacht (plan)": "Esperado (plan)",
+    "Verwacht vandaag": "Esperado hoy",
     "niet gevonden.": "no encontrada.",
     "Entiteit": "Entidad",
     "Nog geen gegevens beschikbaar.": "Aún no hay datos disponibles.",
@@ -560,6 +563,7 @@ const TEXTS = {
     "Titel": "Titre",
     "maand": "mois",
     "Verwacht (plan)": "Attendu (plan)",
+    "Verwacht vandaag": "Attendu aujourd'hui",
     "niet gevonden.": "introuvable.",
     "Entiteit": "Entité",
     "Nog geen gegevens beschikbaar.": "Aucune donnée disponible pour l'instant.",
@@ -669,6 +673,7 @@ const TEXTS = {
     "Titel": "Titel",
     "maand": "moanne",
     "Verwacht (plan)": "Ferwachte (plan)",
+    "Verwacht vandaag": "Ferwachte hjoed",
     "niet gevonden.": "net fûn.",
     "Entiteit": "Entiteit",
     "Nog geen gegevens beschikbaar.": "Noch gjin gegevens beskikber.",
@@ -778,6 +783,7 @@ const TEXTS = {
     "Titel": "Tittel",
     "maand": "måned",
     "Verwacht (plan)": "Forventet (plan)",
+    "Verwacht vandaag": "Forventet i dag",
     "niet gevonden.": "ikke funnet.",
     "Entiteit": "Entitet",
     "Nog geen gegevens beschikbaar.": "Ingen data tilgjengelig ennå.",
@@ -887,6 +893,7 @@ const TEXTS = {
     "Titel": "Rubrik",
     "maand": "månad",
     "Verwacht (plan)": "Förväntat (plan)",
+    "Verwacht vandaag": "Förväntat idag",
     "niet gevonden.": "hittades inte.",
     "Entiteit": "Entitet",
     "Nog geen gegevens beschikbaar.": "Inga data tillgängliga än.",
@@ -1320,9 +1327,9 @@ class MarstekGoedkoopLadenCompactCard extends MarstekGoedkoopLadenCard {
   }
 }
 
-const TILE_KEYS = ["vandaag", "week", "vorige_week", "maand", "jaar", "verwacht"];
+const TILE_KEYS = ["vandaag", "verwacht_vandaag", "week", "vorige_week", "maand", "jaar", "verwacht"];
 const TILE_LABELS = {
-  vandaag: "Vandaag", week: "Deze week", vorige_week: "Vorige week",
+  vandaag: "Vandaag", verwacht_vandaag: "Verwacht vandaag", week: "Deze week", vorige_week: "Vorige week",
   maand: "Deze maand", jaar: "Dit jaar", verwacht: "Verwacht (plan)",
 };
 
@@ -1339,7 +1346,7 @@ class MarstekGoedkoopLadenOpbrengstCard extends MarstekBaseCard {
     const cfg = this._config;
     const wanted = Array.isArray(cfg.tiles) ? cfg.tiles : TILE_KEYS;
     const values = {
-      vandaag: result.vandaag, week: result.week, vorige_week: result.vorige_week,
+      vandaag: result.vandaag, verwacht_vandaag: result.verwacht_vandaag, week: result.week, vorige_week: result.vorige_week,
       maand: result.maand, jaar: result.jaar, verwacht: result.totaal,
     };
     const tiles = wanted
