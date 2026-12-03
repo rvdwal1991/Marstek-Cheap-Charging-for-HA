@@ -17,6 +17,10 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_BATTERY_POWER_ENTITY,
+    CONF_GRID_PHASE_ENTITY,
+    CONF_GRID_PHASE_FUSE,
+    GRID_READING_MAX_AGE_SECONDS,
     COMMAND_SETTLE_SECONDS,
     CONF_CAPACITY_ENTITY,
     CONF_CONNECTION,
@@ -106,6 +110,7 @@ from .const import (
     UPDATE_INTERVAL_SECONDS,
 )
 from .calibration import SolarCalibration
+from .gridcap import limit_power, phase_room
 from .efficiency import EfficiencyLog, EfficiencyResult
 from .flow import build_flow
 from .house import HouseProfile
@@ -227,6 +232,9 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         self.inputs: dict[str, Any] = {}
         # Verwachte zonne-opbrengst uit het Energie-dashboard: (uurbegin, Wh).
         self._solar_hours: tuple[tuple[datetime, float], ...] = ()
+        self.grid_room_w: float | None = None  # ruimte voor laden op de fase van de accu (rastercap)
+        self.grid_state = "uit"  # uit | vrij | beperkt | gepauzeerd
+        self._grid_paused = False
         # Geleerd verbruik van het huis per uur van de dag (uit de optionele vermogenssensor).
         self.house = HouseProfile()
         # Leert hoeveel van de zonneverwachting er echt wordt gehaald.
@@ -381,6 +389,34 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         except ValueError:
             return None
 
+    def _watts(self, key: str) -> float | None:
+        """Een vermogenssensor in watt (kW wordt omgerekend); None bij een ontbrekende of oude meting."""
+        entity_id = self.conf.get(key)
+        if not entity_id:
+            return None
+        state = self.hass.states.get(entity_id)
+        if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN, ""):
+            return None
+        last = getattr(state, "last_updated", None)
+        if last is not None and (dt_util.utcnow() - last).total_seconds() > GRID_READING_MAX_AGE_SECONDS:
+            return None
+        try:
+            value = float(state.state)
+        except ValueError:
+            return None
+        return value * 1000.0 if getattr(state, "attributes", {}).get("unit_of_measurement") == "kW" else value
+
+    def _grid_room(self) -> float | None:
+        """De ruimte (W) voor laden op de fase van de accu, of None als de rastercap uit staat of metingen ontbreken."""
+        fuse = float(self.conf.get(CONF_GRID_PHASE_FUSE) or 0)
+        if fuse <= 0:
+            return None
+        phase_w = self._watts(CONF_GRID_PHASE_ENTITY)
+        battery_w = self._watts(CONF_BATTERY_POWER_ENTITY)
+        if phase_w is None or battery_w is None:
+            return None
+        return phase_room(fuse, phase_w, battery_w)
+
     def _read_inputs(self) -> dict[str, Any]:
         price_state = self.hass.states.get(self.conf.get(CONF_PRICE_ENTITY, ""))
         attribute = self.conf.get(CONF_PRICE_ATTRIBUTE) or DEFAULT_PRICE_ATTRIBUTE
@@ -399,6 +435,7 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             or float(self.conf.get(CONF_CAPACITY_KWH, DEFAULT_CAPACITY_KWH)),
             "max_power_w": self._number(CONF_MAX_POWER_ENTITY) or DEFAULT_MAX_POWER,
             "force_power_w": self._number(CONF_FORCE_POWER_ENTITY),
+            "grid_room_w": self._grid_room(),
             "charged_total": self._number(CONF_CHARGED_ENERGY_ENTITY),
             "discharged_total": self._number(CONF_DISCHARGED_ENERGY_ENTITY),
             "max_discharge_raw": self._number(CONF_MAX_DISCHARGE_POWER_ENTITY),
@@ -1008,6 +1045,26 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             return True
         return abs(current - target) >= (150 if running else 50)
 
+    def _note_grid(self, requested: int, power: int, paused: bool, room: float | None) -> None:
+        """Onthoud de toestand van de rastercap en leg wijzigingen vast in de historie."""
+        if room is None:
+            state = "uit" if float(self.conf.get(CONF_GRID_PHASE_FUSE) or 0) <= 0 else "geen meting"
+        elif paused:
+            state = "gepauzeerd"
+        elif requested and power < requested:
+            state = "beperkt"
+        else:
+            state = "vrij"
+        if state != self.grid_state:
+            if state == "gepauzeerd":
+                self._record("bijladen gepauzeerd: te weinig ruimte op de fase")
+            elif state == "beperkt":
+                self._record(f"bijladen beperkt tot {power} W door de netcapaciteit van de fase")
+            elif self.grid_state in ("gepauzeerd", "beperkt") and state in ("vrij", "geen meting"):
+                self._record("bijladen hervat: er is weer ruimte op de fase")
+            self.grid_state = state
+        self._grid_paused = paused
+
     def _set_negative_charging(self, charging: bool) -> None:
         if self._negative_charging != charging:
             self._negative_charging = charging
@@ -1067,9 +1124,27 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             and force == FORCE_DISCHARGE
         )
 
+        # Rastercap: het laden mag de fase van de accu niet voorbij de zekering duwen.
+        charge_w = int(plan.power_w or 0)
+        negative_w = int((self.negative_plan.power_w if self.negative_plan else None) or inputs["max_power_w"])
+        room = inputs.get("grid_room_w")
+        self.grid_room_w = room
+        if want_negative or want_charge:
+            requested = negative_w if want_negative else charge_w
+            limited, paused = limit_power(requested, room, self._grid_paused)
+            self._note_grid(requested, limited, paused, room)
+            if want_negative:
+                negative_w = limited
+            else:
+                charge_w = limited
+            if paused:
+                want_negative = want_charge = False
+        else:
+            self._note_grid(0, 0, False, room)
+
         try:
             if want_negative:
-                power = int(self.negative_plan.power_w or inputs["max_power_w"])
+                power = negative_w
                 current = inputs["force_power_w"]
                 if self._power_differs(current, power, inputs["charging"]):
                     await self._async_set_number(CONF_FORCE_POWER_ENTITY, power)
@@ -1083,14 +1158,14 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             elif want_charge:
                 self._set_negative_charging(False)
                 current = inputs["force_power_w"]
-                if self._power_differs(current, plan.power_w, inputs["charging"]):
-                    await self._async_set_number(CONF_FORCE_POWER_ENTITY, plan.power_w)
-                    self._settle(f"laadvermogen {plan.power_w} W")
+                if self._power_differs(current, charge_w, inputs["charging"]):
+                    await self._async_set_number(CONF_FORCE_POWER_ENTITY, charge_w)
+                    self._settle(f"laadvermogen {charge_w} W")
                 if not inputs["charging"]:
                     await self._async_select(CONF_FORCE_MODE_ENTITY, FORCE_CHARGE)
                     await self._async_select(CONF_CONTROL_MODE_ENTITY, MODE_ENABLE)
                     self._set_selling(False)
-                    self._settle(f"bijladen gestart op {plan.power_w} W")
+                    self._settle(f"bijladen gestart op {charge_w} W")
             elif keep_selling:
                 self._record(f"verkoop loopt door: minimaal {SELL_MIN_DWELL_MINUTES} min na de start")
             elif want_sell:

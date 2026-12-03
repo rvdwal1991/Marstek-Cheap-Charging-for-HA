@@ -703,6 +703,22 @@
   [
    "Het wachten op een duurder uur is voorbij",
    "Das Warten auf eine teurere Stunde ist vorbei"
+  ],
+  [
+   "bijladen gepauzeerd: te weinig ruimte op de fase",
+   "Laden pausiert: zu wenig Platz auf der Phase"
+  ],
+  [
+   "bijladen beperkt tot",
+   "Laden begrenzt auf"
+  ],
+  [
+   "door de netcapaciteit van de fase",
+   "wegen der Netzkapazität der Phase"
+  ],
+  [
+   "bijladen hervat: er is weer ruimte op de fase",
+   "Laden fortgesetzt: wieder Platz auf der Phase"
   ]
  ],
  "pre": [

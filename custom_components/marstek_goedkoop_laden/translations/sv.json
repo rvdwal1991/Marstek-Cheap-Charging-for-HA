@@ -152,6 +152,19 @@
               "negative_strategy": "Fördelat efter värde: mer under de mest negativa timmarna, lägre effekt. Maximal vinst: fyll de bästa timmarna först med full effekt."
             }
           },
+          "grid": {
+            "name": "Nätkapacitet",
+            "data": {
+              "grid_phase_fuse_a": "Säkring per fas (A)",
+              "grid_phase_power_entity": "Effekt på batteriets fas",
+              "battery_power_entity": "Batterieffektsensor"
+            },
+            "data_description": {
+              "grid_phase_fuse_a": "Gräns per fas i ampere. Under laddning håller integrationen batteriets fas under detta värde (A × 230 V minus det resten av huset drar på den fasen), genom att sänka laddeffekten eller pausa laddningen. 0 stänger av det. Ställ bara in detta tillsammans med de två sensorerna nedan.",
+              "grid_phase_power_entity": "Effektsensor för den fas batteriet är kopplat till, som mätaren mäter den (W eller kW, positiv vid uttag från nätet), till exempel P1-effekten för den fasen.",
+              "battery_power_entity": "Sensor med den effekt batteriet laddar med (positiv) eller laddar ur med (negativ), i W eller kW. Behövs för att dra batteriets egen laddning från fasmätningen."
+            }
+          },
           "solar": {
             "name": "Sol",
             "data": {

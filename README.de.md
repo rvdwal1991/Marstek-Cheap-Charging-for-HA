@@ -50,6 +50,7 @@ prüfe, ob der Plantext des Ladeplan-Sensors stimmig aussieht, und schalte sie d
 - **Dynamische Preise.** Lädt in den günstigsten veröffentlichten Stunden, und nur so viel, wie es sich nach dem gemessenen Wirkungsgrad lohnt.
 - **Negative Preise.** Verteilt das Laden auf das gesamte negative Fenster, gewichtet nach dem Wert jeder Stunde; auf Wunsch für maximalen Gewinn, siehe [Laden bei negativem Preis](#laden-bei-negativem-preis).
 - **Solarprognose.** Nutzt die Prognose aus dem Energie-Dashboard: lädt nur, was die Sonne nicht füllt, zieht den erwarteten Hausverbrauch pro Stunde ab und lernt anhand der tatsächlichen Erzeugung, wie zuverlässig die Prognose ist, siehe [Solarprognose](#solarprognose).
+- **Netzkapazität.** Optional: hält das Laden unter der Sicherung der Phase, an der der Akku hängt, indem die Ladeleistung gesenkt oder das Laden pausiert wird, wenn der Rest des Hauses viel zieht. Benötigt die Leistung dieser Phase (die P1-Phasenleistung) und die des Akkus.
 - **Abschreibung.** Mit einem Anschaffungspreis zählt der Verschleiß pro kWh im Ertrag, in der Verkaufsmarge und in der Gewinnschwelle von *Halten unter Einstandspreis* mit, siehe [Ertrag](#ertrag).
 - **Einstandspreis.** Verfolgt, was der Vorrat im Akku gekostet hat, und entlädt ihn nicht unter diesem Preis (*Halten unter Einstandspreis*, *Kein Verlust*).
 - **Anschluss.** LilyGO mit ESPHome, ein Modbus-Hub (Elfin EW11 oder die Venus E v3 direkt über Ethernet) oder die Integration *Marstek Venus Modbus*, siehe [Kompatibilität](#kompatibilität).
@@ -279,6 +280,9 @@ Die Integration liest die Preise aus einem Attribut eines Sensors (Standard `for
 | Solar | Zuverlässigkeit aus der tatsächlichen Erzeugung lernen | An | Vergleicht die Solarprognose jedes Tages mit dem, was die Module tatsächlich erzeugt haben, und nutzt den Median der letzten Tage als Zuverlässigkeit (ab 3 Tagen). Lernt außerdem pro Tagesstunde, wie viel der Prognose tatsächlich erzeugt wird (Schatten ab einer bestimmten Uhrzeit), und verteilt die Prognose entsprechend um; die Tagessumme bleibt gleich. |
 | Solar | Zuverlässigkeit der Solarprognose | 70 % | Der Teil der Prognose, auf den gezählt wird. Niedriger ist vorsichtiger. |
 | Solar | Hausleistungssensor | keiner | Optionaler Sensor mit der Leistung, die das ganze Haus verbraucht (W oder kW), ohne den Akku. Eine Wallbox verfälscht den Durchschnitt, lass sie daher nach Möglichkeit weg. |
+| Netz | Sicherung pro Phase (A) | 0 (aus) | Grenze pro Phase. Beim Laden ist der Platz A × 230 V minus das, was der Rest des Hauses auf der Phase des Akkus zieht; die Ladeleistung wird darauf gesenkt oder das Laden pausiert, wenn fast nichts mehr frei ist. 0 schaltet es aus. |
+| Netz | Leistung der Akku-Phase | – | Leistungssensor dieser Phase (W oder kW, positiv bei Bezug aus dem Netz), zum Beispiel die P1-Phasenleistung. |
+| Netz | Akkuleistungssensor | – | Die Leistung, mit der der Akku lädt (positiv) oder entlädt (negativ). Nötig, um das Laden selbst von der Phasenmessung abzuziehen. |
 | Verkauf | Verkauf: Budgetmodell | an | Verkauf und Warten mit Eigenverbrauch und Sonne bis zum nächsten Laden planen. Aus: die alte feste Reserve. |
 | Verkauf | Verkauf: Mindestgewinn pro kWh | € 0,10 | Was das Verkaufen nach dem Wiederaufladen mindestens einbringen muss. |
 | Verkauf | Verkauf: durchschnittlicher Eigenverbrauch | 400 W | Bestimmt die Reserve bis zum Wiederaufladen und ist der feste Eigenverbrauch für den Solarüberschuss. |

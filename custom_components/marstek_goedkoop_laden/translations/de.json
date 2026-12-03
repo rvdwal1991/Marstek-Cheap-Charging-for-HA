@@ -152,6 +152,19 @@
               "negative_strategy": "Nach Wert verteilen: mehr in den stärker negativen Stunden, geringere Leistung. Maximaler Ertrag: die besten Stunden zuerst mit voller Leistung füllen."
             }
           },
+          "grid": {
+            "name": "Netzkapazität",
+            "data": {
+              "grid_phase_fuse_a": "Sicherung pro Phase (A)",
+              "grid_phase_power_entity": "Leistung der Batterie-Phase",
+              "battery_power_entity": "Batterieleistungssensor"
+            },
+            "data_description": {
+              "grid_phase_fuse_a": "Grenze pro Phase in Ampere. Beim Laden hält die Integration die Phase der Batterie unter diesem Wert (A × 230 V minus das, was der Rest des Hauses auf dieser Phase zieht), indem sie die Ladeleistung senkt oder das Laden pausiert. 0 schaltet es aus. Nur zusammen mit den beiden Sensoren darunter einstellen.",
+              "grid_phase_power_entity": "Leistungssensor der Phase, an der die Batterie hängt, wie der Zähler sie misst (W oder kW, positiv bei Bezug aus dem Netz), zum Beispiel die P1-Leistung dieser Phase.",
+              "battery_power_entity": "Sensor mit der Leistung, mit der die Batterie lädt (positiv) oder entlädt (negativ), in W oder kW. Nötig, um das Laden der Batterie selbst von der Phasenmessung abzuziehen."
+            }
+          },
           "solar": {
             "name": "Solar",
             "data": {

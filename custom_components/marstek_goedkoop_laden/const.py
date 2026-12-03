@@ -66,6 +66,12 @@ CONF_LANGUAGE = "language"
 CONF_BATTERY_PRICE = "battery_price"
 CONF_USE_SOLAR = "use_solar_forecast"
 CONF_HOUSE_ENTITY = "house_power_entity"
+# Rastercap: het laden mag de fase van de accu niet voorbij de zekering duwen.
+CONF_GRID_PHASE_ENTITY = "grid_phase_power_entity"
+CONF_BATTERY_POWER_ENTITY = "battery_power_entity"
+CONF_GRID_PHASE_FUSE = "grid_phase_fuse_a"
+DEFAULT_GRID_PHASE_FUSE = 0  # 0 = uit
+GRID_READING_MAX_AGE_SECONDS = 300  # een oudere meting telt niet
 CONF_SOLAR_RELIABILITY = "solar_reliability"
 CONF_SOLAR_LEARN = "solar_learn"
 CONF_BATTERY_CYCLES = "battery_cycles"

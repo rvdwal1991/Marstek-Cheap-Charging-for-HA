@@ -50,6 +50,7 @@ buena pinta y entonces actívalo.
 - **Precios dinámicos.** Carga en las horas más baratas ya publicadas, y solo lo que compensa tras el rendimiento medido.
 - **Precios negativos.** Reparte la carga por toda la ventana negativa, ponderada por lo que vale cada hora; opcionalmente para la máxima ganancia, ver [Carga con precio negativo](#carga-con-precio-negativo).
 - **Previsión solar.** Usa la previsión del panel de Energía: carga solo lo que el sol no llenará, resta el consumo previsto de la casa hora a hora y aprende de la producción real lo fiable que es la previsión, ver [Previsión solar](#previsión-solar).
+- **Capacidad de red.** Opcional: mantiene la carga por debajo del fusible de la fase en la que está la batería, bajando la potencia de carga o pausando la carga cuando el resto de la casa consume mucho. Necesita la potencia de esa fase (la potencia de fase P1) y la de la batería.
 - **Amortización.** Con un precio de compra, el desgaste por kWh cuenta en la ganancia, el margen de venta y el punto de equilibrio de *Retener bajo el precio de coste*, ver [Beneficio](#beneficio).
 - **Precio de coste.** Lleva la cuenta de lo que costaron las existencias de la batería y no las descarga por debajo de ese precio (*Retener bajo el precio de coste*, *Sin pérdidas*).
 - **Conexión.** LilyGO con ESPHome, un hub Modbus (Elfin EW11 o la Venus E v3 directamente por Ethernet) o la integración *Marstek Venus Modbus*, ver [Compatibilidad](#compatibilidad).
@@ -287,6 +288,9 @@ La integración lee los precios de un atributo de un sensor (por defecto `foreca
 | Solar | Aprender la fiabilidad a partir de la producción real | Activado | Compara la previsión solar de cada día con lo que los paneles produjeron realmente y usa la mediana de los últimos días como fiabilidad (a partir de 3 días). También aprende, para cada hora del día, qué parte de la previsión se produce realmente (sombra a partir de cierta hora) y reparte la previsión en consecuencia; el total del día no cambia. |
 | Solar | Fiabilidad de la previsión solar | 70 % | La parte de la previsión con la que contar. Más baja es más prudente. |
 | Solar | Sensor de potencia de la casa | ninguno | Sensor opcional con la potencia que consume toda la casa (W o kW), sin la batería. Un cargador de coche distorsiona la media, así que déjalo fuera si puedes. |
+| Red | Fusible por fase (A) | 0 (desactivado) | Límite por fase. Durante la carga, el margen es A × 230 V menos lo que consume el resto de la casa en la fase de la batería; la potencia de carga baja hasta ese margen, o se pausa cuando casi no queda. 0 lo desactiva. |
+| Red | Potencia de la fase de la batería | – | Sensor de potencia de esa fase (W o kW, positivo al consumir de la red), por ejemplo la potencia de fase P1. |
+| Red | Sensor de potencia de la batería | – | La potencia con la que carga la batería (positivo) o descarga (negativo). Necesario para restar la propia carga de la medición de la fase. |
 | Venta | Venta: modelo de presupuesto | activado | Planificar la venta y la espera con el consumo propio y el sol hasta la próxima carga. Desactivado: la antigua reserva fija. |
 | Venta | Venta: beneficio mínimo por kWh | € 0,10 | Lo mínimo que debe rendir vender tras recargar. |
 | Venta | Venta: consumo propio medio | 400 W | Determina la reserva hasta volver a cargar, y es el consumo propio fijo para el excedente solar. |

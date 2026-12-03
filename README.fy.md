@@ -49,6 +49,7 @@ kontrolearje oft de planrigel op de laadplan-sensor goed útsjocht en set him da
 - **Dynamyske prizen.** Laadt yn de goedkeapste publisearre oeren, en allinnich safolle as nei it metten rendemint lonet.
 - **Negative prizen.** Ferspriedt it laden oer it hiele negative finster, weage nei wat elk oere wurdich is; op winsk foar maksimale winst, sjoch [Lade by in negative priis](#lade-by-in-negative-priis).
 - **Sinneprognose.** Brûkt de ferwachting út it Enerzjydashboerd: laadt allinnich wat de sinne net fol makket, lûkt it ferwachte húsferbrûk per oere ôf en leart fan de wiere opbringst hoe betrouber de ferwachting is, sjoch [Sinneprognose](#sinneprognose).
+- **Netkapasiteit.** Opsjoneel: hâldt it laden ûnder it behear fan de faze dêr't de accu op sit, troch it ladefermogen te ferleegjen of it laden te pauzearjen as de rest fan it hûs in soad lûkt. Freget it fermogen fan dy faze (it P1-fazefermogen) en fan de accu.
 - **Ôfskriuwing.** Mei in oankeappriis telt de slijtaazje per kWh mei yn de opbringst, de ferkeapmarzje en it brekpunt fan *Fêsthâlde ûnder kostpriis*, sjoch [Opbringst](#opbringst).
 - **Kostpriis.** Hâldt by wat it foarried yn de batterij kostet hat en ûntladt dat net ûnder dy priis (*Fêsthâlde ûnder kostpriis*, *Gjin ferlies*).
 - **Oanslúting.** LilyGO mei ESPHome, in Modbus-hub (Elfin EW11 of de Venus E v3 streekrjocht oer ethernet) of de yntegraasje *Marstek Venus Modbus*, sjoch [Kompatibiliteit](#kompatibiliteit).
@@ -277,6 +278,9 @@ De yntegraasje lêst de prizen út in attribút fan ien sensor (standert `foreca
 | Sinne | Betrouberens leare fan de werklike produksje | Oan | Fergelykje de sinneprognose fan elke dei mei wat de panielen werklik produsearre hawwe en brûk de mediaan fan de lêste dagen as betrouberens (fan 3 dagen ôf). Leart ek per oere fan de dei hoefolle fan de ferwachting echt helle wurdt (skaad nei in bepaalde oere) en ferskoot de ferwachting dêrnei; de deisom bliuwt gelyk. |
 | Sinne | Betrouberens fan de sinneprognose | 70 % | It part fan de prognose dêr't op rekkene wurdt. Leger is foarsichtiger. |
 | Sinne | Sensor foar húsfermogen | gjin | Opsjonele sensor mei it fermogen dat it hiele hûs brûkt (W of kW), sûnder de batterij. In laadpeal ferfoarmet it gemiddelde, lit dy dus fuort as it kin. |
+| Net | Behear per faze (A) | 0 (út) | Grins per faze. Tidens it laden is de romte A × 230 V minus wat de rest fan it hûs op de faze fan de accu lûkt; it ladefermogen giet dêrta omleech, of it laden pauzearret as der hast neat mear is. 0 set it út. |
+| Net | Fermogen fan de faze fan de accu | – | Fermogensensor fan dy faze (W of kW, posityf by ôfname fan it net), bygelyks it P1-fazefermogen. |
+| Net | Accufermogensensor | – | It fermogen wêrmei't de accu leadt (posityf) of ûntleadt (negatyf). Nedich om it laden sels fan de fazemjitting ôf te lûken. |
 | Ferkeap | Ferkeapje: budzjetmodel | oan | Plan ferkeapje en wachtsje mei eigen ferbrûk en sinne oant it folgjende laden. Út: de âlde fêste reserve. |
 | Ferkeap | Ferkeapje: minimale winst per kWh | € 0,10 | Wat ferkeapje nei weromlade minstens opbringe moat. |
 | Ferkeap | Ferkeapje: gemiddeld eigen ferbrûk | 400 W | Bepaalt de reserve oant it weromlade, en is it fêste eigen ferbrûk foar it sinne-oerskot. |

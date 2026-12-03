@@ -152,6 +152,19 @@
               "negative_strategy": "Repartir por valor: más en las horas más negativas, menor potencia. Beneficio máximo: llenar primero las mejores horas a plena potencia."
             }
           },
+          "grid": {
+            "name": "Capacidad de red",
+            "data": {
+              "grid_phase_fuse_a": "Fusible por fase (A)",
+              "grid_phase_power_entity": "Potencia de la fase de la batería",
+              "battery_power_entity": "Sensor de potencia de la batería"
+            },
+            "data_description": {
+              "grid_phase_fuse_a": "Límite por fase en amperios. Durante la carga, la integración mantiene la fase de la batería por debajo de este valor (A × 230 V menos lo que consume el resto de la casa en esa fase), bajando la potencia de carga o pausando la carga. 0 lo desactiva. Configúralo solo junto con los dos sensores de abajo.",
+              "grid_phase_power_entity": "Sensor de potencia de la fase a la que está conectada la batería, tal como la mide el contador (W o kW, positivo al consumir de la red), por ejemplo la potencia P1 de esa fase.",
+              "battery_power_entity": "Sensor con la potencia con la que carga la batería (positivo) o descarga (negativo), en W o kW. Necesario para restar la propia carga de la batería de la medición de la fase."
+            }
+          },
           "solar": {
             "name": "Solar",
             "data": {

@@ -152,6 +152,19 @@
               "negative_strategy": "Fordel etter verdi: mer i de mest negative timene, lavere effekt. Maksimal gevinst: fyll de beste timene først med full effekt."
             }
           },
+          "grid": {
+            "name": "Nettkapasitet",
+            "data": {
+              "grid_phase_fuse_a": "Sikring per fase (A)",
+              "grid_phase_power_entity": "Effekt på batteriets fase",
+              "battery_power_entity": "Batterieffektsensor"
+            },
+            "data_description": {
+              "grid_phase_fuse_a": "Grense per fase i ampere. Under lading holder integrasjonen batteriets fase under denne verdien (A × 230 V minus det resten av huset trekker på den fasen), ved å senke ladeeffekten eller sette ladingen på pause. 0 slår det av. Sett dette bare sammen med de to sensorene under.",
+              "grid_phase_power_entity": "Effektsensor for fasen batteriet er koblet til, slik måleren måler den (W eller kW, positiv ved uttak fra nettet), for eksempel P1-effekten for den fasen.",
+              "battery_power_entity": "Sensor med effekten batteriet lader med (positiv) eller lader ut med (negativ), i W eller kW. Trengs for å trekke batteriets egen lading fra fasemålingen."
+            }
+          },
           "solar": {
             "name": "Sol",
             "data": {

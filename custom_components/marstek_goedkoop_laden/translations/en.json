@@ -152,6 +152,19 @@
               "negative_strategy": "Spread by value: more in the more negative hours, lower power. Maximum gain: fill the best hours first at full power."
             }
           },
+          "grid": {
+            "name": "Grid capacity",
+            "data": {
+              "grid_phase_fuse_a": "Fuse per phase (A)",
+              "grid_phase_power_entity": "Power of the battery's phase",
+              "battery_power_entity": "Battery power sensor"
+            },
+            "data_description": {
+              "grid_phase_fuse_a": "Limit per phase in amps. While charging, the integration keeps the battery's phase below this value (A × 230 V minus what the rest of the house draws on that phase), by lowering the charge power or pausing the charging. 0 turns it off. Only set this together with the two sensors below.",
+              "grid_phase_power_entity": "Power sensor of the phase the battery is connected to, as measured at the meter (W or kW, positive when drawing from the grid), for example the P1 power of that phase.",
+              "battery_power_entity": "Sensor with the power the battery is charging (positive) or discharging (negative), in W or kW. Needed to subtract the battery's own charging from the phase reading."
+            }
+          },
           "solar": {
             "name": "Solar",
             "data": {

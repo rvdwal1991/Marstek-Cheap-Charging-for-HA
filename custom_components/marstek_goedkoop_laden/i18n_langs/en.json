@@ -703,6 +703,22 @@
   [
    "Het wachten op een duurder uur is voorbij",
    "The wait for a pricier hour is over"
+  ],
+  [
+   "bijladen gepauzeerd: te weinig ruimte op de fase",
+   "charging paused: not enough room on the phase"
+  ],
+  [
+   "bijladen beperkt tot",
+   "charging limited to"
+  ],
+  [
+   "door de netcapaciteit van de fase",
+   "because of the grid capacity of the phase"
+  ],
+  [
+   "bijladen hervat: er is weer ruimte op de fase",
+   "charging resumed: there is room on the phase again"
   ]
  ],
  "pre": [

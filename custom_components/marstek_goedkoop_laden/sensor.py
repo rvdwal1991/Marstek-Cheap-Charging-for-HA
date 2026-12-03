@@ -157,6 +157,11 @@ class ChargePlanSensor(ChargePlanEntity, SensorEntity):
             # Tijdlijn en controles voor de dashboardkaart.
             attributes["stroomschema"] = self.coordinator.flow
             # De laatste beslissingen met de reden, de nieuwste eerst.
+            if self.coordinator.grid_state != "uit":
+                attributes["rastercap"] = self.coordinator.grid_state
+                attributes["rastercap_ruimte_w"] = (
+                    None if self.coordinator.grid_room_w is None else round(self.coordinator.grid_room_w)
+                )
             attributes["gegevens"] = (
                 tr(self.coordinator.language, self.coordinator.data_issue)
                 if self.coordinator.data_issue

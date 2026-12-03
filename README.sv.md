@@ -49,6 +49,7 @@ integrationen, kontrollera att plantexten på laddningsplanens sensor ser rätt 
 - **Dynamiska priser.** Laddar under de billigaste publicerade timmarna, och bara så mycket som lönar sig efter den uppmätta verkningsgraden.
 - **Negativa priser.** Sprider laddningen över hela det negativa fönstret, viktat efter vad varje timme är värd; på begäran för maximal vinst, se [Laddning vid negativt pris](#laddning-vid-negativt-pris).
 - **Solprognos.** Använder prognosen i Energipanelen: laddar bara det solen inte fyller, drar av den väntade husförbrukningen per timme och lär sig av den faktiska produktionen hur pålitlig prognosen är, se [Solprognos](#solprognos).
+- **Nätkapacitet.** Valfritt: håller laddningen under säkringen för den fas batteriet sitter på, genom att sänka laddeffekten eller pausa laddningen när resten av huset drar mycket. Behöver effekten på den fasen (P1-faseffekten) och på batteriet.
 - **Avskrivning.** Med ett inköpspris räknas slitaget per kWh in i vinsten, säljmarginalen och break even-punkten för *Spärr under kostnadspris*, se [Vinst](#vinst).
 - **Kostnadspris.** Håller reda på vad lagret i batteriet kostade och urladdar det inte under det priset (*Spärr under kostnadspris*, *Ingen förlust*).
 - **Anslutning.** LilyGO med ESPHome, en Modbus-hubb (Elfin EW11 eller Venus E v3 direkt via Ethernet) eller integrationen *Marstek Venus Modbus*, se [Kompatibilitet](#kompatibilitet).
@@ -278,6 +279,9 @@ Integrationen läser priserna från ett attribut på en sensor (standard `foreca
 | Sol | Lär in tillförlitligheten från den faktiska produktionen | På | Jämför varje dags solprognos med vad panelerna verkligen producerade och använd medianen av de senaste dagarna som tillförlitlighet (från 3 dagar). Lär också in per timme på dygnet hur mycket av prognosen som faktiskt produceras (skugga efter en viss tid) och fördelar prognosen därefter; dagssumman förblir densamma. |
 | Sol | Solprognosens tillförlitlighet | 70 % | Den del av prognosen som man räknar med. Lägre är försiktigare. |
 | Sol | Huseffektsensor | ingen | Valfri sensor med den effekt som hela huset använder (W eller kW), utan batteriet. En elbilsladdare snedvrider genomsnittet, så lämna den utanför om du kan. |
+| Nät | Säkring per fas (A) | 0 (av) | Gräns per fas. Under laddning är utrymmet A × 230 V minus det resten av huset drar på batteriets fas; laddeffekten sänks till det, eller laddningen pausas när nästan inget finns kvar. 0 stänger av det. |
+| Nät | Effekt på batteriets fas | – | Effektsensor för den fasen (W eller kW, positiv vid uttag från nätet), till exempel P1-faseffekten. |
+| Nät | Batterieffektsensor | – | Effekten batteriet laddar med (positiv) eller laddar ur med (negativ). Behövs för att dra själva laddningen från fasmätningen. |
 | Försäljning | Försäljning: budgetmodell | på | Planera försäljning och väntan med egen förbrukning och sol fram till nästa laddning. Av: den gamla fasta reserven. |
 | Försäljning | Försäljning: minsta vinst per kWh | € 0,10 | Vad försäljningen minst måste ge efter omladdning. |
 | Försäljning | Försäljning: genomsnittlig egen förbrukning | 400 W | Avgör reserven fram till omladdning, och är den fasta egna förbrukningen för solöverskottet. |

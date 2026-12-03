@@ -703,6 +703,22 @@
   [
    "Het wachten op een duurder uur is voorbij",
    "It wachtsjen op in djoerder oere is foarby"
+  ],
+  [
+   "bijladen gepauzeerd: te weinig ruimte op de fase",
+   "bylade pauzearre: te min romte op de faze"
+  ],
+  [
+   "bijladen beperkt tot",
+   "bylade beheind ta"
+  ],
+  [
+   "door de netcapaciteit van de fase",
+   "troch de netkapasiteit fan de faze"
+  ],
+  [
+   "bijladen hervat: er is weer ruimte op de fase",
+   "bylade wer opset: der is wer romte op de faze"
   ]
  ],
  "pre": [

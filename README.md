@@ -49,6 +49,7 @@ check that the plan text on the charge plan sensor looks right, then turn it on.
 - **Dynamic prices.** Charges in the cheapest published hours, and only as much as is worth it after the measured round-trip efficiency.
 - **Negative prices.** Spreads charging over the whole negative window, weighted by what each hour is worth; optionally for maximum gain, see [Charging at a negative price](#charging-at-a-negative-price).
 - **Solar forecast.** Uses the forecast from the Energy dashboard: charges only what the sun will not fill, subtracts the expected house consumption per hour and learns from the real production how reliable the forecast is, see [Solar forecast](#solar-forecast).
+- **Grid capacity.** Optional: keeps the charging below the fuse of the phase the battery is on, by lowering the charge power or pausing the charging when the rest of the house draws a lot. Needs the power of that phase (the P1 phase power) and of the battery.
 - **Depreciation.** With a purchase price, the wear per kWh counts in the gain, the sell margin and the break-even of *Hold below cost price*, see [Gain](#gain).
 - **Cost price.** Tracks what the stock in the battery cost and does not discharge it below that price (*Hold below cost price*, *No loss*).
 - **Connection.** LilyGO with ESPHome, a Modbus hub (Elfin EW11 or the Venus E v3 straight over Ethernet) or the *Marstek Venus Modbus* integration, see [Compatibility](#compatibility).
@@ -292,6 +293,9 @@ The integration reads the prices from an attribute of one sensor (default `forec
 | Solar | Learn the reliability from the actual production | On | Compare each day's solar forecast with what the panels really produced and use the median of the last days as the reliability (from 3 days on). It also learns per hour of the day how much of the forecast is really produced (shade after a given hour) and shifts the forecast accordingly; the daily total stays the same. |
 | Solar | Solar forecast reliability | 70 % | The part of the forecast to count on. Lower is more careful. |
 | Solar | House power sensor | none | Optional sensor with the power the whole house uses (W or kW), without the battery. A car charger skews the average, so leave it out if you can. |
+| Grid | Fuse per phase (A) | 0 (off) | Limit per phase. While charging, the room is A × 230 V minus what the rest of the house draws on the battery's phase; the charge power is lowered to it, or paused when it is almost gone. 0 turns it off. |
+| Grid | Power of the battery's phase | – | Power sensor of that phase (W or kW, positive when drawing from the grid), for example the P1 phase power. |
+| Grid | Battery power sensor | – | The power the battery charges (positive) or discharges (negative). Needed to subtract the charging itself from the phase reading. |
 | Selling | Selling: budget model | on | Plan selling and waiting with own consumption and sun until the next charge. Off: the old fixed reserve. |
 | Selling | Selling: minimum gain per kWh | €0.10 | What selling must earn at least after recharging. |
 | Selling | Selling: average own consumption | 400 W | Determines the reserve until recharging, and is the fixed own consumption for the solar surplus. |

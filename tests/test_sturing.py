@@ -478,6 +478,101 @@ class PrijsgeschiedenisTest(unittest.TestCase):
         self.assertNotIn(first.start, coordinator.price_history)
 
 
+class RastercapTest(unittest.TestCase):
+    """Het laadvermogen volgt de ruimte op de fase van de accu."""
+
+    CAP_CONF = dict(CONF, grid_phase_power_entity="sensor.fase", battery_power_entity="sensor.accu_vermogen", grid_phase_fuse_a=25)
+
+    def make(self, phase_w, battery_w=0, conf=None):
+        at("2026-11-11T02:00:20")
+        hass, coordinator = make(12, conf or self.CAP_CONF)
+        hass.values["sensor.fase"] = _State(phase_w)
+        hass.values["sensor.accu_vermogen"] = _State(battery_w)
+        run(coordinator.async_set_enabled(True))
+        return hass, coordinator
+
+    def test_laden_wordt_beperkt_tot_de_ruimte(self):
+        # 25 A = 5750 W; de rest van het huis trekt 4700 W: 1050 W ruimte.
+        hass, coordinator = self.make(4700)
+        self.assertEqual(hass.calls[0], ("number.laadvermogen", 1050))
+        self.assertEqual(coordinator.grid_state, "beperkt")
+        self.assertTrue(any("beperkt tot 1050 W" in h["tekst"] for h in coordinator.decisions))
+
+    def test_genoeg_ruimte_laat_het_plan_staan(self):
+        hass, coordinator = self.make(1000)
+        self.assertEqual(hass.calls[0], ("number.laadvermogen", 2100))
+        self.assertEqual(coordinator.grid_state, "vrij")
+
+    def test_zonder_zekering_verandert_er_niets(self):
+        hass, coordinator = self.make(4700, conf=dict(self.CAP_CONF, grid_phase_fuse_a=0))
+        self.assertEqual(hass.calls[0], ("number.laadvermogen", 2100))
+        self.assertEqual(coordinator.grid_state, "uit")
+
+    def test_ontbrekende_meting_laat_het_plan_staan(self):
+        hass, coordinator = self.make(4700)
+        # Een nieuwe coordinator waarvan de faseteller niet bereikbaar is.
+        at("2026-11-11T02:00:20")
+        hass2, coordinator2 = make(12, self.CAP_CONF)
+        hass2.values["sensor.fase"] = _State("unavailable")
+        hass2.values["sensor.accu_vermogen"] = _State(0)
+        run(coordinator2.async_set_enabled(True))
+        self.assertEqual(hass2.calls[0], ("number.laadvermogen", 2100))
+        self.assertEqual(coordinator2.grid_state, "geen meting")
+
+    def test_te_weinig_ruimte_pauzeert_en_hervat(self):
+        hass, coordinator = self.make(5600)  # 150 W ruimte
+        self.assertEqual(hass.calls, [])
+        self.assertEqual(coordinator.grid_state, "gepauzeerd")
+        self.assertTrue(any("gepauzeerd" in h["tekst"] for h in coordinator.decisions))
+        # Nog te krap (400 W) om te hervatten.
+        at("2026-11-11T02:05:00")
+        hass.set("sensor.fase", 5350)
+        run(coordinator.async_refresh())
+        self.assertEqual(hass.calls, [])
+        # Er is weer ruimte (800 W): laden hervat, beperkt tot die ruimte.
+        at("2026-11-11T02:10:00")
+        hass.set("sensor.fase", 4950)
+        run(coordinator.async_refresh())
+        self.assertEqual(hass.calls[0], ("number.laadvermogen", 800))
+        self.assertIn(("select.rs485", "enable"), hass.calls)
+        self.assertEqual(coordinator.grid_state, "beperkt")
+
+    def test_pauzeren_tijdens_het_laden_geeft_vrij(self):
+        hass, coordinator = self.make(1000)  # start op 2100 W
+        self.assertEqual(hass.get("select.rs485"), "enable")
+        # De oven gaat aan: de rest van het huis trekt nu 5500 W, de accu laadt 2100 W.
+        at("2026-11-11T02:05:00")
+        hass.set("sensor.fase", 7600)
+        hass.set("sensor.accu_vermogen", 2100)
+        run(coordinator.async_refresh())
+        self.assertEqual(coordinator.grid_state, "gepauzeerd")
+        self.assertEqual(hass.get("select.rs485"), "disable")
+
+    def test_negatieve_prijs_wordt_ook_beperkt(self):
+        at("2026-11-11T13:10:00")
+        hass, coordinator = make(40, self.CAP_CONF)
+        forecast = [dict(row) for row in FORECAST]
+        for row in forecast:
+            if row["start_date"].startswith("2026-11-11T13:00"):
+                row["price_tax_included"] = {"amount": -250000}
+        hass.values["sensor.prijs"] = _State("0", {"forecast": forecast})
+        hass.values["sensor.fase"] = _State(4300)
+        hass.values["sensor.accu_vermogen"] = _State(0)
+        run(coordinator.async_refresh())
+        self.assertTrue(coordinator.negative_active)
+        self.assertEqual(hass.calls[0], ("number.laadvermogen", 1450))
+
+    def test_kilowatt_wordt_omgerekend(self):
+        hass, coordinator = self.make("4.7", conf=self.CAP_CONF)
+        # Zonder eenheid telt "4.7" als 4,7 W: geen beperking nodig... met kW wel.
+        at("2026-11-11T02:00:20")
+        hass2, coordinator2 = make(12, self.CAP_CONF)
+        hass2.values["sensor.fase"] = _State(4.7, {"unit_of_measurement": "kW"})
+        hass2.values["sensor.accu_vermogen"] = _State(0, {"unit_of_measurement": "W"})
+        run(coordinator2.async_set_enabled(True))
+        self.assertEqual(hass2.calls[0], ("number.laadvermogen", 1050))
+
+
 class SturingTest(unittest.TestCase):
     def test_sturing_uit_stuurt_niets(self):
         at("2026-11-11T02:05:00")

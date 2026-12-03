@@ -703,6 +703,22 @@
   [
    "Het wachten op een duurder uur is voorbij",
    "L'attente d'une heure plus chère est terminée"
+  ],
+  [
+   "bijladen gepauzeerd: te weinig ruimte op de fase",
+   "charge en pause : pas assez de marge sur la phase"
+  ],
+  [
+   "bijladen beperkt tot",
+   "charge limitée à"
+  ],
+  [
+   "door de netcapaciteit van de fase",
+   "à cause de la capacité du réseau sur la phase"
+  ],
+  [
+   "bijladen hervat: er is weer ruimte op de fase",
+   "charge reprise : de nouveau de la marge sur la phase"
   ]
  ],
  "pre": [

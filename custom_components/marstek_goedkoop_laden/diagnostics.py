@@ -38,6 +38,10 @@ async def async_get_config_entry_diagnostics(
             "terugkoopprijs": coordinator.sell_plan.refill_price,
             "tekst": coordinator.sell_plan.text,
         },
+        "rastercap": {
+            "toestand": coordinator.grid_state,
+            "ruimte_w": None if coordinator.grid_room_w is None else round(coordinator.grid_room_w),
+        },
         "zonneverwachting": {
             "uren": len(coordinator._solar_hours),
             "totaal_kwh": round(sum(wh for _, wh in coordinator._solar_hours) / 1000.0, 1),

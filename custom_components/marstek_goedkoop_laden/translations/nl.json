@@ -152,6 +152,19 @@
               "negative_strategy": "Naar waarde verdeeld: meer in de negatievere uren, lager vermogen. Maximale opbrengst: de beste uren eerst vol op vol vermogen."
             }
           },
+          "grid": {
+            "name": "Netcapaciteit",
+            "data": {
+              "grid_phase_fuse_a": "Zekering per fase (A)",
+              "grid_phase_power_entity": "Vermogen van de fase van de accu",
+              "battery_power_entity": "Accuvermogen-sensor"
+            },
+            "data_description": {
+              "grid_phase_fuse_a": "Grens per fase in ampère. Tijdens het laden houdt de integratie de fase van de accu onder deze waarde (A × 230 V min wat de rest van het huis op die fase trekt), door het laadvermogen te verlagen of het laden te pauzeren. 0 zet het uit. Stel dit alleen in samen met de twee sensoren hieronder.",
+              "grid_phase_power_entity": "Vermogenssensor van de fase waar de accu op zit, zoals de meter die meet (W of kW, positief bij afname van het net), bijvoorbeeld het P1-vermogen van die fase.",
+              "battery_power_entity": "Sensor met het vermogen waarmee de accu laadt (positief) of ontlaadt (negatief), in W of kW. Nodig om het laden van de accu zelf van de fasemeting af te trekken."
+            }
+          },
           "solar": {
             "name": "Zon",
             "data": {

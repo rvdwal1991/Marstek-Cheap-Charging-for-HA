@@ -49,6 +49,7 @@ integratie in, controleer of de planregel op de laadplan-sensor klopt en zet hem
 - **Dynamische prijzen.** Laadt in de goedkoopste gepubliceerde uren, en alleen zoveel als na het gemeten rendement loont.
 - **Negatieve prijzen.** Spreidt het laden over het hele negatieve venster, gewogen naar wat elk uur waard is; desgewenst voor maximale winst, zie [Laden bij een negatieve prijs](#laden-bij-een-negatieve-prijs).
 - **Zonneverwachting.** Gebruikt de verwachting uit het Energie-dashboard: laadt alleen wat de zon niet vult, trekt het verwachte huisverbruik per uur af en leert aan de werkelijke opbrengst hoe betrouwbaar de verwachting is, zie [Zonneverwachting](#zonneverwachting).
+- **Netcapaciteit.** Optioneel: houdt het laden onder de zekering van de fase waar de accu op zit, door het laadvermogen te verlagen of het laden te pauzeren als de rest van het huis veel trekt. Vraagt het vermogen van die fase (het P1-fasevermogen) en van de accu.
 - **Afschrijving.** Met een aanschafprijs telt de slijtage per kWh mee in de opbrengst, de verkoopmarge en het break-evenpunt van *Vasthouden onder kostprijs*, zie [Opbrengst](#opbrengst).
 - **Kostprijs.** Houdt bij wat de voorraad in de accu kostte en ontlaadt die niet onder die prijs (*Vasthouden onder kostprijs*, *Geen verlies*).
 - **Aansluiting.** LilyGO met ESPHome, een Modbus-hub (Elfin EW11 of de Venus E v3 rechtstreeks via ethernet) of de integratie *Marstek Venus Modbus*, zie [Compatibiliteit](#compatibiliteit).
@@ -291,6 +292,9 @@ De integratie leest de prijzen uit een attribuut van één sensor (standaard `fo
 | Zon | Betrouwbaarheid leren van de werkelijke opbrengst | Aan | Vergelijk per dag de zonneverwachting met wat de panelen echt leverden en gebruik de mediaan van de laatste dagen als betrouwbaarheid (vanaf 3 dagen). Leert ook per uur van de dag hoeveel van de verwachting echt wordt gehaald (schaduw na een bepaald uur) en verschuift de verwachting daarnaar; de dagsom blijft gelijk. |
 | Zon | Betrouwbaarheid zonneverwachting | 70 % | Het deel van de verwachting waarop je rekent. Lager is voorzichtiger. |
 | Zon | Huisverbruiksensor | geen | Optionele sensor met het vermogen dat het hele huis verbruikt (W of kW), zonder de accu. Een laadpaal vertekent het gemiddelde, laat die er dus zo mogelijk buiten. |
+| Net | Zekering per fase (A) | 0 (uit) | Grens per fase. Tijdens het laden is de ruimte A × 230 V min wat de rest van het huis op de fase van de accu trekt; het laadvermogen gaat daartoe omlaag, of het laden pauzeert als er bijna niets meer is. 0 zet het uit. |
+| Net | Vermogen van de fase van de accu | – | Vermogenssensor van die fase (W of kW, positief bij afname van het net), bijvoorbeeld het P1-fasevermogen. |
+| Net | Accuvermogen-sensor | – | Het vermogen waarmee de accu laadt (positief) of ontlaadt (negatief). Nodig om het laden zelf van de fasemeting af te trekken. |
 | Verkoop | Verkoop: budgetmodel | aan | Plan verkopen en wachten met eigen verbruik en zon tot het volgende laden. Uit: de oude vaste reserve. |
 | Verkoop | Verkoop: minimale winst per kWh | € 0,10 | Wat verkopen na terugladen minstens moet opleveren. |
 | Verkoop | Verkoop: gemiddeld eigen verbruik | 400 W | Bepaalt de reserve tot het terugladen, en is het vaste eigen verbruik voor het zonne-overschot. |

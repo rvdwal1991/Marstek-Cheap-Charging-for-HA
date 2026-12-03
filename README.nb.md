@@ -49,6 +49,7 @@ kontroller at planteksten på ladeplan-sensoren ser riktig ut, og slå den deret
 - **Dynamiske priser.** Lader i de billigste publiserte timene, og bare så mye som lønner seg etter den målte virkningsgraden.
 - **Negative priser.** Fordeler ladingen over hele det negative vinduet, vektet etter hva hver time er verdt; om ønskelig for maksimal gevinst, se [Lading ved negativ pris](#lading-ved-negativ-pris).
 - **Solprognose.** Bruker prognosen i Energi-dashbordet: lader bare det solen ikke fyller, trekker fra forventet husforbruk per time og lærer av den faktiske produksjonen hvor pålitelig prognosen er, se [Solprognose](#solprognose).
+- **Nettkapasitet.** Valgfritt: holder ladingen under sikringen til fasen batteriet sitter på, ved å senke ladeeffekten eller sette ladingen på pause når resten av huset trekker mye. Trenger effekten på den fasen (P1-faseeffekten) og på batteriet.
 - **Avskrivning.** Med en kjøpspris teller slitasjen per kWh med i gevinsten, salgsmarginen og break even-punktet for *Tilbakehold under kostpris*, se [Gevinst](#gevinst).
 - **Kostpris.** Holder styr på hva beholdningen i batteriet kostet og utlader den ikke under den prisen (*Tilbakehold under kostpris*, *Ingen tap*).
 - **Tilkobling.** LilyGO med ESPHome, en Modbus-hub (Elfin EW11 eller Venus E v3 direkte over Ethernet) eller integrasjonen *Marstek Venus Modbus*, se [Kompatibilitet](#kompatibilitet).
@@ -278,6 +279,9 @@ Integrasjonen leser prisene fra et attributt på én sensor (standard `forecast`
 | Sol | Lær påliteligheten fra faktisk produksjon | På | Sammenlign hver dags solprognose med det panelene faktisk produserte og bruk medianen av de siste dagene som pålitelighet (fra 3 dager). Lærer også per time i døgnet hvor mye av prognosen som faktisk produseres (skygge etter et visst klokkeslett) og fordeler prognosen deretter; dagssummen forblir den samme. |
 | Sol | Pålitelighet for solprognosen | 70 % | Den delen av prognosen det skal regnes med. Lavere er mer forsiktig. |
 | Sol | Husforbruk-sensor | ingen | Valgfri sensor med effekten hele huset bruker (W eller kW), uten batteriet. En billader skjever gjennomsnittet, så utelat den hvis du kan. |
+| Nett | Sikring per fase (A) | 0 (av) | Grense per fase. Under lading er plassen A × 230 V minus det resten av huset trekker på batteriets fase; ladeeffekten senkes til det, eller ladingen settes på pause når nesten ingenting er igjen. 0 slår det av. |
+| Nett | Effekt på batteriets fase | – | Effektsensor for den fasen (W eller kW, positiv ved uttak fra nettet), for eksempel P1-faseeffekten. |
+| Nett | Batterieffektsensor | – | Effekten batteriet lader med (positiv) eller lader ut med (negativ). Trengs for å trekke selve ladingen fra fasemålingen. |
 | Salg | Salg: budsjettmodell | på | Planlegg salg og venting med eget forbruk og sol fram til neste lading. Av: den gamle faste reserven. |
 | Salg | Salg: minste gevinst per kWh | € 0,10 | Hva salg minst må gi etter gjenlading. |
 | Salg | Salg: gjennomsnittlig eget forbruk | 400 W | Bestemmer reserven fram til gjenlading, og er det faste egne forbruket for solcelleoverskuddet. |

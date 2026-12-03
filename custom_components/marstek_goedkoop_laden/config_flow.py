@@ -40,6 +40,9 @@ from .const import (
     CONF_MIN_SOC_ENTITY,
     CONF_BATTERY_CYCLES,
     CONF_BATTERY_PRICE,
+    CONF_BATTERY_POWER_ENTITY,
+    CONF_GRID_PHASE_ENTITY,
+    CONF_GRID_PHASE_FUSE,
     CONF_HOUSE_ENTITY,
     CONF_SOLAR_LEARN,
     CONF_SOLAR_RELIABILITY,
@@ -77,6 +80,7 @@ from .const import (
     DEFAULT_PRICE_ATTRIBUTE,
     DEFAULT_RESERVE_MIN_SOC,
     DEFAULT_SELL_MARGIN,
+    DEFAULT_GRID_PHASE_FUSE,
     DEFAULT_SELL_PRICE_FACTOR,
     DEFAULT_SELL_BUDGET,
     DEFAULT_SELL_PRICE_OFFSET,
@@ -210,6 +214,13 @@ def _param_schema(current: dict[str, Any]) -> dict[Any, Any]:
         vol.Optional(CONF_HOUSE_ENTITY, description={"suggested_value": current.get(CONF_HOUSE_ENTITY)}): selector.EntitySelector(
             selector.EntitySelectorConfig(domain="sensor", device_class="power")
         ),
+        vol.Optional(CONF_GRID_PHASE_ENTITY, description={"suggested_value": current.get(CONF_GRID_PHASE_ENTITY)}): selector.EntitySelector(
+            selector.EntitySelectorConfig(domain="sensor", device_class="power")
+        ),
+        vol.Optional(CONF_BATTERY_POWER_ENTITY, description={"suggested_value": current.get(CONF_BATTERY_POWER_ENTITY)}): selector.EntitySelector(
+            selector.EntitySelectorConfig(domain="sensor", device_class="power")
+        ),
+        vol.Required(CONF_GRID_PHASE_FUSE, default=default(CONF_GRID_PHASE_FUSE, DEFAULT_GRID_PHASE_FUSE)): _number(0, 63, 1, "A"),
         vol.Required(CONF_USE_SOLAR, default=default(CONF_USE_SOLAR, DEFAULT_USE_SOLAR)): selector.BooleanSelector(),
         vol.Required(CONF_SOLAR_LEARN, default=default(CONF_SOLAR_LEARN, DEFAULT_SOLAR_LEARN)): selector.BooleanSelector(),
         vol.Required(CONF_SOLAR_RELIABILITY, default=default(CONF_SOLAR_RELIABILITY, DEFAULT_SOLAR_RELIABILITY)): _number(10, 100, 5, "%"),
@@ -242,6 +253,7 @@ SECTIONS: tuple[tuple[str, tuple[str, ...], bool], ...] = (
     ("battery", (CONF_CAPACITY_KWH, CONF_DEFAULT_EFFICIENCY, CONF_BATTERY_PRICE, CONF_BATTERY_CYCLES, CONF_MIN_SOC), False),
     ("charging", (CONF_MARGIN, CONF_MIN_POWER, CONF_PRICE_ATTRIBUTE, CONF_TOP_HOURS, CONF_LOOKAHEAD_HOURS, CONF_MIN_LOOKAHEAD_HOURS), False),
     ("negative", (CONF_NEGATIVE_PRICE_LIMIT, CONF_NEGATIVE_STRATEGY), False),
+    ("grid", (CONF_GRID_PHASE_FUSE, CONF_GRID_PHASE_ENTITY, CONF_BATTERY_POWER_ENTITY), True),
     ("solar", (CONF_USE_SOLAR, CONF_SOLAR_LEARN, CONF_SOLAR_RELIABILITY, CONF_HOUSE_ENTITY), False),
     ("selling", (CONF_SELL_BUDGET, CONF_SELL_MARGIN, CONF_HOUSE_POWER, CONF_RESERVE_MIN_SOC, CONF_SELL_PRICE_FACTOR, CONF_SELL_PRICE_OFFSET), True),
 )
@@ -279,6 +291,8 @@ def _normalize(user_input: dict[str, Any], connection: str = CONNECTION_ESPHOME)
     for key in OPTIONAL_KEYS:
         data.setdefault(key, None)
     data.setdefault(CONF_HOUSE_ENTITY, None)
+    data.setdefault(CONF_GRID_PHASE_ENTITY, None)
+    data.setdefault(CONF_BATTERY_POWER_ENTITY, None)
     if CONF_MODBUS_SLAVE in data:
         data[CONF_MODBUS_SLAVE] = int(data[CONF_MODBUS_SLAVE])
     return data

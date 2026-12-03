@@ -152,6 +152,19 @@
               "negative_strategy": "Répartie selon la valeur : plus dans les heures les plus négatives, puissance plus faible. Gain maximal : remplir d'abord les meilleures heures à pleine puissance."
             }
           },
+          "grid": {
+            "name": "Capacité du réseau",
+            "data": {
+              "grid_phase_fuse_a": "Fusible par phase (A)",
+              "grid_phase_power_entity": "Puissance de la phase de la batterie",
+              "battery_power_entity": "Capteur de puissance de la batterie"
+            },
+            "data_description": {
+              "grid_phase_fuse_a": "Limite par phase en ampères. Pendant la charge, l'intégration maintient la phase de la batterie sous cette valeur (A × 230 V moins ce que le reste de la maison tire sur cette phase), en baissant la puissance de charge ou en mettant la charge en pause. 0 désactive la fonction. À régler uniquement avec les deux capteurs ci-dessous.",
+              "grid_phase_power_entity": "Capteur de puissance de la phase sur laquelle la batterie est raccordée, tel que le compteur la mesure (W ou kW, positif en soutirage du réseau), par exemple la puissance P1 de cette phase.",
+              "battery_power_entity": "Capteur avec la puissance à laquelle la batterie charge (positif) ou décharge (négatif), en W ou kW. Nécessaire pour retirer la charge de la batterie elle-même de la mesure de la phase."
+            }
+          },
           "solar": {
             "name": "Solaire",
             "data": {

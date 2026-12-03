@@ -4,6 +4,19 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.40.0 (2026-12-03)
+- **New (optional): grid capacity per phase.** The charging no longer pushes the phase the battery is on
+  past its fuse. While charging, the room is *fuse per phase* (A) × 230 V minus what the rest of the
+  house draws on that phase (phase power minus what the battery itself charges). The charge power is
+  lowered to that room in steps of 50 W; below 300 W the charging pauses and resumes at 500 W, so it
+  does not flip back and forth. It applies to planned charging and to charging at negative prices, not
+  to selling. Off by default (fuse 0); needs a power sensor for the battery's phase (for example the P1
+  phase power) and a battery power sensor. A missing or stale reading (older than 5 minutes) means no
+  limit, so nothing changes when a sensor drops out. New options in the group *Grid capacity*, new
+  attributes `rastercap` and `rastercap_ruimte_w` on the plan sensor, and a note in the history when
+  the limit starts, ends or pauses the charging. Idea from a comparison with Wattson. Your own
+  automations that lower the charge power keep working next to it.
+
 ## 1.39.0 (2026-12-03)
 - **Behaviour change: the solar forecast learns the shape of the day.** Shade from a tree or building
   falls on the same hours every day, and the forecast does not know it. The integration now compares,
