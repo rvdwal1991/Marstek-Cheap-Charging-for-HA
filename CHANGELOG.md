@@ -4,6 +4,12 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.35.2 (2026-12-03)
+- **Fix: the gain line of the compact card is no longer cut off.** With *Expected today* added, the
+  line was too long for a narrow card and ended in "…". It now wraps onto a second line and an
+  amount is never split from its euro sign. Tile labels wrap too instead of being cut off ("Expected
+  today"). Display only.
+
 ## 1.35.1 (2026-12-03)
 - **Expected today also on the main and compact cards.** With *Show gain* on, the main card shows
   the *Expected today* tile next to *Today*, and the compact card shows it in brackets after today's

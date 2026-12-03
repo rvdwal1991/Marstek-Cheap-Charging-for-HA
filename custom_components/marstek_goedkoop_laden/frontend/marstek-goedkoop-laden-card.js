@@ -98,6 +98,8 @@ const STYLE = `
   .crow ha-icon { --mdc-icon-size: 16px; color: var(--secondary-text-color); justify-self: center; display: flex; }
   .crow .main { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
                 color: var(--secondary-text-color); }
+  .crow .main.wrap { white-space: normal; overflow: visible; text-overflow: clip; }
+  .crow .main .nb { white-space: nowrap; }
   .crow .main b { font-weight: 500; color: var(--primary-text-color); }
   .crow .out { white-space: nowrap; font-weight: 500; color: var(--secondary-text-color); }
   .crow .out.actie { color: var(--success-color, #43a047); }
@@ -115,8 +117,7 @@ const STYLE = `
   .amount { font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--primary-text-color); }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-bottom: 14px; }
   .tile { border: 1px solid var(--divider-color); border-radius: 10px; padding: 10px 12px; min-width: 0; }
-  .tile small { display: block; font-size: 12px; color: var(--secondary-text-color); white-space: nowrap;
-                overflow: hidden; text-overflow: ellipsis; }
+  .tile small { display: block; font-size: 12px; color: var(--secondary-text-color); line-height: 1.25; }
   .tile b { display: block; font-size: 20px; font-weight: 500; line-height: 1.3; white-space: nowrap;
             color: var(--primary-text-color); }
   .note { font-size: 12px; line-height: 16px; color: var(--secondary-text-color); margin-top: 12px; }
@@ -1061,11 +1062,11 @@ function renderExpected(result) {
 
 function renderGainLine(result) {
   if (!result) return "";
-  const part = (label, value) => `${label} <b class="${tone(value)}">${formatEuro(value || 0)}</b>`;
+  const part = (label, value) => `<span class="nb">${label} <b class="${tone(value)}">${formatEuro(value || 0)}</b></span>`;
   return `
     <div class="crow">
       <ha-icon icon="mdi:cash-multiple"></ha-icon>
-      <div class="main">${part(t("Vandaag"), result.vandaag)}${result.verwacht_vandaag == null ? "" : ` (${part(t("Verwacht vandaag"), result.verwacht_vandaag)})`} · ${part(t("week"), result.week)} · ${part(t("maand"), result.maand)} · ${part(t("verwacht"), result.totaal)}</div>
+      <div class="main wrap">${part(t("Vandaag"), result.vandaag)}${result.verwacht_vandaag == null ? "" : ` (${part(t("Verwacht vandaag"), result.verwacht_vandaag)})`} · ${part(t("week"), result.week)} · ${part(t("maand"), result.maand)} · ${part(t("verwacht"), result.totaal)}</div>
       <div></div>
     </div>`;
 }
