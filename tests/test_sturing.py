@@ -685,6 +685,110 @@ class SturingTest(unittest.TestCase):
         self.assertIn("wachten", end["detail"])
         self.assertNotIn("kostprijs", end["detail"])
 
+    def test_terugkoopgeheugen_verloopt_na_drie_dagen(self):
+        at("2026-12-03T12:00:00")
+        hass, coordinator = make(95)
+        now = datetime.fromisoformat("2026-12-03T12:00:00+01:00")
+        coordinator._refill_memory = (5, 0.4)
+        coordinator._refill_memory_at = now - timedelta(hours=71)
+        self.assertEqual(coordinator._fresh_refill_memory(now), (5, 0.4))
+        coordinator._refill_memory_at = now - timedelta(hours=73)
+        self.assertIsNone(coordinator._fresh_refill_memory(now))
+        # Het tijdstip wordt bewaard.
+        coordinator._save()
+        self.assertEqual(coordinator._store.saved["refill_memory_at"], coordinator._refill_memory_at.isoformat())
+
+    def test_zonder_soc_wordt_er_niets_gestuurd(self):
+        at("2026-11-10T19:40:00")
+        hass, coordinator = make(12)
+        run(coordinator.async_set_enabled(True))
+        # In de laadnacht valt de SoC-sensor uit: niet starten, wel melden.
+        at("2026-11-11T02:00:20")
+        hass.set("sensor.soc", "unavailable")
+        run(coordinator.async_refresh())
+        self.assertIn("SoC", coordinator.data_issue)
+        self.assertEqual(hass.calls, [])
+        self.assertTrue(any("niet gestuurd" in d["tekst"] for d in coordinator.decisions))
+        # De SoC is terug: de gewone sturing gaat verder.
+        hass.set("sensor.soc", 12)
+        at("2026-11-11T02:05:00")
+        run(coordinator.async_refresh())
+        self.assertIsNone(coordinator.data_issue)
+        self.assertEqual(hass.get("select.rs485"), "enable")
+
+    def test_zonder_prijzen_voor_dit_uur_wordt_er_niets_gestuurd(self):
+        at("2026-11-10T19:40:00")
+        hass, coordinator = make(12)
+        run(coordinator.async_set_enabled(True))
+        # Ruim na de laatste gepubliceerde prijs.
+        at("2026-11-20T02:00:20")
+        run(coordinator.async_refresh())
+        self.assertIn("prijzen", coordinator.data_issue)
+        self.assertEqual(hass.calls, [])
+
+    def test_herstel_bij_verwijderen_zet_de_marstek_terug(self):
+        at("2026-11-11T13:10:00")
+        hass, coordinator = self._met_voorraad(kostprijs_totaal=2.17 * 0.60)
+        run(coordinator.async_refresh())
+        self.assertTrue(coordinator._holding)
+        self.assertEqual(hass.get("number.max_ontladen"), "0")
+        # De integratie wordt verwijderd: het ontlaadvermogen krijgt zijn oude waarde terug.
+        hass.calls.clear()
+        run(coordinator.async_restore_marstek())
+        self.assertFalse(coordinator._holding)
+        self.assertEqual(hass.calls[0][0], "number.max_ontladen")
+        self.assertGreater(float(hass.get("number.max_ontladen")), 0)
+
+    def test_herstel_bij_verwijderen_geeft_een_lopende_verkoop_vrij(self):
+        at("2026-11-10T16:05:00")
+        hass, coordinator = make(95)
+        run(coordinator.async_set_sell_enabled(True))
+        self.assertEqual(hass.get("select.forceer"), "discharge")
+        run(coordinator.async_restore_marstek())
+        self.assertEqual(hass.get("select.rs485"), "disable")
+        self.assertEqual(hass.get("select.forceer"), "charge")
+        self.assertFalse(coordinator._selling)
+
+    def test_herstel_bij_verwijderen_laat_een_rustige_marstek_met_rust(self):
+        at("2026-11-10T12:00:00")
+        hass, coordinator = make(50)
+        run(coordinator.async_restore_marstek())
+        self.assertEqual(hass.calls, [])
+
+    def test_historie_noemt_de_reden_en_blijft_bewaard(self):
+        at("2026-11-11T13:10:00")
+        hass, coordinator = self._met_voorraad(kostprijs_totaal=2.17 * 0.60)
+        run(coordinator.async_refresh())
+        texts = [d["tekst"] for d in coordinator.decisions]
+        self.assertTrue(any("vasthouden: ontladen geblokkeerd" in x and "kostprijs" in x for x in texts))
+        # Dezelfde melding wordt niet steeds herhaald.
+        before = len(coordinator.decisions)
+        at("2026-11-11T13:11:00")
+        run(coordinator.async_refresh())
+        self.assertEqual(len(coordinator.decisions), before)
+        # Na 16:00 komt het vrijgeven erbij, en alles komt na een herstart uit de opslag terug.
+        at("2026-11-11T16:00:30")
+        run(coordinator.async_refresh())
+        self.assertTrue(any("vasthouden voorbij" in d["tekst"] for d in coordinator.decisions))
+        coordinator._save()
+        saved = coordinator._store.saved
+
+        async def load():
+            return saved
+
+        hass2, other = make(95)
+        other._store.async_load = load
+        run(other.async_load())
+        self.assertEqual(other.decisions, coordinator.decisions)
+
+    def test_historie_blijft_beperkt(self):
+        at("2026-11-11T13:10:00")
+        hass, coordinator = make(50)
+        for i in range(80):
+            coordinator._record(f"regel {i}")
+        self.assertEqual(len(coordinator.decisions), 50)
+        self.assertEqual(coordinator.decisions[-1]["tekst"], "regel 79")
+
     def test_budgetmodel_zonder_verkoop_laat_ontladen_vrij(self):
         at("2026-11-10T12:00:00")
         hass, coordinator = make(95, dict(CONF, sell_budget=True))

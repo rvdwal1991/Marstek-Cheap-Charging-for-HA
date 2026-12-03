@@ -20,8 +20,8 @@ This page lists which is which, so you can judge how far to trust a plan.
 |---|---|---|
 | Solar reliability | Median of the last 7 days of *actual production ÷ forecast* | Used from 3 days on. Before that the *Solar forecast reliability* setting (70 %) applies. |
 | Hourly house profile | Average house power per hour of the day, weekday and weekend separately (48 slots) | Needs the optional house power sensor. Without it the fixed *own consumption* setting is used. |
-| Stock cost (€/kWh) | Ledger of energy charged and discharged | Charged energy enters at the price paid plus depreciation; discharged energy leaves at the average cost. |
-| Refill price | Remembered from the running charge window | Does not get more expensive while the window runs, so the expected gain does not drift. |
+| Stock cost (€/kWh) | Ledger of energy charged and discharged | Charged energy enters the stock at the price paid divided by the efficiency (cost per usable kWh); discharged energy leaves at the average cost. Depreciation is not part of the stock: it is deducted from the gain per discharged kWh, and added on top of the stock cost for the break-even of *Hold below cost price*. |
+| Refill price | Remembered from the last known charge window | Does not get more expensive while the window runs, so the expected gain does not drift. It is confirmed every time a real window is known, and is dropped after 72 hours without one (then there is no sale plan until prices for a window are known again). |
 
 ### Diagnosis only
 

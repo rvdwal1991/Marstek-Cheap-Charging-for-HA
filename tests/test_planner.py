@@ -623,6 +623,10 @@ class BudgetSellTest(unittest.TestCase):
         # Is de rest van het venster goedkoper dan de herinnering, dan telt de rest.
         _, cheaper = self.run_sell("2026-12-03T06:10:00", previous_refill=(5, 0.9), **mid)
         self.assertEqual(cheaper.refill_memory[0], 6)
+        # Het plan zegt of de prijs uit het geheugen komt, zodat het tijdstempel alleen door een echt venster ververst wordt.
+        self.assertFalse(alone.refill_remembered)
+        self.assertTrue(remembered.refill_remembered)
+        self.assertFalse(cheaper.refill_remembered)
 
     def test_kleine_verkoop_wordt_niet_gestart(self):
         now = at("2026-12-02T19:10:00")

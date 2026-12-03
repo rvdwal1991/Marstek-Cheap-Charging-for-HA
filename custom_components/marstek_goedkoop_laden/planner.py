@@ -584,6 +584,8 @@ class SellPlan:
     # Budgetmodel: het uur van de dag en de prijs van het laatst bekende laadvenster, om later
     # met te rekenen als er (nog) geen venster bekend is.
     refill_memory: tuple[int, float] | None = None
+    # True als de terugkoopprijs uit dat geheugen komt en niet uit een bekend laadvenster.
+    refill_remembered: bool = False
     # Budgetmodel: kWh die het huis tot het terugladen netto uit de accu nodig heeft, en het
     # aandeel van de terugvulling dat de zon levert (0-1).
     own_use_kwh: float | None = None
@@ -783,6 +785,7 @@ def compute_sell_plan(
         return sum(s.price for s in picked) / len(picked), ranked[0].start
 
     leg_start, soc_ref = now, soc
+    remembered = False
     if params.budget and (running or not window_slots):
         # Het budgetmodel kijkt ook na het laadvenster, of als er geen venster bekend is, naar het
         # volgende laadmoment: de aanname is dat het op hetzelfde uur van de dag valt als het laatste.
@@ -793,6 +796,7 @@ def compute_sell_plan(
             refill_price, ref_hour = known[0], local(known[1]).hour
         elif previous_refill is not None:
             ref_hour, refill_price = previous_refill
+            remembered = True
         else:
             return no_window()
         if running and charge_plan.window_end is not None:
@@ -885,6 +889,7 @@ def compute_sell_plan(
         threshold=round(threshold, 4),
         refill_price=round(refill_price, 4),
         refill_memory=(ref_hour, round(refill_price, 4)),
+        refill_remembered=remembered,
         own_use_kwh=None if own_use_kwh is None else round(own_use_kwh, 2),
         solar_share=None if solar_share is None else round(solar_share, 2),
     )

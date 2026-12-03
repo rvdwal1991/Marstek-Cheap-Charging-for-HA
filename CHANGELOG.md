@@ -4,6 +4,16 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.38.2 (2026-12-03)
+- **The remembered buy-back price expires.** The price remembered from the last charge window is
+  confirmed each time a real window is known, and is no longer used after 72 hours without one. Before,
+  it could stay in use for days when the price source stopped publishing. Without it there is no sale
+  plan until a window is known again. Found by comparing with Wattson.
+- **Docs fix:** `docs/parameters.md` said depreciation goes into the cost price when charging. It is
+  deducted per discharged kWh (and added on top of the stock cost for the hold break-even).
+- **Tests** for the data guard, restoring the Marstek when the integration is removed, the decision
+  history (reasons, no repeats, kept after a restart) and the expiry of the remembered price.
+
 ## 1.38.1 (2026-12-03)
 - **Fix: the real reason for a wait hour.** When the battery waits because the energy is worth more
   in a later hour (selling budget model), the status card said "Price rises above the cost price" and

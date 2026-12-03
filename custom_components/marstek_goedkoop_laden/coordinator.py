@@ -134,6 +134,8 @@ _LOGGER = logging.getLogger(__name__)
 
 STORAGE_VERSION = 1
 DECISIONS_KEPT = 50
+# Een onthouden terugkoopprijs die zo lang niet door een echt laadvenster is bevestigd, geldt niet meer.
+REFILL_MEMORY_MAX_AGE = timedelta(hours=72)
 
 
 def parse_prices(raw: Any) -> list[PriceSlot]:
@@ -218,6 +220,7 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         self._sell_hours: tuple[datetime, ...] = ()
         # Uur van de dag en prijs van het laatst bekende laadvenster, voor het budgetmodel.
         self._refill_memory: tuple[int, float] | None = None
+        self._refill_memory_at: datetime | None = None
         # Prijzen van de afgelopen uren, voor de prijsgrafiek (de prijsbron geeft alleen het heden en de toekomst).
         self.price_history: dict[datetime, tuple[float, float]] = {}
         self._house_source: str | None = None
@@ -316,6 +319,9 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         refill = data.get("refill_memory")
         if isinstance(refill, list) and len(refill) == 2:
             self._refill_memory = (int(refill[0]), float(refill[1]))
+            saved_at = dt_util.parse_datetime(data.get("refill_memory_at") or "")
+            # Een geheugen zonder tijdstip (van voor deze versie) telt vanaf nu.
+            self._refill_memory_at = saved_at or dt_util.utcnow()
         self._memory = PlanMemory(
             status=data.get("status", PlanMemory().status),
             charge_hours=hours,
@@ -345,6 +351,7 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
                 "discharge_limit_before": self._discharge_limit_before,
                 "sell_hours": [h.isoformat() for h in self._sell_hours],
                 "refill_memory": list(self._refill_memory) if self._refill_memory else None,
+                "refill_memory_at": self._refill_memory_at.isoformat() if self._refill_memory_at else None,
                 "price_history": [[start.isoformat(), price, seconds] for start, (price, seconds) in sorted(self.price_history.items())],
                 "status": memory.status,
                 "charge_hours": [h.isoformat() for h in memory.charge_hours],
@@ -649,6 +656,14 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             self._save()
         return plan
 
+    def _fresh_refill_memory(self, now: datetime) -> tuple[int, float] | None:
+        """De onthouden terugkoopprijs, zolang hij niet te oud is."""
+        if self._refill_memory is None:
+            return None
+        if self._refill_memory_at is not None and now - self._refill_memory_at > REFILL_MEMORY_MAX_AGE:
+            return None
+        return self._refill_memory
+
     def _compute_sell_plan(self, plan: Plan, inputs: dict[str, Any], now: datetime) -> SellPlan:
         """Het verkoopplan (alleen als er een ontlaadvermogen is ingesteld)."""
         if not self.can_sell:
@@ -666,15 +681,20 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
                 previous_hours=self._sell_hours,
                 params=self.sell_params,
                 tz=dt_util.DEFAULT_TIME_ZONE,
-                previous_refill=self._refill_memory,
+                previous_refill=self._fresh_refill_memory(now),
             )
         self.sell_plan = sell
         changed = sell.sell_hours != self._sell_hours
         if changed:
             self._sell_hours = sell.sell_hours
-        if sell.refill_memory is not None and sell.refill_memory != self._refill_memory:
-            self._refill_memory = sell.refill_memory
-            changed = True
+        if sell.refill_memory is not None and not sell.refill_remembered:
+            # Uit een echt laadvenster: dat bevestigt het geheugen, ook als de waarde gelijk bleef.
+            if sell.refill_memory != self._refill_memory or self._refill_memory_at is None:
+                self._refill_memory = sell.refill_memory
+                changed = True
+            if self._refill_memory_at is None or now - self._refill_memory_at >= timedelta(hours=1):
+                self._refill_memory_at = now
+                changed = True
         if changed:
             self._save()
         return sell
