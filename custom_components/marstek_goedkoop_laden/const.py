@@ -82,6 +82,8 @@ DEFAULT_EFFICIENCY = 0.77
 DEFAULT_SELL_MARGIN = 0.10
 # Een verkoop die minder dan dit oplevert (euro) wordt niet gestart.
 MIN_SELL_GAIN_EUR = 0.02
+# Een gestarte verkoop loopt minstens zo lang door (minuten), tegen heen-en-weer schakelen.
+SELL_MIN_DWELL_MINUTES = 15
 DEFAULT_HOUSE_POWER = 400
 DEFAULT_RESERVE_MIN_SOC = 20
 DEFAULT_MIN_SOC = 12

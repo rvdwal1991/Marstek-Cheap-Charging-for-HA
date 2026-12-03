@@ -613,6 +613,46 @@ class SturingTest(unittest.TestCase):
         self.assertEqual(hass.get("select.forceer"), "charge")
         self.assertEqual(hass.get("number.ontlaadvermogen"), "2500")
 
+    def test_verkoop_loopt_minstens_een_kwartier_door(self):
+        at("2026-11-10T15:10:00")
+        hass, coordinator = make(95)
+        run(coordinator.async_set_sell_enabled(True))
+        at("2026-11-10T16:00:20")
+        run(coordinator.async_refresh())
+        self.assertEqual(hass.get("select.forceer"), "discharge")
+        # Het plan slaat na 5 minuten om (de prijs van dit uur zakt), maar de SoC zit er ruim boven.
+        at("2026-11-10T16:05:00")
+        forecast = [dict(row) for row in FORECAST]
+        for row in forecast:
+            if row["start_date"].startswith("2026-11-10T16:00"):
+                row["price_tax_included"] = {"amount": 100000}
+        hass.values["sensor.prijs"] = _State("0", {"forecast": forecast})
+        run(coordinator.async_refresh())
+        self.assertNotEqual(coordinator.sell_plan.status, "verkopen")
+        self.assertEqual(hass.get("select.forceer"), "discharge")
+        self.assertTrue(coordinator._selling)
+        # Na het kwartier valt hij terug op anti-feed.
+        at("2026-11-10T16:20:00")
+        run(coordinator.async_refresh())
+        self.assertFalse(coordinator._selling)
+        self.assertEqual(hass.get("select.forceer"), "charge")
+
+    def test_gemeten_rendement_over_een_venster(self):
+        at("2026-11-10T12:00:00")
+        hass, coordinator = make(50)
+        hass.values["sensor.geladen"] = _State(100.0)
+        hass.values["sensor.ontladen"] = _State(80.0)
+        run(coordinator.async_refresh())
+        self.assertIsNone(coordinator.eff_window)
+        # Een week later: 30 kWh geladen, 26 kWh ontladen, SoC gelijk gebleven.
+        at("2026-11-17T12:00:00")
+        hass.values["sensor.geladen"] = _State(130.0)
+        hass.values["sensor.ontladen"] = _State(106.0)
+        run(coordinator.async_refresh())
+        self.assertAlmostEqual(coordinator.eff_window.efficiency, 26 / 30, places=3)
+        # 87 % tegen het gebruikte rendement (gemeten uit de totaaltellers: 106/130 = 82 %) wijkt 5 punten af.
+        self.assertTrue(any("gemeten rendement" in d["tekst"] for d in coordinator.decisions))
+
     def test_budgetmodel_laat_de_accu_wachten_op_de_piek(self):
         at("2026-11-10T12:00:00")
         hass, coordinator = make(95, dict(CONF, sell_budget=True))

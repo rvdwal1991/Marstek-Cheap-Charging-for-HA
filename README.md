@@ -187,7 +187,7 @@ sold. An hour is used for selling when all of this holds:
 
 The sell power is spread over the chosen hours; at the reserve, selling stops. A sale plan that
 would earn less than € 0.02 in total is not started, so the battery does not switch for a few
-cents; a sale that is already running continues. In winter there
+cents; a sale that is already running continues, and a sale that has just started runs for at least 15 minutes. In winter there
 is rarely a surplus; the option mostly does something when the sun fills the battery and there is
 an evening price peak. It needs the entity for the forcible discharge power.
 
@@ -276,7 +276,7 @@ The integration reads the prices from an attribute of one sensor (default `forec
 |---|---|---|---|
 | | Language | Automatic | Language of the plan text, flow chart and cards. |
 | Battery | Battery capacity | 5.12 kWh | Only used when no capacity sensor is set. |
-| Battery | Efficiency when the counters are missing | 0.77 | The efficiency is computed from the Marstek's energy counters (total discharged ÷ total charged, clamped to 70–95 %). This fixed value only applies when those counters are missing. The one-way efficiency is its square root. |
+| Battery | Efficiency when the counters are missing | 0.77 | The efficiency is computed from the Marstek's energy counters (total discharged ÷ total charged, clamped to 70–95 %). This fixed value only applies when those counters are missing. The one-way efficiency is its square root. The *Efficiency* sensor also shows the efficiency measured over the last 14 days, corrected for what stayed in the battery (attribute `gemeten_14_dagen`); it is only a diagnosis, and a note appears in the decision history when it differs by 5 points or more. |
 | Battery | Battery purchase price | €0 | Used for depreciation. 0 turns it off. |
 | Battery | Battery lifetime (cycles) | 6000 | Depreciation per kWh = price ÷ (cycles × capacity); €1,500 over 6,000 cycles of 5.12 kWh is about €0.049 per kWh. |
 | Battery | Discharge cut-off | 12 % | Used when no cut-off entity is set. |

@@ -291,5 +291,19 @@ class EfficiencySensor(ChargePlanEntity, SensorEntity):
             "totaal_geladen_kwh": inputs.get("charged_total"),
             "totaal_ontladen_kwh": inputs.get("discharged_total"),
             "laden_of_ontladen_apart": round(one_way_efficiency(efficiency) * 100, 1) if efficiency else None,
+            **self._window_attributes(),
+        }
+
+    def _window_attributes(self) -> dict[str, Any]:
+        """Het gemeten rendement over de laatste 14 dagen, gecorrigeerd voor wat er in de accu bleef."""
+        window = self.coordinator.eff_window
+        if window is None:
+            return {"gemeten_14_dagen": None}
+        return {
+            "gemeten_14_dagen": round(window.efficiency * 100, 1),
+            "venster_dagen": round(window.days, 1),
+            "venster_geladen_kwh": round(window.charged_kwh, 1),
+            "venster_ontladen_kwh": round(window.discharged_kwh, 1),
+            "venster_verschil_accu_kwh": round(window.stored_change_kwh, 2),
         }
 

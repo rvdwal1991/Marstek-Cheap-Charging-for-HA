@@ -4,6 +4,17 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.38.0 (2026-12-03)
+- **Behaviour change: minimum sale duration.** A sale that has just started now runs for at least
+  15 minutes, also if the plan flips for a moment (for example when a price updates). The sale stops
+  at once when the SoC reaches the reserve, the sale is switched off, the data is missing or something
+  else takes over. Idea taken from Wattson.
+- **Efficiency measured over a sliding window.** The *Efficiency* sensor has new attributes
+  (`gemeten_14_dagen`, `venster_dagen`, `venster_geladen_kwh`, `venster_ontladen_kwh`,
+  `venster_verschil_accu_kwh`) with the efficiency over the last 14 days, corrected for what stayed in
+  the battery. Diagnosis only: the plan keeps using the efficiency from the total counters. When the
+  measured value differs by 5 points or more, a note appears in the decision history.
+
 ## 1.37.0 (2026-12-03)
 - **Story line on the status card.** One sentence with what the plan does now and why: "Waiting ·
   charging at 02:00 for € 0.290 (now € 0.440) · approx. € 0.45 cheaper than charging now", "Holding

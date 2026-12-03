@@ -92,6 +92,7 @@ from .const import (
     DEFAULT_RESERVE_MIN_SOC,
     DEFAULT_SELL_MARGIN,
     MIN_SELL_GAIN_EUR,
+    SELL_MIN_DWELL_MINUTES,
     DEFAULT_SELL_PRICE_FACTOR,
     DEFAULT_SELL_BUDGET,
     DEFAULT_SELL_PRICE_OFFSET,
@@ -105,6 +106,7 @@ from .const import (
     UPDATE_INTERVAL_SECONDS,
 )
 from .calibration import SolarCalibration
+from .efficiency import EfficiencyLog, EfficiencyResult
 from .flow import build_flow
 from .house import HouseProfile
 from .i18n import resolve as resolve_language, tr
@@ -210,6 +212,7 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         self._negative_charging = False
         # Waar als de integratie zelf een verkoop (forceer-ontladen) heeft gestart.
         self._selling = False
+        self._selling_since: datetime | None = None
         # Het forceer-ontlaadvermogen van voor de verkoop, om na afloop terug te zetten.
         self._discharge_power_before: float | None = None
         self._sell_hours: tuple[datetime, ...] = ()
@@ -225,6 +228,9 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         self.house = HouseProfile()
         # Leert hoeveel van de zonneverwachting er echt wordt gehaald.
         self.calibration = SolarCalibration()
+        self.eff_log = EfficiencyLog()
+        self.eff_window: EfficiencyResult | None = None
+        self._eff_noted: int | None = None
         self._solar_counters: tuple[str, ...] = ()
         self._solar_checked: datetime | None = None
         # Tijdlijn en controles voor de dashboardkaart.
@@ -279,6 +285,7 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             self.house = HouseProfile()
             self._house_source = self.conf.get(CONF_HOUSE_ENTITY)
         self.calibration = SolarCalibration.from_dict(data.get("solar_calibration"))
+        self.eff_log = EfficiencyLog.from_dict(data.get("efficiency_log"))
         saved = data.get("decisions")
         if isinstance(saved, list):
             self.decisions = [
@@ -329,6 +336,7 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
                 "house_profile": self.house.to_dict(),
                 "house_source": self._house_source,
                 "solar_calibration": self.calibration.to_dict(),
+                "efficiency_log": self.eff_log.to_dict(),
                 "decisions": list(self.decisions),
                 "hold_enabled": self.hold_enabled,
                 "no_loss_enabled": self.no_loss_enabled,
@@ -550,6 +558,7 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         now = dt_util.utcnow()
         self._remember_prices(inputs["prices"], now)
         self._check_data(inputs, now)
+        self._update_efficiency(inputs, now)
 
         plan = self._compute_charge_plan(inputs)
         sell = self._compute_sell_plan(plan, inputs, now)
@@ -581,6 +590,27 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
                 text=self.negative_plan.text,
             )
         return plan
+
+    def _update_efficiency(self, inputs: dict[str, Any], now: datetime) -> None:
+        """Meet het rendement over de laatste 14 dagen en meld als het ver afwijkt van wat we gebruiken."""
+        if self.eff_log.record(
+            now, inputs["charged_total"], inputs["discharged_total"], inputs["soc"], inputs["capacity_kwh"]
+        ):
+            self._save()
+        self.eff_window = self.eff_log.window(now)
+        window = self.eff_window
+        if window is None or window.days < 7:
+            return
+        gap = round((window.efficiency - inputs["efficiency"]) * 100)
+        if abs(gap) < 5:
+            self._eff_noted = None
+            return
+        if self._eff_noted != round(window.efficiency * 100):
+            self._eff_noted = round(window.efficiency * 100)
+            self._record(
+                f"gemeten rendement ({window.days:.0f} dagen) {round(window.efficiency * 100)} % "
+                f"wijkt af van het gebruikte {round(inputs['efficiency'] * 100)} %"
+            )
 
     def _check_data(self, inputs: dict[str, Any], now: datetime) -> None:
         """Controleer of de gegevens kloppen voor dit moment; zo niet, dan sturen we niet."""
@@ -955,6 +985,7 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
     def _set_selling(self, selling: bool) -> None:
         if self._selling != selling:
             self._selling = selling
+            self._selling_since = dt_util.utcnow() if selling else None
             self._save()
 
     async def _async_apply(self, plan: Plan, sell: SellPlan, inputs: dict[str, Any]) -> None:
@@ -985,6 +1016,25 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             and bool(sell.power_w)
             and not self.sell_blocked
         )
+        # Een verkoop die net is gestart loopt minstens SELL_MIN_DWELL_MINUTES door, ook als het plan
+        # even omslaat: zo schakelt de Marstek niet heen en weer voor een paar cent. Valt de SoC onder de
+        # reserve, of staat er iets anders aan, dan stopt hij meteen.
+        keep_selling = (
+            self._selling
+            and not want_negative
+            and not want_charge
+            and not want_sell
+            and self._selling_since is not None
+            and dt_util.utcnow() - self._selling_since < timedelta(minutes=SELL_MIN_DWELL_MINUTES)
+            and self.data_issue is None
+            and self.sell_enabled
+            and self.can_sell
+            and not self.sell_blocked
+            and inputs["soc"] is not None
+            and inputs["soc"] > max(inputs["min_soc"] + 2, sell.reserve_soc or 0)
+            and control == MODE_ENABLE
+            and force == FORCE_DISCHARGE
+        )
 
         try:
             if want_negative:
@@ -1010,6 +1060,8 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
                     await self._async_select(CONF_CONTROL_MODE_ENTITY, MODE_ENABLE)
                     self._set_selling(False)
                     self._settle(f"bijladen gestart op {plan.power_w} W")
+            elif keep_selling:
+                self._record(f"verkoop loopt door: minimaal {SELL_MIN_DWELL_MINUTES} min na de start")
             elif want_sell:
                 current = inputs["force_discharge_power_w"]
                 if not self._selling and self._discharge_power_before is None:

@@ -188,7 +188,7 @@ overblijft. Een uur wordt gebruikt om te verkopen als dit allemaal geldt:
 
 Het verkoopvermogen wordt over de gekozen uren gespreid; bij de reserve stopt het verkopen. In de
 winter is er zelden overschot; de optie doet vooral iets als de zon de accu vult en er 's avonds
-een prijspiek is. Hij vraagt de entiteit voor het geforceerde ontlaadvermogen. Een verkoopplan dat in totaal minder dan € 0,02 oplevert wordt niet gestart, zodat de accu niet voor een paar cent schakelt; een lopende verkoop gaat door.
+een prijspiek is. Hij vraagt de entiteit voor het geforceerde ontlaadvermogen. Een verkoopplan dat in totaal minder dan € 0,02 oplevert wordt niet gestart, zodat de accu niet voor een paar cent schakelt; een lopende verkoop gaat door, en een net gestarte verkoop loopt minstens 15 minuten door.
 
 **Budgetmodel** (instelling *Verkoop: budgetmodel*, standaard aan). In plaats van één vaste reserve
 kijkt het plan naar de uren tot het volgende laadmoment, ook na het laadvenster (het neemt dan aan
@@ -275,7 +275,7 @@ De integratie leest de prijzen uit een attribuut van één sensor (standaard `fo
 |---|---|---|---|
 | | Taal | Automatisch | Taal van planregel, stroomschema en kaarten. |
 | Accu | Accucapaciteit | 5,12 kWh | Alleen gebruikt als er geen capaciteitssensor is ingevuld. |
-| Accu | Rendement als de tellers ontbreken | 0,77 | Het rendement wordt berekend uit de energietellers van de Marstek (totaal ontladen ÷ totaal geladen, begrensd op 70–95 %). Deze vaste waarde geldt alleen als die tellers ontbreken. Het enkelvoudige rendement is de wortel ervan. |
+| Accu | Rendement als de tellers ontbreken | 0,77 | Het rendement wordt berekend uit de energietellers van de Marstek (totaal ontladen ÷ totaal geladen, begrensd op 70–95 %). Deze vaste waarde geldt alleen als die tellers ontbreken. Het enkelvoudige rendement is de wortel ervan. De sensor *Rendement* toont ook het rendement gemeten over de laatste 14 dagen, gecorrigeerd voor wat er in de accu bleef (attribuut `gemeten_14_dagen`); dat is alleen een diagnose, en bij 5 punten of meer verschil komt er een regel in de beslissingshistorie. |
 | Accu | Aanschafprijs accu | € 0 | Voor de afschrijving. 0 zet haar uit. |
 | Accu | Levensduur accu (cycli) | 6000 | Afschrijving per kWh = prijs ÷ (cycli × capaciteit); € 1.500 over 6.000 cycli van 5,12 kWh is ongeveer € 0,049 per kWh. |
 | Accu | Ontlaadgrens | 12 % | Gebruikt als er geen ontlaadgrens-entiteit is ingesteld. |

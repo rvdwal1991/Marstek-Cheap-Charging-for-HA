@@ -186,7 +186,7 @@ selges. En time brukes til salg når alt dette stemmer:
 
 Salgseffekten fordeles over de valgte timene; ved reserven stopper salget. Om vinteren er det sjelden
 overskudd; valget gjør mest når solen fyller batteriet og det er en pristopp om
-kvelden. Det krever entiteten for tvungen utladeeffekt. En salgsplan som til sammen gir mindre enn € 0,02 startes ikke, slik at batteriet ikke bytter modus for noen få øre; et pågående salg fortsetter.
+kvelden. Det krever entiteten for tvungen utladeeffekt. En salgsplan som til sammen gir mindre enn € 0,02 startes ikke, slik at batteriet ikke bytter modus for noen få øre; et pågående salg fortsetter, og et salg som nettopp er startet varer minst 15 minutter.
 
 **Budsjettmodell** (innstilling *Salg: budsjettmodell*, på som standard). I stedet for én fast reserve ser planen på timene fram til neste ladetidspunkt, også etter ladevinduet (den antar at neste lading faller på samme tid av døgnet som den siste). Eget forbruk og salg konkurrerer time for time på pris: eget forbruk sparer innkjøpsprisen, salg gir salgsprisen. Eget forbruk får energien først, de dyreste timene først. Deretter selges det i timene med høyest salgspris, så lenge den er minst salgsmarginen over det det koster i eget forbruk i den billigste timen som fortsatt dekkes. I timene før salget venter batteriet (*Tilbakehold*), fordi energien er mer verdt på toppen. Den forventede sola teller som forbruk den dekker direkte og som en andel av påfyllingen, verdsatt til salgsprisen i de timene: sol er ikke gratis, den kunne vært matet inn. Derfor bør husforbrukssensoren utelate ladeboksen: den lader fleksibelt og gjør reserven altfor høy. Slå av modellen for den gamle oppførselen (én fast reserve, bare før neste ladevindu).
 

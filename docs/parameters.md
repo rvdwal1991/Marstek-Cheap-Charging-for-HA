@@ -23,6 +23,12 @@ This page lists which is which, so you can judge how far to trust a plan.
 | Stock cost (€/kWh) | Ledger of energy charged and discharged | Charged energy enters at the price paid plus depreciation; discharged energy leaves at the average cost. |
 | Refill price | Remembered from the running charge window | Does not get more expensive while the window runs, so the expected gain does not drift. |
 
+### Diagnosis only
+
+| Value | How | Notes |
+|---|---|---|
+| Efficiency over 14 days | Counters sampled every 6 hours, corrected for the change in state of charge: with x the square root of the efficiency, charged × x² − change × x − discharged = 0 | Shown on the *Efficiency* sensor (`gemeten_14_dagen`). Needs at least 5 kWh charged in the window. The planner does not use it; a note appears in the decision history when it differs by 5 points or more from the value in use. |
+
 ## Settings
 
 See the *Options* table in the [README](../README.md#options) for every setting and its default.
@@ -34,6 +40,7 @@ See the *Options* table in the [README](../README.md#options) for every setting 
 | Minimum gain to start selling | € 0.02 per sale plan | Damps marginal switches: a sale plan that earns less is not started. Quarter-hour planning would add roughly € 0.02 per day at most, so it is not used. |
 | Decisions kept in history | 50 | The `historie` attribute of the charge plan sensor. |
 | Efficiency clamp | 70–95 % | Guards against an odd counter reading in the first days. |
+| Minimum sale duration | 15 minutes | A sale that has just started continues for at least this long, unless the SoC reaches the reserve, the sale is switched off or the data is missing. Stops the battery switching back and forth when the plan flips for a moment. |
 | One price slot | 1 hour | The planner counts hours. |
 | Hold rule 1 | Hold while the hourly price is below the stock cost | |
 | Hold rule 2 | Hold in hours before the last planned sale when less than half of the deficit is served | The energy is worth more later. |
