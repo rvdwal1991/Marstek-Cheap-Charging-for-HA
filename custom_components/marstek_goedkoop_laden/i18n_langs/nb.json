@@ -699,6 +699,10 @@
   [
    " dagen)",
    " dager)"
+  ],
+  [
+   "Het wachten op een duurder uur is voorbij",
+   "Ventingen på en dyrere time er over"
   ]
  ],
  "pre": [
@@ -830,6 +834,7 @@
   "Onder de verkoopdrempel": "Under salgsterskelen",
   "Laden loont niet: € {x} boven de drempel": "Lading lønner seg ikke: € {x} over terskelen",
   "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Lading lønner seg bare når prisen ligger under terskelen. Terskelen er hva strømmen er verdt senere, etter tapet ved lading og utlading, slitasjen og marginen.",
-  "Verhaalregel tonen": "Vis sammendragslinjen"
+  "Verhaalregel tonen": "Vis sammendragslinjen",
+  "Wacht op een duurder uur": "Venter på en dyrere time"
  }
 }

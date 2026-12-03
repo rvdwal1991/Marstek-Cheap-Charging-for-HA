@@ -89,16 +89,19 @@ def build_flow(
             detail = "Wordt niet uitgevoerd: verkopen staat uit"
             kind = "eind"
         events.append((start, end, step(f"{clock(start)} – {clock(end)} · verkopen", detail, kind)))
-    if c.hold_active and c.hold_until is not None and cost is not None:
+    if c.hold_active and c.hold_until is not None and (cost is not None or c.hold_kind == "wachten"):
+        # Twee redenen om vast te houden: de prijs ligt onder de kostprijs, of de energie is in een
+        # later, duurder uur meer waard. De tekst moet de echte reden noemen.
+        why = (
+            "Het wachten op een duurder uur is voorbij"
+            if c.hold_kind == "wachten"
+            else f"Prijs komt boven de kostprijs van € {euro(cost)}"
+        )
         events.append(
             (
                 c.hold_until,
                 c.hold_until,
-                step(
-                    f"{clock(c.hold_until)} · ontladen vrij",
-                    f"Prijs komt boven de kostprijs van € {euro(cost)}",
-                    "eind",
-                ),
+                step(f"{clock(c.hold_until)} · ontladen vrij", why, "eind"),
             )
         )
     events.sort(key=lambda item: item[0])
@@ -254,9 +257,15 @@ def build_flow(
         and slot.end > now
         and (c.hold_until is None or slot.start < c.hold_until)
     }
+    # Wat hierboven is gevonden komt uit de kostprijsregel, behalve als het huidige vasthouden uit het
+    # wachten op een duurder uur komt.
+    cost_hold = set() if c.hold_kind == "wachten" else set(hold_hours)
     # Uren waarin de accu wacht op de verkoop van een piek (budgetmodel).
+    wait_hold = set(hold_hours) if c.hold_kind == "wachten" else set()
     if c.hold_on and c.can_hold:
-        hold_hours |= {h for h in sell.hold_hours if h + timedelta(hours=1) > now}
+        waiting_now = {h for h in sell.hold_hours if h + timedelta(hours=1) > now}
+        hold_hours |= waiting_now
+        wait_hold |= waiting_now - cost_hold
     # Verwacht vasthouden: na de geplande laadbeurt blijft het ontladen geblokkeerd zolang de prijs
     # onder de verwachte kostprijs van de voorraad ligt (gewogen met wat er al in de accu zit).
     expected_cost = None
@@ -273,6 +282,7 @@ def build_flow(
                 if slot.price >= expected_cost:
                     break
                 hold_hours.add(slot.start)
+                cost_hold.add(slot.start)
     prices = []
     # De prijsbron geeft alleen het heden en de toekomst; de uren daarvoor komen uit het geheugen.
     first = min((s.start for s in plan.prices), default=None)
@@ -302,7 +312,18 @@ def build_flow(
             kwh = c.negative_plan.allocation.get(slot.start)
             power = None if kwh is None else int(round(kwh * 1000.0 / 100.0) * 100)
         prices.append(
-            {"start": slot.start.isoformat(), "prijs": round(slot.price, 4), "soort": kind, "vermogen_w": power}
+            {
+                "start": slot.start.isoformat(),
+                "prijs": round(slot.price, 4),
+                "soort": kind,
+                "vermogen_w": power,
+                # Waarom er vastgehouden wordt: de prijs onder de kostprijs, of het wachten op een duurder uur.
+                "reden": (
+                    None if kind != "vasthouden"
+                    else "wachten" if slot.start in wait_hold and slot.start not in cost_hold
+                    else "kostprijs"
+                ),
+            }
         )
     current_price = next((s.price for s in plan.prices if s.start <= now < s.end), None)
     stock_cost = c.stock_cost()

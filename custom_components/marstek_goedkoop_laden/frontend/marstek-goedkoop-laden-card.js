@@ -324,7 +324,8 @@ const TEXTS = {
     "Onder de verkoopdrempel": "Unter der Verkaufsschwelle",
     "Laden loont niet: € {x} boven de drempel": "Laden lohnt sich nicht: € {x} über der Schwelle",
     "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Nachladen lohnt sich nur, wenn der Preis unter der Schwelle liegt. Die Schwelle ist, was der Strom später wert ist, nach dem Verlust beim Laden und Entladen, dem Verschleiß und der Marge.",
-    "Verhaalregel tonen": "Verlaufszeile anzeigen"
+    "Verhaalregel tonen": "Verlaufszeile anzeigen",
+    "Wacht op een duurder uur": "Wartet auf eine teurere Stunde"
   },
   "en": {
     "Marstek Goedkoop Laden (opbrengst)": "Marstek Cheap Charging (gain)",
@@ -435,7 +436,8 @@ const TEXTS = {
     "Onder de verkoopdrempel": "Below the selling threshold",
     "Laden loont niet: € {x} boven de drempel": "Charging does not pay: € {x} above the threshold",
     "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charging only pays when the price is below the threshold. The threshold is what the power is worth later, after the loss in charging and discharging, the wear and the margin.",
-    "Verhaalregel tonen": "Show story line"
+    "Verhaalregel tonen": "Show story line",
+    "Wacht op een duurder uur": "Waiting for a pricier hour"
   },
   "es": {
     "Marstek Goedkoop Laden (opbrengst)": "Marstek Carga Barata (beneficio)",
@@ -546,7 +548,8 @@ const TEXTS = {
     "Onder de verkoopdrempel": "Por debajo del umbral de venta",
     "Laden loont niet: € {x} boven de drempel": "Cargar no compensa: € {x} por encima del umbral",
     "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Cargar solo compensa si el precio está por debajo del umbral. El umbral es lo que valdrá la energía más tarde, tras la pérdida al cargar y descargar, el desgaste y el margen.",
-    "Verhaalregel tonen": "Mostrar la línea de resumen"
+    "Verhaalregel tonen": "Mostrar la línea de resumen",
+    "Wacht op een duurder uur": "Espera una hora más cara"
   },
   "fr": {
     "Marstek Goedkoop Laden (opbrengst)": "Marstek Charge économique (gain)",
@@ -657,7 +660,8 @@ const TEXTS = {
     "Onder de verkoopdrempel": "Sous le seuil de vente",
     "Laden loont niet: € {x} boven de drempel": "Charger n'est pas rentable : € {x} au-dessus du seuil",
     "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charger n'est rentable que si le prix est sous le seuil. Le seuil est ce que l'électricité vaudra plus tard, après la perte à la charge et à la décharge, l'usure et la marge.",
-    "Verhaalregel tonen": "Afficher la ligne de résumé"
+    "Verhaalregel tonen": "Afficher la ligne de résumé",
+    "Wacht op een duurder uur": "Attend une heure plus chère"
   },
   "fy": {
     "Marstek Goedkoop Laden (opbrengst)": "Marstek Goedkeap Lade (opbringst)",
@@ -768,7 +772,8 @@ const TEXTS = {
     "Onder de verkoopdrempel": "Ûnder de ferkeapdrompel",
     "Laden loont niet: € {x} boven de drempel": "Lade lonet net: € {x} boppe de drompel",
     "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Byladen lonet allinnich as de priis ûnder de drompel leit. De drompel is wat de stroom letter wurdich is, nei it ferlies by laden en ûntladen, de slijtaazje en de marzje.",
-    "Verhaalregel tonen": "Ferhaalrigel sjen litte"
+    "Verhaalregel tonen": "Ferhaalrigel sjen litte",
+    "Wacht op een duurder uur": "Wachtet op in djoerder oere"
   },
   "nb": {
     "Marstek Goedkoop Laden (opbrengst)": "Marstek Billig Lading (gevinst)",
@@ -879,7 +884,8 @@ const TEXTS = {
     "Onder de verkoopdrempel": "Under salgsterskelen",
     "Laden loont niet: € {x} boven de drempel": "Lading lønner seg ikke: € {x} over terskelen",
     "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Lading lønner seg bare når prisen ligger under terskelen. Terskelen er hva strømmen er verdt senere, etter tapet ved lading og utlading, slitasjen og marginen.",
-    "Verhaalregel tonen": "Vis sammendragslinjen"
+    "Verhaalregel tonen": "Vis sammendragslinjen",
+    "Wacht op een duurder uur": "Venter på en dyrere time"
   },
   "sv": {
     "Marstek Goedkoop Laden (opbrengst)": "Marstek Billig Laddning (vinst)",
@@ -990,7 +996,8 @@ const TEXTS = {
     "Onder de verkoopdrempel": "Under försäljningströskeln",
     "Laden loont niet: € {x} boven de drempel": "Laddning lönar sig inte: € {x} över tröskeln",
     "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Laddning lönar sig bara när priset ligger under tröskeln. Tröskeln är vad strömmen är värd senare, efter förlusten vid laddning och urladdning, slitaget och marginalen.",
-    "Verhaalregel tonen": "Visa sammanfattningsraden"
+    "Verhaalregel tonen": "Visa sammanfattningsraden",
+    "Wacht op een duurder uur": "Väntar på en dyrare timme"
   }
 };
 // <texts:end>
@@ -1638,11 +1645,14 @@ class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
     const isNow = chosen === current;
     const watts = Number.isFinite(pick.vermogen_w) && pick.vermogen_w > 0
       ? ` · ${pick.vermogen_w >= 1000 ? number(pick.vermogen_w / 1000, 1) + " kW" : Math.round(pick.vermogen_w) + " W"}` : "";
-    const what = labels[pick.soort] ? `<span>${labels[pick.soort]}${watts}</span>` : "";
-    const vsCost = costLine === null ? "" : `<span>${Math.abs(pick.prijs - costLine) < 0.0005 ? t("Gelijk aan de kostprijs")
+    // Een wachtuur (de energie is later meer waard) heeft niets met kostprijs of verkoopdrempel te maken.
+    const waiting = pick.soort === "vasthouden" && pick.reden === "wachten";
+    const what = waiting ? `<span>${t("Wacht op een duurder uur")}</span>`
+      : labels[pick.soort] ? `<span>${labels[pick.soort]}${watts}</span>` : "";
+    const vsCost = costLine === null || waiting ? "" : `<span>${Math.abs(pick.prijs - costLine) < 0.0005 ? t("Gelijk aan de kostprijs")
       : pick.prijs < costLine ? t("€ {x} onder de kostprijs", { x: number(costLine - pick.prijs, 3) })
       : t("€ {x} boven de kostprijs", { x: number(pick.prijs - costLine, 3) })}</span>`;
-    const vsSell = sellLine === null ? "" : `<span>${pick.prijs >= sellLine ? t("Boven de verkoopdrempel") : t("Onder de verkoopdrempel")}</span>`;
+    const vsSell = sellLine === null || waiting ? "" : `<span>${pick.prijs >= sellLine ? t("Boven de verkoopdrempel") : t("Onder de verkoopdrempel")}</span>`;
     const detail = `
       <div class="detail" aria-live="polite">
         <b>€ ${number(pick.prijs, 3)}/kWh</b>

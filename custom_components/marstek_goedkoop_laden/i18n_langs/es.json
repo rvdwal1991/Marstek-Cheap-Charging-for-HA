@@ -699,6 +699,10 @@
   [
    " dagen)",
    " días)"
+  ],
+  [
+   "Het wachten op een duurder uur is voorbij",
+   "La espera de una hora más cara ha terminado"
   ]
  ],
  "pre": [
@@ -830,6 +834,7 @@
   "Onder de verkoopdrempel": "Por debajo del umbral de venta",
   "Laden loont niet: € {x} boven de drempel": "Cargar no compensa: € {x} por encima del umbral",
   "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Cargar solo compensa si el precio está por debajo del umbral. El umbral es lo que valdrá la energía más tarde, tras la pérdida al cargar y descargar, el desgaste y el margen.",
-  "Verhaalregel tonen": "Mostrar la línea de resumen"
+  "Verhaalregel tonen": "Mostrar la línea de resumen",
+  "Wacht op een duurder uur": "Espera una hora más cara"
  }
 }

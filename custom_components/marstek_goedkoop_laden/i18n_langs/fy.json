@@ -699,6 +699,10 @@
   [
    " dagen)",
    " dagen)"
+  ],
+  [
+   "Het wachten op een duurder uur is voorbij",
+   "It wachtsjen op in djoerder oere is foarby"
   ]
  ],
  "pre": [
@@ -830,6 +834,7 @@
   "Onder de verkoopdrempel": "Ûnder de ferkeapdrompel",
   "Laden loont niet: € {x} boven de drempel": "Lade lonet net: € {x} boppe de drompel",
   "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Byladen lonet allinnich as de priis ûnder de drompel leit. De drompel is wat de stroom letter wurdich is, nei it ferlies by laden en ûntladen, de slijtaazje en de marzje.",
-  "Verhaalregel tonen": "Ferhaalrigel sjen litte"
+  "Verhaalregel tonen": "Ferhaalrigel sjen litte",
+  "Wacht op een duurder uur": "Wachtet op in djoerder oere"
  }
 }

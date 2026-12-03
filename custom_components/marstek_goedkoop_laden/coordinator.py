@@ -256,6 +256,7 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         # De laatste beslissingen met de reden, voor het attribuut `historie` van het laadplan.
         self.decisions: list[dict[str, str]] = []
         self.hold_reason: str | None = None
+        self.hold_kind: str | None = None  # "kostprijs" of "wachten"
         # Reden waarom de gegevens nu niet deugen (geen SoC, geen prijs voor dit uur); dan wordt niets gestuurd.
         self.data_issue: str | None = None
         self._memory = PlanMemory()
@@ -773,7 +774,9 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         )
         self.hold_until = None
         self.hold_reason = None
+        self.hold_kind = None
         if self.hold_active:
+            self.hold_kind = "kostprijs"
             self.hold_reason = f"prijs onder de kostprijs van € {cost:.2f}".replace(".", ",")
             self.hold_until = next(
                 (s.start for s in plan.prices if s.start > now and s.price >= cost), None
@@ -792,6 +795,7 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             and current.start in waiting
         ):
             self.hold_active = True
+            self.hold_kind = "wachten"
             self.hold_reason = "de energie is later meer waard (verkoop of eigen verbruik in een duurder uur)"
             self.hold_until = next(
                 (s.start for s in plan.prices if s.start > now and s.start not in waiting), None

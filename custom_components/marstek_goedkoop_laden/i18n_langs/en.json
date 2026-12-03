@@ -699,6 +699,10 @@
   [
    " dagen)",
    " days)"
+  ],
+  [
+   "Het wachten op een duurder uur is voorbij",
+   "The wait for a pricier hour is over"
   ]
  ],
  "pre": [
@@ -834,6 +838,7 @@
   "Onder de verkoopdrempel": "Below the selling threshold",
   "Laden loont niet: € {x} boven de drempel": "Charging does not pay: € {x} above the threshold",
   "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charging only pays when the price is below the threshold. The threshold is what the power is worth later, after the loss in charging and discharging, the wear and the margin.",
-  "Verhaalregel tonen": "Show story line"
+  "Verhaalregel tonen": "Show story line",
+  "Wacht op een duurder uur": "Waiting for a pricier hour"
  }
 }

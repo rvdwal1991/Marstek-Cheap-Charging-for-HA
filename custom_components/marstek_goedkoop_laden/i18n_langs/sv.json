@@ -699,6 +699,10 @@
   [
    " dagen)",
    " dagar)"
+  ],
+  [
+   "Het wachten op een duurder uur is voorbij",
+   "Väntan på en dyrare timme är över"
   ]
  ],
  "pre": [
@@ -830,6 +834,7 @@
   "Onder de verkoopdrempel": "Under försäljningströskeln",
   "Laden loont niet: € {x} boven de drempel": "Laddning lönar sig inte: € {x} över tröskeln",
   "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Laddning lönar sig bara när priset ligger under tröskeln. Tröskeln är vad strömmen är värd senare, efter förlusten vid laddning och urladdning, slitaget och marginalen.",
-  "Verhaalregel tonen": "Visa sammanfattningsraden"
+  "Verhaalregel tonen": "Visa sammanfattningsraden",
+  "Wacht op een duurder uur": "Väntar på en dyrare timme"
  }
 }

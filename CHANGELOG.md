@@ -4,6 +4,14 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.38.1 (2026-12-03)
+- **Fix: the real reason for a wait hour.** When the battery waits because the energy is worth more
+  in a later hour (selling budget model), the status card said "Price rises above the cost price" and
+  the price chart showed "€ x above the cost price · Above the sell threshold" for that hour, which
+  read as a contradiction. The status card now says "The wait for a pricier hour is over" and the
+  price chart says "Waiting for a pricier hour". New field `reden` (`kostprijs` or `wachten`) on the
+  hold rows of `stroomschema.prijzen`. Display only.
+
 ## 1.38.0 (2026-12-03)
 - **Behaviour change: minimum sale duration.** A sale that has just started now runs for at least
   15 minutes, also if the plan flips for a moment (for example when a price updates). The sale stops

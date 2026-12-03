@@ -671,6 +671,20 @@ class SturingTest(unittest.TestCase):
         self.assertEqual(hass.get("number.max_ontladen"), "2500")
         self.assertEqual(hass.get("select.forceer"), "discharge")
 
+    def test_wachtuur_noemt_de_echte_reden(self):
+        at("2026-11-10T12:00:00")
+        hass, coordinator = make(95, dict(CONF, sell_budget=True))
+        run(coordinator.async_set_sell_enabled(True))
+        self.assertTrue(coordinator.hold_active)
+        self.assertEqual(coordinator.hold_kind, "wachten")
+        flow = coordinator.flow
+        held = [row for row in flow["prijzen"] if row["soort"] == "vasthouden"]
+        self.assertTrue(held)
+        self.assertTrue(all(row["reden"] == "wachten" for row in held))
+        end = next(item for item in flow["tijdlijn"] if "ontladen vrij" in item["titel"])
+        self.assertIn("wachten", end["detail"])
+        self.assertNotIn("kostprijs", end["detail"])
+
     def test_budgetmodel_zonder_verkoop_laat_ontladen_vrij(self):
         at("2026-11-10T12:00:00")
         hass, coordinator = make(95, dict(CONF, sell_budget=True))
@@ -824,7 +838,7 @@ class SturingTest(unittest.TestCase):
         self.assertIn("kostprijs", overview)
         kinds = {row["soort"] for row in flow["prijzen"]}
         self.assertIn("laden", kinds)
-        self.assertTrue(all(set(row) == {"start", "prijs", "soort", "vermogen_w"} for row in flow["prijzen"]))
+        self.assertTrue(all(set(row) == {"start", "prijs", "soort", "vermogen_w", "reden"} for row in flow["prijzen"]))
         # Het laadvermogen staat bij de laaduren, en alleen daar.
         charging = [row for row in flow["prijzen"] if row["soort"] == "laden"]
         self.assertTrue(all(row["vermogen_w"] and row["vermogen_w"] > 0 for row in charging))
