@@ -4,6 +4,11 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.35.1 (2026-12-03)
+- **Expected today also on the main and compact cards.** With *Show gain* on, the main card shows
+  the *Expected today* tile next to *Today*, and the compact card shows it in brackets after today's
+  gain. Display only; the value is the same as on the gain card.
+
 ## 1.35.0 (2026-12-03)
 - **New tile *Expected today* on the gain card.** The expected gain of the plan only counted what
   was still to be bought and sold, so it dropped sharply once charging was done. The new tile adds

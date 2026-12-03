@@ -1046,6 +1046,7 @@ function renderExpected(result) {
     <div class="head"><ha-icon icon="mdi:cash-check"></ha-icon><span>${t("Opbrengst")}</span></div>
     <div class="tiles">
       <div class="tile"><small>${t("Vandaag")}</small><b class="${tone(result.vandaag)}">${formatEuro(result.vandaag || 0)}</b></div>
+      ${result.verwacht_vandaag == null ? "" : `<div class="tile"><small>${t("Verwacht vandaag")}</small><b class="${tone(result.verwacht_vandaag)}">${formatEuro(result.verwacht_vandaag)}</b></div>`}
       <div class="tile"><small>${t("Deze week")}</small><b class="${tone(result.week)}">${formatEuro(result.week || 0)}</b></div>
       ${result.vorige_week == null ? "" : `<div class="tile"><small>${t("Vorige week")}</small><b class="${tone(result.vorige_week)}">${formatEuro(result.vorige_week)}</b></div>`}
       <div class="tile"><small>${t("Deze maand")}</small><b class="${tone(result.maand)}">${formatEuro(result.maand || 0)}</b></div>
@@ -1064,7 +1065,7 @@ function renderGainLine(result) {
   return `
     <div class="crow">
       <ha-icon icon="mdi:cash-multiple"></ha-icon>
-      <div class="main">${part(t("Vandaag"), result.vandaag)} · ${part(t("week"), result.week)} · ${part(t("maand"), result.maand)} · ${part(t("verwacht"), result.totaal)}</div>
+      <div class="main">${part(t("Vandaag"), result.vandaag)}${result.verwacht_vandaag == null ? "" : ` (${part(t("Verwacht vandaag"), result.verwacht_vandaag)})`} · ${part(t("week"), result.week)} · ${part(t("maand"), result.maand)} · ${part(t("verwacht"), result.totaal)}</div>
       <div></div>
     </div>`;
 }
