@@ -334,7 +334,7 @@ notes: false                                           # masquer la note sous la
 | flow, compact, switches | `lanes` | aucune (seulement la chronologie) ; switches : `bijladen` | Quelles parties afficher : `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | gain | `tiles` | les sept | Parmi `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, dans cet ordre. |
 | gain | `expected_details`, `notes` | `true` | Les lignes par partie du plan ; la note avec le stock, la charge du jour et l'amortissement. |
-| status | `show_soc`, `show_price`, `show_next` | `true` | La barre du niveau de charge, le prix actuel, l'étape suivante. |
+| status | `show_soc`, `show_price`, `show_next`, `show_story` | `true` | La barre du niveau de charge, le prix actuel, l'étape suivante et une ligne de résumé : ce que fait le plan maintenant et pourquoi. |
 | prices | `hours_back`, `hours_ahead` | `2`, `0` | Heures passées ; heures à venir (0 correspond au dernier prix connu). |
 | prices | `show_values`, `height` | `false`, `140` | Écrire le prix au-dessus de chaque barre (jusqu'à 24 barres) ; hauteur en pixels. |
 | stock | `tiles`, `notes` | `voorraad` et `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit` ; la note sous la carte. |

@@ -320,7 +320,7 @@ notes: false                                     # skjul merknaden under kortet
 | flyt, kompakt, brytere | `lanes` | ingen (bare tidslinjen); brytere: `bijladen` | Hvilke deler som vises: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | gevinst | `tiles` | alle syv | Hvilke som helst av `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, i denne rekkefølgen. |
 | gevinst | `expected_details`, `notes` | `true` | Linjene per del av planen; merknaden med beholdning, dagens lading og avskrivning. |
-| status | `show_soc`, `show_price`, `show_next` | `true` | Ladenivå-søylen, prisen nå, neste trinn. |
+| status | `show_soc`, `show_price`, `show_next`, `show_story` | `true` | Ladenivå-søylen, prisen nå, neste trinn og en sammendragslinje: hva planen gjør nå og hvorfor. |
 | priser | `hours_back`, `hours_ahead` | `2`, `0` | Timer av fortiden; timer fremover (0 er til siste kjente pris). |
 | priser | `show_values`, `height` | `false`, `140` | Skriv prisen over hver søyle (opptil 24 søyler); høyde i piksler. |
 | beholdning | `tiles`, `notes` | `voorraad` og `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; merknaden under kortet. |

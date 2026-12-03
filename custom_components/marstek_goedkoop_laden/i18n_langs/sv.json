@@ -627,6 +627,58 @@
   [
    "oplevert",
    "ger"
+  ],
+  [
+   "Laadt op vol vermogen",
+   "Laddar med full effekt"
+  ],
+  [
+   "negatieve prijs",
+   "negativt pris"
+  ],
+  [
+   "Verkoopt",
+   "Säljer"
+  ],
+  [
+   "Laadt",
+   "Laddar"
+  ],
+  [
+   "Houdt vast tot",
+   "Håller kvar till"
+  ],
+  [
+   "Houdt vast",
+   "Håller kvar"
+  ],
+  [
+   "Wacht · laden om",
+   "Väntar · laddning kl."
+  ],
+  [
+   "Wacht · verkopen om",
+   "Väntar · försäljning kl."
+  ],
+  [
+   "voor €",
+   "för €"
+  ],
+  [
+   "voor gem. €",
+   "för snitt €"
+  ],
+  [
+   "(nu €",
+   "(nu €"
+  ],
+  [
+   "ca. €",
+   "ca €"
+  ],
+  [
+   "goedkoper dan nu laden",
+   "billigare än att ladda nu"
   ]
  ],
  "pre": [
@@ -757,6 +809,7 @@
   "Boven de verkoopdrempel": "Över försäljningströskeln",
   "Onder de verkoopdrempel": "Under försäljningströskeln",
   "Laden loont niet: € {x} boven de drempel": "Laddning lönar sig inte: € {x} över tröskeln",
-  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Laddning lönar sig bara när priset ligger under tröskeln. Tröskeln är vad strömmen är värd senare, efter förlusten vid laddning och urladdning, slitaget och marginalen."
+  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Laddning lönar sig bara när priset ligger under tröskeln. Tröskeln är vad strömmen är värd senare, efter förlusten vid laddning och urladdning, slitaget och marginalen.",
+  "Verhaalregel tonen": "Visa sammanfattningsraden"
  }
 }

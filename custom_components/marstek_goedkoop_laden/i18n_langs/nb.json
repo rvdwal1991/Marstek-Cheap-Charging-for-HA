@@ -627,6 +627,58 @@
   [
    "oplevert",
    "gir"
+  ],
+  [
+   "Laadt op vol vermogen",
+   "Lader med full effekt"
+  ],
+  [
+   "negatieve prijs",
+   "negativ pris"
+  ],
+  [
+   "Verkoopt",
+   "Selger"
+  ],
+  [
+   "Laadt",
+   "Lader"
+  ],
+  [
+   "Houdt vast tot",
+   "Holder tilbake til"
+  ],
+  [
+   "Houdt vast",
+   "Holder tilbake"
+  ],
+  [
+   "Wacht · laden om",
+   "Venter · lading kl."
+  ],
+  [
+   "Wacht · verkopen om",
+   "Venter · salg kl."
+  ],
+  [
+   "voor €",
+   "for €"
+  ],
+  [
+   "voor gem. €",
+   "for snitt €"
+  ],
+  [
+   "(nu €",
+   "(nå €"
+  ],
+  [
+   "ca. €",
+   "ca. €"
+  ],
+  [
+   "goedkoper dan nu laden",
+   "billigere enn å lade nå"
   ]
  ],
  "pre": [
@@ -757,6 +809,7 @@
   "Boven de verkoopdrempel": "Over salgsterskelen",
   "Onder de verkoopdrempel": "Under salgsterskelen",
   "Laden loont niet: € {x} boven de drempel": "Lading lønner seg ikke: € {x} over terskelen",
-  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Lading lønner seg bare når prisen ligger under terskelen. Terskelen er hva strømmen er verdt senere, etter tapet ved lading og utlading, slitasjen og marginen."
+  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Lading lønner seg bare når prisen ligger under terskelen. Terskelen er hva strømmen er verdt senere, etter tapet ved lading og utlading, slitasjen og marginen.",
+  "Verhaalregel tonen": "Vis sammendragslinjen"
  }
 }

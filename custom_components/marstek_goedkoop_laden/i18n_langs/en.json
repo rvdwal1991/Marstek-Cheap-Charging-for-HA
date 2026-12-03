@@ -627,6 +627,58 @@
   [
    "oplevert",
    "earns"
+  ],
+  [
+   "Laadt op vol vermogen",
+   "Charging at full power"
+  ],
+  [
+   "negatieve prijs",
+   "negative price"
+  ],
+  [
+   "Verkoopt",
+   "Selling"
+  ],
+  [
+   "Laadt",
+   "Charging"
+  ],
+  [
+   "Houdt vast tot",
+   "Holding until"
+  ],
+  [
+   "Houdt vast",
+   "Holding"
+  ],
+  [
+   "Wacht · laden om",
+   "Waiting · charging at"
+  ],
+  [
+   "Wacht · verkopen om",
+   "Waiting · selling at"
+  ],
+  [
+   "voor €",
+   "for €"
+  ],
+  [
+   "voor gem. €",
+   "for avg. €"
+  ],
+  [
+   "(nu €",
+   "(now €"
+  ],
+  [
+   "ca. €",
+   "approx. €"
+  ],
+  [
+   "goedkoper dan nu laden",
+   "cheaper than charging now"
   ]
  ],
  "pre": [
@@ -761,6 +813,7 @@
   "Boven de verkoopdrempel": "Above the selling threshold",
   "Onder de verkoopdrempel": "Below the selling threshold",
   "Laden loont niet: € {x} boven de drempel": "Charging does not pay: € {x} above the threshold",
-  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charging only pays when the price is below the threshold. The threshold is what the power is worth later, after the loss in charging and discharging, the wear and the margin."
+  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charging only pays when the price is below the threshold. The threshold is what the power is worth later, after the loss in charging and discharging, the wear and the margin.",
+  "Verhaalregel tonen": "Show story line"
  }
 }

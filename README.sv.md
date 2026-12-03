@@ -320,7 +320,7 @@ notes: false                                     # dölj anteckningen under kort
 | flöde, kompakt, brytare | `lanes` | inga (bara tidslinjen); brytare: `bijladen` | Vilka delar som visas: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | vinst | `tiles` | alla sju | Valfria av `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, i denna ordning. |
 | vinst | `expected_details`, `notes` | `true` | Raderna per del av planen; anteckningen med lager, dagens laddning och avskrivning. |
-| status | `show_soc`, `show_price`, `show_next` | `true` | Stapeln för laddningsnivån, priset nu, nästa steg. |
+| status | `show_soc`, `show_price`, `show_next`, `show_story` | `true` | Stapeln för laddningsnivån, priset nu, nästa steg och en sammanfattningsrad: vad planen gör nu och varför. |
 | priser | `hours_back`, `hours_ahead` | `2`, `0` | Timmar bakåt i tiden; timmar framåt (0 är till det sista kända priset). |
 | priser | `show_values`, `height` | `false`, `140` | Skriv ut priset ovanför varje stapel (upp till 24 staplar); höjd i pixlar. |
 | lager | `tiles`, `notes` | `voorraad` och `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; anteckningen under kortet. |

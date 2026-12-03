@@ -321,7 +321,7 @@ notes: false                                     # Hinweis unter der Karte ausbl
 | Fluss, kompakt, Schalter | `lanes` | keine (nur die Zeitleiste); Schalter: `bijladen` | Welche Teile angezeigt werden: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | Ertrag | `tiles` | alle sieben | Beliebige aus `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in dieser Reihenfolge. |
 | Ertrag | `expected_details`, `notes` | `true` | Die Zeilen je Planteil; der Hinweis mit Vorrat, heutiger Ladung und Abschreibung. |
-| Status | `show_soc`, `show_price`, `show_next` | `true` | Der Ladestand-Balken, der Preis jetzt, der nächste Schritt. |
+| Status | `show_soc`, `show_price`, `show_next`, `show_story` | `true` | Der Ladestand-Balken, der Preis jetzt, der nächste Schritt und eine Verlaufszeile: was der Plan jetzt tut und warum. |
 | Preise | `hours_back`, `hours_ahead` | `2`, `0` | Stunden der Vergangenheit; Stunden im Voraus (0 reicht bis zum letzten bekannten Preis). |
 | Preise | `show_values`, `height` | `false`, `140` | Den Preis über jedem Balken ausgeben (bis zu 24 Balken); Höhe in Pixel. |
 | Vorrat | `tiles`, `notes` | `voorraad` und `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; der Hinweis unter der Karte. |

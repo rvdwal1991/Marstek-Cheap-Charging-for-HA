@@ -4,6 +4,14 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.37.0 (2026-12-03)
+- **Story line on the status card.** One sentence with what the plan does now and why: "Waiting ·
+  charging at 02:00 for € 0.290 (now € 0.440) · approx. € 0.45 cheaper than charging now", "Holding
+  until 14:00 · reason", "Charging 1900 W · done at 05:00". New attribute `overzicht.verhaal` in
+  `stroomschema`; turn it off with `show_story: false`. Idea taken from the Wattson plan card.
+- **Price chart: day divider.** A dotted line with the weekday where a new day starts, so tomorrow's
+  hours are easy to tell apart. Display only.
+
 ## 1.36.0 (2026-12-03)
 - **Decision history.** The charge plan sensor has a new attribute `historie` with the last 50
   decisions, newest first, each with time and reason: charge or sale started, hold started (with

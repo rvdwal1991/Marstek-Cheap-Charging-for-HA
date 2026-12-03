@@ -27,7 +27,7 @@
  *   expected_details: true | false   regels per onderdeel van het plan (standaard: aan)
  *   notes: true | false              toelichting onder de kaart (standaard: aan)
  * Status:
- *   show_soc, show_price, show_next: true | false (standaard: aan)
+ *   show_soc, show_price, show_next, show_story: true | false (standaard: aan)
  * Prijzen:
  *   hours_back: 2 (uren terug), hours_ahead: 0 (uren vooruit, 0 = tot de laatste bekende prijs)
  *   show_values: true | false, height: 140 (pixels)
@@ -169,6 +169,8 @@ const STYLE = `
   .meter .top b { font-weight: 500; color: var(--primary-text-color); font-size: 13px; }
   .bar { height: 8px; border-radius: 4px; background: var(--divider-color); overflow: hidden; }
   .bar i { display: block; height: 100%; border-radius: 4px; background: var(--primary-color); }
+  .story { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 18px;
+           color: var(--primary-text-color); background: var(--secondary-background-color, rgba(127,127,127,.12)); }
   .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 14px; }
   .fact { font-size: 12px; color: var(--secondary-text-color); min-width: 0; }
   .fact b { display: block; font-size: 15px; font-weight: 500; color: var(--primary-text-color); overflow-wrap: anywhere; }
@@ -193,6 +195,8 @@ const STYLE = `
   .chart text.rv { font-size: 10px; }
   .chart text.pw { fill: #fff; font-size: 10px; font-weight: 500; pointer-events: none; }
   .chart .zero { stroke: var(--divider-color); stroke-width: 1; }
+  .chart .day { stroke: var(--divider-color); stroke-width: 1; stroke-dasharray: 2 3; }
+  .chart text.dl { font-size: 10px; text-transform: capitalize; }
   .chart .now { stroke: var(--primary-color); stroke-width: 1.5; stroke-dasharray: 3 3; }
   .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--secondary-text-color); }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
@@ -319,7 +323,8 @@ const TEXTS = {
     "Boven de verkoopdrempel": "Über der Verkaufsschwelle",
     "Onder de verkoopdrempel": "Unter der Verkaufsschwelle",
     "Laden loont niet: € {x} boven de drempel": "Laden lohnt sich nicht: € {x} über der Schwelle",
-    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Nachladen lohnt sich nur, wenn der Preis unter der Schwelle liegt. Die Schwelle ist, was der Strom später wert ist, nach dem Verlust beim Laden und Entladen, dem Verschleiß und der Marge."
+    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Nachladen lohnt sich nur, wenn der Preis unter der Schwelle liegt. Die Schwelle ist, was der Strom später wert ist, nach dem Verlust beim Laden und Entladen, dem Verschleiß und der Marge.",
+    "Verhaalregel tonen": "Verlaufszeile anzeigen"
   },
   "en": {
     "Marstek Goedkoop Laden (opbrengst)": "Marstek Cheap Charging (gain)",
@@ -429,7 +434,8 @@ const TEXTS = {
     "Boven de verkoopdrempel": "Above the selling threshold",
     "Onder de verkoopdrempel": "Below the selling threshold",
     "Laden loont niet: € {x} boven de drempel": "Charging does not pay: € {x} above the threshold",
-    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charging only pays when the price is below the threshold. The threshold is what the power is worth later, after the loss in charging and discharging, the wear and the margin."
+    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charging only pays when the price is below the threshold. The threshold is what the power is worth later, after the loss in charging and discharging, the wear and the margin.",
+    "Verhaalregel tonen": "Show story line"
   },
   "es": {
     "Marstek Goedkoop Laden (opbrengst)": "Marstek Carga Barata (beneficio)",
@@ -539,7 +545,8 @@ const TEXTS = {
     "Boven de verkoopdrempel": "Por encima del umbral de venta",
     "Onder de verkoopdrempel": "Por debajo del umbral de venta",
     "Laden loont niet: € {x} boven de drempel": "Cargar no compensa: € {x} por encima del umbral",
-    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Cargar solo compensa si el precio está por debajo del umbral. El umbral es lo que valdrá la energía más tarde, tras la pérdida al cargar y descargar, el desgaste y el margen."
+    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Cargar solo compensa si el precio está por debajo del umbral. El umbral es lo que valdrá la energía más tarde, tras la pérdida al cargar y descargar, el desgaste y el margen.",
+    "Verhaalregel tonen": "Mostrar la línea de resumen"
   },
   "fr": {
     "Marstek Goedkoop Laden (opbrengst)": "Marstek Charge économique (gain)",
@@ -649,7 +656,8 @@ const TEXTS = {
     "Boven de verkoopdrempel": "Au-dessus du seuil de vente",
     "Onder de verkoopdrempel": "Sous le seuil de vente",
     "Laden loont niet: € {x} boven de drempel": "Charger n'est pas rentable : € {x} au-dessus du seuil",
-    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charger n'est rentable que si le prix est sous le seuil. Le seuil est ce que l'électricité vaudra plus tard, après la perte à la charge et à la décharge, l'usure et la marge."
+    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charger n'est rentable que si le prix est sous le seuil. Le seuil est ce que l'électricité vaudra plus tard, après la perte à la charge et à la décharge, l'usure et la marge.",
+    "Verhaalregel tonen": "Afficher la ligne de résumé"
   },
   "fy": {
     "Marstek Goedkoop Laden (opbrengst)": "Marstek Goedkeap Lade (opbringst)",
@@ -759,7 +767,8 @@ const TEXTS = {
     "Boven de verkoopdrempel": "Boppe de ferkeapdrompel",
     "Onder de verkoopdrempel": "Ûnder de ferkeapdrompel",
     "Laden loont niet: € {x} boven de drempel": "Lade lonet net: € {x} boppe de drompel",
-    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Byladen lonet allinnich as de priis ûnder de drompel leit. De drompel is wat de stroom letter wurdich is, nei it ferlies by laden en ûntladen, de slijtaazje en de marzje."
+    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Byladen lonet allinnich as de priis ûnder de drompel leit. De drompel is wat de stroom letter wurdich is, nei it ferlies by laden en ûntladen, de slijtaazje en de marzje.",
+    "Verhaalregel tonen": "Ferhaalrigel sjen litte"
   },
   "nb": {
     "Marstek Goedkoop Laden (opbrengst)": "Marstek Billig Lading (gevinst)",
@@ -869,7 +878,8 @@ const TEXTS = {
     "Boven de verkoopdrempel": "Over salgsterskelen",
     "Onder de verkoopdrempel": "Under salgsterskelen",
     "Laden loont niet: € {x} boven de drempel": "Lading lønner seg ikke: € {x} over terskelen",
-    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Lading lønner seg bare når prisen ligger under terskelen. Terskelen er hva strømmen er verdt senere, etter tapet ved lading og utlading, slitasjen og marginen."
+    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Lading lønner seg bare når prisen ligger under terskelen. Terskelen er hva strømmen er verdt senere, etter tapet ved lading og utlading, slitasjen og marginen.",
+    "Verhaalregel tonen": "Vis sammendragslinjen"
   },
   "sv": {
     "Marstek Goedkoop Laden (opbrengst)": "Marstek Billig Laddning (vinst)",
@@ -979,7 +989,8 @@ const TEXTS = {
     "Boven de verkoopdrempel": "Över försäljningströskeln",
     "Onder de verkoopdrempel": "Under försäljningströskeln",
     "Laden loont niet: € {x} boven de drempel": "Laddning lönar sig inte: € {x} över tröskeln",
-    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Laddning lönar sig bara när priset ligger under tröskeln. Tröskeln är vad strömmen är värd senare, efter förlusten vid laddning och urladdning, slitaget och marginalen."
+    "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Laddning lönar sig bara när priset ligger under tröskeln. Tröskeln är vad strömmen är värd senare, efter förlusten vid laddning och urladdning, slitaget och marginalen.",
+    "Verhaalregel tonen": "Visa sammanfattningsraden"
   }
 };
 // <texts:end>
@@ -1102,7 +1113,7 @@ const FIELD_LABELS = {
   entity: "Entiteit", title: "Titel", opbrengst: "Opbrengst tonen",
   show_timeline: "Tijdlijn van vandaag tonen", lanes: "Onderdelen", tiles: "Tegels",
   expected_details: "Regels per onderdeel van het plan", notes: "Toelichting onder de kaart",
-  show_soc: "Laadtoestand tonen", show_price: "Prijs nu tonen", show_next: "Volgende stap tonen",
+  show_soc: "Laadtoestand tonen", show_price: "Prijs nu tonen", show_next: "Volgende stap tonen", show_story: "Verhaalregel tonen",
   hours_back: "Uren terug", hours_ahead: "Uren vooruit (0 = tot de laatste bekende prijs)",
   show_values: "Prijzen bij de staven tonen", height: "Hoogte (pixels)",
   show_hours: "Uren om uit te kiezen tonen",
@@ -1435,7 +1446,7 @@ const STATUS = {
 class MarstekGoedkoopLadenStatusCard extends MarstekBaseCard {
   static getConfigForm() {
     return configForm([
-      FIELD.entity, FIELD.title, FIELD.bool("show_soc", true), FIELD.bool("show_price", true), FIELD.bool("show_next", true),
+      FIELD.entity, FIELD.title, FIELD.bool("show_soc", true), FIELD.bool("show_price", true), FIELD.bool("show_next", true), FIELD.bool("show_story", true),
     ]);
   }
 
@@ -1457,6 +1468,9 @@ class MarstekGoedkoopLadenStatusCard extends MarstekBaseCard {
         <div class="badge"><ha-icon icon="${info.icon}"></ha-icon></div>
         <div><b>${escapeHtml(o.bezig)}</b><span>${escapeHtml(t(info.label))}${o.laadvermogen_w && o.status === "laden" ? ` · ${o.laadvermogen_w} W` : ""}</span></div>
       </div>`;
+    if (cfg.show_story !== false && o.verhaal) {
+      html += `<div class="story">${escapeHtml(o.verhaal)}</div>`;
+    }
     if (cfg.show_soc !== false && o.soc != null) {
       const stored = o.capaciteit_kwh ? ` · ${number(o.capaciteit_kwh * o.soc / 100, 1)} kWh` : "";
       html += `
@@ -1566,9 +1580,15 @@ class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
     let chosen = rows.findIndex((row) => row.time.getTime() === this._selected);
     if (chosen < 0) chosen = current >= 0 ? current : 0;
 
-    let bars = "", axis = "", marks = "", hits = "", power = "";
+    let bars = "", axis = "", marks = "", hits = "", power = "", days = "";
+    const language = (this._hass && this._hass.language) || undefined;
     rows.forEach((row, i) => {
       const x = left + i * bw;
+      // Een streepje en de weekdag zodra er een nieuwe dag begint.
+      if (i > 0 && row.time.getDate() !== rows[i - 1].time.getDate()) {
+        days += `<line class="day" x1="${x.toFixed(1)}" y1="${top - 6}" x2="${x.toFixed(1)}" y2="${H - bottom}"/>`
+          + `<text class="dl" x="${(x + 3).toFixed(1)}" y="${top - 8}">${row.time.toLocaleDateString(language, { weekday: "short" })}</text>`;
+      }
       const y0 = y(0), y1 = y(row.prijs);
       const barTop = Math.min(y0, y1), barHeight = Math.max(2, Math.abs(y0 - y1));
       bars += `<rect class="b ${row.soort || ""}" x="${(x + gap / 2).toFixed(1)}" y="${barTop.toFixed(1)}" width="${Math.max(1, bw - gap).toFixed(1)}" height="${barHeight.toFixed(1)}" rx="2"/>`;
@@ -1634,7 +1654,7 @@ class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
         ${detail}
         <svg viewBox="0 0 ${W.toFixed(0)} ${H}" role="img" aria-label="${t("Prijzen per uur in € per kWh")}">
           <line class="zero" x1="${left}" y1="${y(0).toFixed(1)}" x2="${W}" y2="${y(0).toFixed(1)}"/>
-          ${scale}${bars}${power}${limitLines}${marks}${nowLine}${selected}${axis}${hits}
+          ${scale}${bars}${power}${limitLines}${days}${marks}${nowLine}${selected}${axis}${hits}
         </svg>
         ${legend ? `<div class="legend">${legend}</div>` : ""}
       </div>`;

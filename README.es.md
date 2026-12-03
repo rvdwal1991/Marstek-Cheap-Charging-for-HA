@@ -330,7 +330,7 @@ notes: false                                          # oculta la nota bajo la t
 | flujo, compacta, interruptores | `lanes` | ninguna (solo la cronología); interruptores: `bijladen` | Qué partes mostrar: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | beneficio | `tiles` | las siete | Cualquiera de `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, en este orden. |
 | beneficio | `expected_details`, `notes` | `true` | Las líneas por parte del plan; la nota con existencias, carga de hoy y amortización. |
-| estado | `show_soc`, `show_price`, `show_next` | `true` | La barra del nivel de carga, el precio actual, el siguiente paso. |
+| estado | `show_soc`, `show_price`, `show_next`, `show_story` | `true` | La barra del nivel de carga, el precio actual, el siguiente paso y una línea de resumen: qué hace el plan ahora y por qué. |
 | precios | `hours_back`, `hours_ahead` | `2`, `0` | Horas del pasado; horas por delante (0 es hasta el último precio conocido). |
 | precios | `show_values`, `height` | `false`, `140` | Escribir el precio sobre cada barra (hasta 24 barras); altura en píxeles. |
 | existencias | `tiles`, `notes` | `voorraad` y `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; la nota bajo la tarjeta. |

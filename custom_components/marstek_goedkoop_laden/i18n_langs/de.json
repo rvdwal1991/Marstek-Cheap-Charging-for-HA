@@ -627,6 +627,58 @@
   [
    "oplevert",
    "einbringt"
+  ],
+  [
+   "Laadt op vol vermogen",
+   "Lädt mit voller Leistung"
+  ],
+  [
+   "negatieve prijs",
+   "negativer Preis"
+  ],
+  [
+   "Verkoopt",
+   "Verkauft"
+  ],
+  [
+   "Laadt",
+   "Lädt"
+  ],
+  [
+   "Houdt vast tot",
+   "Hält zurück bis"
+  ],
+  [
+   "Houdt vast",
+   "Hält zurück"
+  ],
+  [
+   "Wacht · laden om",
+   "Wartet · Laden um"
+  ],
+  [
+   "Wacht · verkopen om",
+   "Wartet · Verkaufen um"
+  ],
+  [
+   "voor €",
+   "für €"
+  ],
+  [
+   "voor gem. €",
+   "für Ø €"
+  ],
+  [
+   "(nu €",
+   "(jetzt €"
+  ],
+  [
+   "ca. €",
+   "ca. €"
+  ],
+  [
+   "goedkoper dan nu laden",
+   "günstiger als jetzt zu laden"
   ]
  ],
  "pre": [
@@ -757,6 +809,7 @@
   "Boven de verkoopdrempel": "Über der Verkaufsschwelle",
   "Onder de verkoopdrempel": "Unter der Verkaufsschwelle",
   "Laden loont niet: € {x} boven de drempel": "Laden lohnt sich nicht: € {x} über der Schwelle",
-  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Nachladen lohnt sich nur, wenn der Preis unter der Schwelle liegt. Die Schwelle ist, was der Strom später wert ist, nach dem Verlust beim Laden und Entladen, dem Verschleiß und der Marge."
+  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Nachladen lohnt sich nur, wenn der Preis unter der Schwelle liegt. Die Schwelle ist, was der Strom später wert ist, nach dem Verlust beim Laden und Entladen, dem Verschleiß und der Marge.",
+  "Verhaalregel tonen": "Verlaufszeile anzeigen"
  }
 }

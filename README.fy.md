@@ -319,7 +319,7 @@ notes: false                                     # ferberch de taljochting ûnde
 | stroomskema, kompakt, skeakelers | `lanes` | gjin (allinnich de tiidline); skeakelers: `bijladen` | Hokker ûnderdielen sjen litte: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | opbringst | `tiles` | alle sân | Elk fan `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, yn dizze folchoarder. |
 | opbringst | `expected_details`, `notes` | `true` | De rigels per ûnderdiel fan it plan; de taljochting mei foarried, wat der hjoed laden is en de ôfskriuwing. |
-| status | `show_soc`, `show_price`, `show_next` | `true` | De SoC-balke, de priis no, de folgjende stap. |
+| status | `show_soc`, `show_price`, `show_next`, `show_story` | `true` | De SoC-balke, de priis no, de folgjende stap en in ferhaalrigel: wat it plan no docht en wêrom. |
 | prizen | `hours_back`, `hours_ahead` | `2`, `0` | Oeren fan it ferline; oeren foarút (0 is oant de lêste bekende priis). |
 | prizen | `show_values`, `height` | `false`, `140` | De priis boppe elke balke printsje (oant 24 balken); hichte yn piksels. |
 | foarried | `tiles`, `notes` | `voorraad` en `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; de taljochting ûnder de kaart. |

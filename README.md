@@ -316,7 +316,7 @@ you leave `entity` out the charge plan sensor is found automatically.
 | `custom:marstek-goedkoop-laden-opbrengst-card` | Gain only: today, this week, last week, this month, this year and the expectation of the current plan. |
 | `custom:marstek-goedkoop-laden-schakelaars-card` | Compact: buttons to turn the modes on or off. |
 | `custom:marstek-goedkoop-laden-status-card` | What is happening now, the state of charge as a bar, the price now and the next step. |
-| `custom:marstek-goedkoop-laden-prijzen-card` | Price chart without extra cards: the hours with charging, selling and negative prices marked, and a line for now. |
+| `custom:marstek-goedkoop-laden-prijzen-card` | Price chart without extra cards: the hours with charging, selling and negative prices marked, a line for now and a divider with the weekday where a new day starts. |
 | `custom:marstek-goedkoop-laden-voorraad-card` | The charged stock, its cost price, the efficiency, the depreciation per kWh and the capacity. |
 | `custom:marstek-goedkoop-laden-berekening-card` | The calculation behind the plan: pick an hour and see the average of the most expensive hours after it, the efficiency, wear and margin, the threshold and whether charging pays. |
 
@@ -336,7 +336,7 @@ notes: false                                     # hide the note below the card
 | flow, compact, switches | `lanes` | none (timeline only); switches: `bijladen` | Which parts to show: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | gain | `tiles` | all seven | Any of `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in this order. |
 | gain | `expected_details`, `notes` | `true` | The lines per part of the plan; the note with stock, today's charge and depreciation. |
-| status | `show_soc`, `show_price`, `show_next` | `true` | The state of charge bar, the price now, the next step. |
+| status | `show_soc`, `show_price`, `show_next`, `show_story` | `true` | The state of charge bar, the price now, the next step, and a one-line story of the plan (what it does now and why). |
 | prices | `hours_back`, `hours_ahead` | `2`, `0` | Hours of the past; hours ahead (0 is up to the last known price). |
 | prices | `show_values`, `height` | `false`, `140` | Print the price above each bar (up to 24 bars); height in pixels. |
 | stock | `tiles`, `notes` | `voorraad` and `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; the note below the card. |

@@ -333,7 +333,7 @@ notes: false                                     # verberg de toelichting onder 
 | stroomschema, compact, schakelaars | `lanes` | geen (alleen de tijdlijn); schakelaars: `bijladen` | Welke onderdelen: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
 | opbrengst | `tiles` | alle zeven | Kies uit `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in deze volgorde. |
 | opbrengst | `expected_details`, `notes` | `true` | De regels per onderdeel van het plan; de toelichting met voorraad, wat er vandaag is bijgeladen en de afschrijving. |
-| status | `show_soc`, `show_price`, `show_next` | `true` | De laadtoestandbalk, de prijs nu, de volgende stap. |
+| status | `show_soc`, `show_price`, `show_next`, `show_story` | `true` | De laadtoestandbalk, de prijs nu, de volgende stap en een verhaalregel met wat het plan nu doet en waarom. |
 | prijzen | `hours_back`, `hours_ahead` | `2`, `0` | Aantal uren terug; aantal uren vooruit (0 is tot de laatste bekende prijs). |
 | prijzen | `show_values`, `height` | `false`, `140` | De prijs boven elke staaf tonen (tot 24 staven); hoogte in pixels. |
 | voorraad | `tiles`, `notes` | `voorraad` en `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; de toelichting onder de kaart. |

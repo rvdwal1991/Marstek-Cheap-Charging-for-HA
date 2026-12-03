@@ -20,6 +20,7 @@ from .const import (
     MODE_ENABLE,
     NEGATIVE_STRATEGY_MAX_GAIN,
 )
+from .story import story_line
 from .planner import NEGATIVE_CHARGING, NEGATIVE_WAITING, Plan, PriceSlot, SellPlan, step, worth_table
 
 
@@ -317,9 +318,32 @@ def build_flow(
     ):
         kwh = min(c.ledger.stock_kwh, sell.stock_energy_kwh)
         stock_gain = sell.stock_value_eur * kwh / sell.stock_energy_kwh - kwh * stock_cost
+    next_charge = next((h for h in sorted(plan.charge_hours) if h + timedelta(hours=1) > now), None)
+    next_sell = next((h for h in sorted(sell.sell_hours) if h + timedelta(hours=1) > now), None)
+    story = story_line(
+        {
+            "negative": c.negative_active,
+            "selling": bool(c._selling),
+            "charging": inputs["charging"],
+            "hold": c.hold_active,
+            "hold_until": clock(c.hold_until) if c.hold_until else None,
+            "hold_reason": c.hold_reason,
+            "charge_power_w": plan.power_w,
+            "charge_end": clock(plan.charge_end) if plan.charge_end else None,
+            "charge_start": clock(next_charge) if next_charge is not None and next_charge > now and plan.average_price is not None else None,
+            "charge_avg": plan.average_price,
+            "charge_kwh": plan.energy_kwh,
+            "sell_start": clock(next_sell) if next_sell is not None and next_sell > now else None,
+            "sell_avg": sell.average_price,
+            "sell_power_w": sell.power_w,
+            "price_now": None if current_price is None else round(current_price, 4),
+            "text": plan.text,
+        }
+    )
     overview = {
         "status": plan.status,
         "bezig": doing,
+        "verhaal": story,
         "soc": inputs["soc"],
         "prijs_nu": None if current_price is None else round(current_price, 4),
         "laadvermogen_w": plan.power_w,
