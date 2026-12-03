@@ -4,6 +4,10 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.34.3 (2026-12-03)
+- **Fix: 1.34.2 shipped with an empty `manifest.json`** and could not load. 1.34.3 is the same code
+  with the manifest restored. Skip 1.34.2.
+
 ## 1.34.2 (2026-12-03)
 - **Fix: the buy-back price no longer gets worse while the cheap window runs.** While the charge
   window was running, only its later and more expensive hours were left to look at, so the
