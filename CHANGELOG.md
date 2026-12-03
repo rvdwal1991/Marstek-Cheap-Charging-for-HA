@@ -4,6 +4,9 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.40.1 (2026-12-03)
+- **Fix (display only): the status card and the price chart now show the sale that is actually running.** A sale that has started runs at least 15 minutes, even when the plan has already moved on to a later hour. During that time the story line said "Sells 1700 W" (the planned power for the later hour) while the battery sold 900 W, and the chart showed no sale in the current hour. The story line now uses the power the Marstek is really set to, and the current hour is marked as selling with that power. Nothing about the control changed.
+
 ## 1.40.0 (2026-12-03)
 - **New (optional): grid capacity per phase.** The charging no longer pushes the phase the battery is on
   past its fuse. While charging, the room is *fuse per phase* (A) × 230 V minus what the rest of the

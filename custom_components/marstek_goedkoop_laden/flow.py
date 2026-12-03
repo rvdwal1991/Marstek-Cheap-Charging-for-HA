@@ -291,6 +291,9 @@ def build_flow(
         for start, (price, seconds) in sorted(c.price_history.items())
         if first is not None and start < first
     ]
+    # Wat de Marstek nu echt verkoopt (kan afwijken van het plan: een gestarte verkoop loopt minstens
+    # SELL_MIN_DWELL_MINUTES door, ook als het plan al naar een ander uur is verschoven).
+    running_sell_w = inputs.get("force_discharge_power_w") if c._selling else None
     for slot in [*past, *plan.prices]:
         if slot.end <= window_start:
             continue
@@ -298,6 +301,7 @@ def build_flow(
             "negatief" if slot.start in negative_hours
             else "laden" if slot.start in charge_hours
             else "verkoop" if slot.start in sell_hours
+            else "verkoop" if c._selling and slot.start <= now < slot.end
             else "vasthouden" if slot.start in hold_hours
             else "negatief_venster" if slot.price < limit
             else ""
@@ -307,7 +311,7 @@ def build_flow(
         if kind == "laden":
             power = plan.power_w
         elif kind == "verkoop":
-            power = sell.power_w
+            power = running_sell_w if running_sell_w and slot.start <= now < slot.end else sell.power_w
         elif kind == "negatief" and c.negative_plan and c.negative_plan.allocation:
             kwh = c.negative_plan.allocation.get(slot.start)
             power = None if kwh is None else int(round(kwh * 1000.0 / 100.0) * 100)
@@ -356,7 +360,7 @@ def build_flow(
             "charge_kwh": plan.energy_kwh,
             "sell_start": clock(next_sell) if next_sell is not None and next_sell > now else None,
             "sell_avg": sell.average_price,
-            "sell_power_w": sell.power_w,
+            "sell_power_w": int(running_sell_w) if running_sell_w else sell.power_w,
             "price_now": None if current_price is None else round(current_price, 4),
             "text": plan.text,
         }
