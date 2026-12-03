@@ -776,7 +776,9 @@ def compute_sell_plan(
         # Het budgetmodel kijkt ook na het laadvenster, of als er geen venster bekend is, naar het
         # volgende laadmoment: de aanname is dat het op hetzelfde uur van de dag valt als het laatste.
         known = cheapest_of([s for s in window_slots if s.end > now])
-        if known is not None:
+        # Zolang het venster loopt blijven alleen de latere, duurdere uren over. Dan blijft de
+        # onthouden terugkoopprijs van voor het venster gelden, tenzij de rest goedkoper is.
+        if known is not None and (previous_refill is None or known[0] < previous_refill[1]):
             refill_price, ref_hour = known[0], local(known[1]).hour
         elif previous_refill is not None:
             ref_hour, refill_price = previous_refill

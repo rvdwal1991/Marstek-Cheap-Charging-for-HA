@@ -611,6 +611,18 @@ class BudgetSellTest(unittest.TestCase):
         self.assertNotIn(17, waiting)
         self.assertTrue(all(h.astimezone(TZ).hour < 18 for h in result.hold_hours))
 
+    def test_terugkoopprijs_wordt_niet_duurder_tijdens_het_venster(self):
+        # Om 06:10 zijn van het venster alleen 06:00 en 07:00 over (€ 0,46 en € 0,81).
+        mid = dict(soc=91.0, first="2026-12-03T06:00:00", values=TOMORROW[12:])
+        _, alone = self.run_sell("2026-12-03T06:10:00", **mid)
+        self.assertEqual(alone.refill_memory[0], 6)
+        # Met de onthouden prijs van voor het venster (05:00, € 0,40) blijft die gelden.
+        _, remembered = self.run_sell("2026-12-03T06:10:00", previous_refill=(5, 0.3971), **mid)
+        self.assertEqual(remembered.refill_memory, (5, 0.3971))
+        # Is de rest van het venster goedkoper dan de herinnering, dan telt de rest.
+        _, cheaper = self.run_sell("2026-12-03T06:10:00", previous_refill=(5, 0.9), **mid)
+        self.assertEqual(cheaper.refill_memory[0], 6)
+
     def test_wachten_begint_na_de_laatste_laadbeurt(self):
         charge, result = self.run_sell("2026-12-02T19:10:00")
         # Er wordt van 03:00 tot 06:00 geladen, het goedkope venster loopt door tot 08:00.

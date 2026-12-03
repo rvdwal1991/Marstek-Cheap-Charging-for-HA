@@ -4,6 +4,13 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.34.2 (2026-12-03)
+- **Fix: the buy-back price no longer gets worse while the cheap window runs.** While the charge
+  window was running, only its later and more expensive hours were left to look at, so the
+  remembered buy-back price rose from € 0.40 to € 0.81 as the window ran out. The plan then sold
+  less (a higher threshold) and showed a much lower expected gain until tomorrow's prices came in. The
+  price remembered from before the window now stays, unless the rest of the window is cheaper.
+
 ## 1.34.1 (2026-12-02)
 - **Behaviour change: the budget model starts waiting right after the last charge hour.** The period
   in which the battery waits for the evening peak started at the end of the cheap window, not at the
