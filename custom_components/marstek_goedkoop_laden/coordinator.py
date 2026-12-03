@@ -433,11 +433,18 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             margin=float(conf.get(CONF_MARGIN, DEFAULT_MARGIN)),
             min_power_w=int(conf.get(CONF_MIN_POWER, DEFAULT_MIN_POWER)),
             depreciation=self.depreciation,
-            solar=self._solar_hours if conf.get(CONF_USE_SOLAR, DEFAULT_USE_SOLAR) else (),
+            solar=self.solar_hours if conf.get(CONF_USE_SOLAR, DEFAULT_USE_SOLAR) else (),
             solar_factor=self.solar_factor,
             house_power_w=float(conf.get(CONF_HOUSE_POWER, DEFAULT_HOUSE_POWER)),
             house_profile=self.house.table() if conf.get(CONF_HOUSE_ENTITY) else (),
         )
+
+    @property
+    def solar_hours(self) -> tuple[tuple[datetime, float], ...]:
+        """De zonneverwachting per uur, verdeeld met de geleerde vorm van de dag (schaduw)."""
+        if not self.conf.get(CONF_SOLAR_LEARN, DEFAULT_SOLAR_LEARN):
+            return self._solar_hours
+        return self.calibration.apply_shape(self._solar_hours, dt_util.as_local)
 
     @property
     def solar_factor(self) -> float:
@@ -462,7 +469,7 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             depreciation=self.depreciation,
             budget=bool(conf.get(CONF_SELL_BUDGET, DEFAULT_SELL_BUDGET)),
             house_profile=self.house.table() if conf.get(CONF_HOUSE_ENTITY) else (),
-            solar=self._solar_hours if conf.get(CONF_USE_SOLAR, DEFAULT_USE_SOLAR) else (),
+            solar=self.solar_hours if conf.get(CONF_USE_SOLAR, DEFAULT_USE_SOLAR) else (),
             solar_factor=self.solar_factor,
             min_gain=MIN_SELL_GAIN_EUR,
         )

@@ -288,7 +288,7 @@ L'intégration lit les prix dans un attribut d'un capteur (par défaut `forecast
 | Prix négatif | Prix négatif : limite | € 0,00 | Sous ce prix horaire, la batterie charge. |
 | Prix négatif | Prix négatif : répartition de l'énergie | Selon la valeur | Selon la valeur (puissance plus faible) ou gain maximal (meilleures heures d'abord). |
 | Solaire | Utiliser la prévision solaire | Activé | Tient compte de la production solaire attendue du tableau de bord Énergie lors de la charge de nuit. |
-| Solaire | Apprendre la fiabilité à partir de la production réelle | Activé | Compare la prévision solaire de chaque jour à ce que les panneaux ont réellement produit et utilise la médiane des derniers jours comme fiabilité (à partir de 3 jours). |
+| Solaire | Apprendre la fiabilité à partir de la production réelle | Activé | Compare la prévision solaire de chaque jour à ce que les panneaux ont réellement produit et utilise la médiane des derniers jours comme fiabilité (à partir de 3 jours). Apprend aussi, pour chaque heure de la journée, quelle part de la prévision est réellement produite (ombre à partir d'une certaine heure) et répartit la prévision en conséquence ; le total du jour reste identique. |
 | Solaire | Fiabilité de la prévision solaire | 70 % | La part de la prévision sur laquelle compter. Plus bas = plus prudent. |
 | Solaire | Capteur de puissance de la maison | aucun | Capteur facultatif de la puissance utilisée par toute la maison (W ou kW), sans la batterie. Une borne de recharge de véhicule fausse la moyenne, laissez-la donc de côté si possible. |
 | Vente | Vente : modèle de budget | activé | Planifier la vente et l'attente avec la consommation propre et le soleil jusqu'à la prochaine charge. Désactivé : l'ancienne réserve fixe. |

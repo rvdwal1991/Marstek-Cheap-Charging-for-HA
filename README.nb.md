@@ -275,7 +275,7 @@ Integrasjonen leser prisene fra et attributt på én sensor (standard `forecast`
 | Negativ pris | Negativ pris: grense | € 0,00 | Under denne timeprisen lader batteriet. |
 | Negativ pris | Negativ pris: hvordan energien fordeles | Etter verdi | Etter verdi (lavere effekt) eller maksimal gevinst (beste timer først). |
 | Sol | Bruk solprognosen | På | Ta hensyn til forventet solproduksjon fra Energi-dashbordet ved lading om natten. |
-| Sol | Lær påliteligheten fra faktisk produksjon | På | Sammenlign hver dags solprognose med det panelene faktisk produserte og bruk medianen av de siste dagene som pålitelighet (fra 3 dager). |
+| Sol | Lær påliteligheten fra faktisk produksjon | På | Sammenlign hver dags solprognose med det panelene faktisk produserte og bruk medianen av de siste dagene som pålitelighet (fra 3 dager). Lærer også per time i døgnet hvor mye av prognosen som faktisk produseres (skygge etter et visst klokkeslett) og fordeler prognosen deretter; dagssummen forblir den samme. |
 | Sol | Pålitelighet for solprognosen | 70 % | Den delen av prognosen det skal regnes med. Lavere er mer forsiktig. |
 | Sol | Husforbruk-sensor | ingen | Valgfri sensor med effekten hele huset bruker (W eller kW), uten batteriet. En billader skjever gjennomsnittet, så utelat den hvis du kan. |
 | Salg | Salg: budsjettmodell | på | Planlegg salg og venting med eget forbruk og sol fram til neste lading. Av: den gamle faste reserven. |

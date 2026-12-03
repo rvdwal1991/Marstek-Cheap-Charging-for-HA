@@ -289,7 +289,7 @@ The integration reads the prices from an attribute of one sensor (default `forec
 | Negative price | Negative price: limit | €0.00 | Below this hourly price the battery charges. |
 | Negative price | Negative price: how to divide the energy | By value | By value (lower power) or maximum gain (best hours first). |
 | Solar | Use the solar forecast | On | Take the expected solar yield from the Energy dashboard into account when charging at night. |
-| Solar | Learn the reliability from the actual production | On | Compare each day's solar forecast with what the panels really produced and use the median of the last days as the reliability (from 3 days on). |
+| Solar | Learn the reliability from the actual production | On | Compare each day's solar forecast with what the panels really produced and use the median of the last days as the reliability (from 3 days on). It also learns per hour of the day how much of the forecast is really produced (shade after a given hour) and shifts the forecast accordingly; the daily total stays the same. |
 | Solar | Solar forecast reliability | 70 % | The part of the forecast to count on. Lower is more careful. |
 | Solar | House power sensor | none | Optional sensor with the power the whole house uses (W or kW), without the battery. A car charger skews the average, so leave it out if you can. |
 | Selling | Selling: budget model | on | Plan selling and waiting with own consumption and sun until the next charge. Off: the old fixed reserve. |

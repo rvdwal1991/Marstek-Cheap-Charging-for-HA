@@ -274,7 +274,7 @@ De yntegraasje lêst de prizen út in attribút fan ien sensor (standert `foreca
 | Negative priis | Negative priis: grins | € 0,00 | Ûnder dizze oerepriis laadt de batterij. |
 | Negative priis | Negative priis: ferdieling fan de enerzjy | Nei wearde | Nei wearde (leger fermogen) of maksimale opbringst (bêste oeren earst). |
 | Sinne | Sinneprognose brûke | Oan | Hâldt by it laden yn de nacht rekken mei de ferwachte sinne-opbringst út it Enerzjydashboerd. |
-| Sinne | Betrouberens leare fan de werklike produksje | Oan | Fergelykje de sinneprognose fan elke dei mei wat de panielen werklik produsearre hawwe en brûk de mediaan fan de lêste dagen as betrouberens (fan 3 dagen ôf). |
+| Sinne | Betrouberens leare fan de werklike produksje | Oan | Fergelykje de sinneprognose fan elke dei mei wat de panielen werklik produsearre hawwe en brûk de mediaan fan de lêste dagen as betrouberens (fan 3 dagen ôf). Leart ek per oere fan de dei hoefolle fan de ferwachting echt helle wurdt (skaad nei in bepaalde oere) en ferskoot de ferwachting dêrnei; de deisom bliuwt gelyk. |
 | Sinne | Betrouberens fan de sinneprognose | 70 % | It part fan de prognose dêr't op rekkene wurdt. Leger is foarsichtiger. |
 | Sinne | Sensor foar húsfermogen | gjin | Opsjonele sensor mei it fermogen dat it hiele hûs brûkt (W of kW), sûnder de batterij. In laadpeal ferfoarmet it gemiddelde, lit dy dus fuort as it kin. |
 | Ferkeap | Ferkeapje: budzjetmodel | oan | Plan ferkeapje en wachtsje mei eigen ferbrûk en sinne oant it folgjende laden. Út: de âlde fêste reserve. |

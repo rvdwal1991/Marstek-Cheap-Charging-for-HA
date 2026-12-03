@@ -4,6 +4,18 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.39.0 (2026-12-03)
+- **Behaviour change: the solar forecast learns the shape of the day.** Shade from a tree or building
+  falls on the same hours every day, and the forecast does not know it. The integration now compares,
+  per hour of the day, the real production with the forecast (corrected for the weather of that day) and
+  shifts the forecast towards the hours that really give something. The total per day stays equal; the
+  existing daily reliability factor is unchanged. It needs 3 complete days, uses the last 14 days and
+  shrinks towards 1 where there is little production. On the author's own roof the hours after 15:00
+  gave about 5 % of the day, where the forecast expected 20-23 %. The learned factors per hour are in
+  the diagnostics (`vorm_per_uur`, `dagen_vorm`). Works with *Learn the reliability from the actual
+  production*; with that off the forecast is used as it is. Idea and method from a comparison with
+  Wattson, tested on the real data of both installations.
+
 ## 1.38.2 (2026-12-03)
 - **The remembered buy-back price expires.** The price remembered from the last charge window is
   confirmed each time a real window is known, and is no longer used after 72 hours without one. Before,

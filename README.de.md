@@ -276,7 +276,7 @@ Die Integration liest die Preise aus einem Attribut eines Sensors (Standard `for
 | Negativer Preis | Negativer Preis: Grenze | € 0,00 | Unter diesem Stundenpreis lädt der Akku. |
 | Negativer Preis | Negativer Preis: Aufteilung der Energie | Nach Wert | Nach Wert verteilen (geringere Leistung) oder Maximaler Ertrag (beste Stunden zuerst). |
 | Solar | Solarprognose verwenden | An | Berücksichtigt beim nächtlichen Laden den erwarteten Solarertrag aus dem Energie-Dashboard. |
-| Solar | Zuverlässigkeit aus der tatsächlichen Erzeugung lernen | An | Vergleicht die Solarprognose jedes Tages mit dem, was die Module tatsächlich erzeugt haben, und nutzt den Median der letzten Tage als Zuverlässigkeit (ab 3 Tagen). |
+| Solar | Zuverlässigkeit aus der tatsächlichen Erzeugung lernen | An | Vergleicht die Solarprognose jedes Tages mit dem, was die Module tatsächlich erzeugt haben, und nutzt den Median der letzten Tage als Zuverlässigkeit (ab 3 Tagen). Lernt außerdem pro Tagesstunde, wie viel der Prognose tatsächlich erzeugt wird (Schatten ab einer bestimmten Uhrzeit), und verteilt die Prognose entsprechend um; die Tagessumme bleibt gleich. |
 | Solar | Zuverlässigkeit der Solarprognose | 70 % | Der Teil der Prognose, auf den gezählt wird. Niedriger ist vorsichtiger. |
 | Solar | Hausleistungssensor | keiner | Optionaler Sensor mit der Leistung, die das ganze Haus verbraucht (W oder kW), ohne den Akku. Eine Wallbox verfälscht den Durchschnitt, lass sie daher nach Möglichkeit weg. |
 | Verkauf | Verkauf: Budgetmodell | an | Verkauf und Warten mit Eigenverbrauch und Sonne bis zum nächsten Laden planen. Aus: die alte feste Reserve. |

@@ -275,7 +275,7 @@ Integrationen läser priserna från ett attribut på en sensor (standard `foreca
 | Negativt pris | Negativt pris: gräns | € 0,00 | Under detta timpris laddar batteriet. |
 | Negativt pris | Negativt pris: fördelning av energin | Efter värde | Efter värde (lägre effekt) eller maximal vinst (bästa timmarna först). |
 | Sol | Använd solprognosen | På | Ta hänsyn till det förväntade solutbytet från Energipanelen vid nattladdning. |
-| Sol | Lär in tillförlitligheten från den faktiska produktionen | På | Jämför varje dags solprognos med vad panelerna verkligen producerade och använd medianen av de senaste dagarna som tillförlitlighet (från 3 dagar). |
+| Sol | Lär in tillförlitligheten från den faktiska produktionen | På | Jämför varje dags solprognos med vad panelerna verkligen producerade och använd medianen av de senaste dagarna som tillförlitlighet (från 3 dagar). Lär också in per timme på dygnet hur mycket av prognosen som faktiskt produceras (skugga efter en viss tid) och fördelar prognosen därefter; dagssumman förblir densamma. |
 | Sol | Solprognosens tillförlitlighet | 70 % | Den del av prognosen som man räknar med. Lägre är försiktigare. |
 | Sol | Huseffektsensor | ingen | Valfri sensor med den effekt som hela huset använder (W eller kW), utan batteriet. En elbilsladdare snedvrider genomsnittet, så lämna den utanför om du kan. |
 | Försäljning | Försäljning: budgetmodell | på | Planera försäljning och väntan med egen förbrukning och sol fram till nästa laddning. Av: den gamla fasta reserven. |

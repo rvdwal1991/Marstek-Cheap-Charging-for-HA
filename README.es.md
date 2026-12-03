@@ -284,7 +284,7 @@ La integración lee los precios de un atributo de un sensor (por defecto `foreca
 | Precio negativo | Precio negativo: límite | € 0,00 | Por debajo de este precio horario la batería carga. |
 | Precio negativo | Precio negativo: cómo repartir la energía | Por valor | Repartir por valor (menor potencia) o beneficio máximo (mejores horas primero). |
 | Solar | Usar la previsión solar | Activado | Tener en cuenta el rendimiento solar esperado del panel de Energía al cargar por la noche. |
-| Solar | Aprender la fiabilidad a partir de la producción real | Activado | Compara la previsión solar de cada día con lo que los paneles produjeron realmente y usa la mediana de los últimos días como fiabilidad (a partir de 3 días). |
+| Solar | Aprender la fiabilidad a partir de la producción real | Activado | Compara la previsión solar de cada día con lo que los paneles produjeron realmente y usa la mediana de los últimos días como fiabilidad (a partir de 3 días). También aprende, para cada hora del día, qué parte de la previsión se produce realmente (sombra a partir de cierta hora) y reparte la previsión en consecuencia; el total del día no cambia. |
 | Solar | Fiabilidad de la previsión solar | 70 % | La parte de la previsión con la que contar. Más baja es más prudente. |
 | Solar | Sensor de potencia de la casa | ninguno | Sensor opcional con la potencia que consume toda la casa (W o kW), sin la batería. Un cargador de coche distorsiona la media, así que déjalo fuera si puedes. |
 | Venta | Venta: modelo de presupuesto | activado | Planificar la venta y la espera con el consumo propio y el sol hasta la próxima carga. Desactivado: la antigua reserva fija. |

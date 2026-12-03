@@ -46,6 +46,8 @@ async def async_get_config_entry_diagnostics(
             "geleerd": coordinator.calibration.factor(),
             "dagen_geleerd": len(coordinator.calibration.ratios),
             "verhoudingen": coordinator.calibration.ratios,
+            "dagen_vorm": len(coordinator.calibration.shape_days),
+            "vorm_per_uur": {str(h): f for h, f in coordinator.calibration.shape().items() if f != 1.0},
             "teller": list(coordinator._solar_counters),
         },
         "huisverbruik": {

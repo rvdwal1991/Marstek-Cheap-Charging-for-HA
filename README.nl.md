@@ -288,7 +288,7 @@ De integratie leest de prijzen uit een attribuut van één sensor (standaard `fo
 | Negatieve prijs | Negatieve prijs: grens | € 0,00 | Onder deze uurprijs laadt de accu. |
 | Negatieve prijs | Negatieve prijs: verdeling van de energie | Naar waarde | Naar waarde (lager vermogen) of maximale opbrengst (beste uren eerst). |
 | Zon | Zonneverwachting gebruiken | Aan | Houd bij het bijladen 's nachts rekening met de verwachte zonne-opbrengst uit het Energie-dashboard. |
-| Zon | Betrouwbaarheid leren van de werkelijke opbrengst | Aan | Vergelijk per dag de zonneverwachting met wat de panelen echt leverden en gebruik de mediaan van de laatste dagen als betrouwbaarheid (vanaf 3 dagen). |
+| Zon | Betrouwbaarheid leren van de werkelijke opbrengst | Aan | Vergelijk per dag de zonneverwachting met wat de panelen echt leverden en gebruik de mediaan van de laatste dagen als betrouwbaarheid (vanaf 3 dagen). Leert ook per uur van de dag hoeveel van de verwachting echt wordt gehaald (schaduw na een bepaald uur) en verschuift de verwachting daarnaar; de dagsom blijft gelijk. |
 | Zon | Betrouwbaarheid zonneverwachting | 70 % | Het deel van de verwachting waarop je rekent. Lager is voorzichtiger. |
 | Zon | Huisverbruiksensor | geen | Optionele sensor met het vermogen dat het hele huis verbruikt (W of kW), zonder de accu. Een laadpaal vertekent het gemiddelde, laat die er dus zo mogelijk buiten. |
 | Verkoop | Verkoop: budgetmodel | aan | Plan verkopen en wachten met eigen verbruik en zon tot het volgende laden. Uit: de oude vaste reserve. |
