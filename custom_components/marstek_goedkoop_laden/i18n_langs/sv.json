@@ -575,6 +575,58 @@
   [
    " · de zon vult de rest bij",
    " · solen fyller på resten"
+  ],
+  [
+   "vasthouden: ontladen geblokkeerd",
+   "håller kvar: urladdning blockerad"
+  ],
+  [
+   "vasthouden voorbij",
+   "hållandet över"
+  ],
+  [
+   "prijs onder de kostprijs van",
+   "pris under självkostnadspriset på"
+  ],
+  [
+   "de energie is later meer waard (verkoop of eigen verbruik in een duurder uur)",
+   "energin är värd mer senare (försäljning eller egen förbrukning en dyrare timme)"
+  ],
+  [
+   "niet gestuurd",
+   "inte styrd"
+  ],
+  [
+   "gegevens ontbreken: de SoC is niet beschikbaar",
+   "data saknas: SoC är inte tillgänglig"
+  ],
+  [
+   "gegevens ontbreken: geen prijzen beschikbaar",
+   "data saknas: inga priser tillgängliga"
+  ],
+  [
+   "gegevens ontbreken: de prijzen dekken het huidige uur niet",
+   "data saknas: priserna täcker inte den aktuella timmen"
+  ],
+  [
+   "Geen verkoop: de verkoop levert te weinig op",
+   "Ingen försäljning: försäljningen ger för lite"
+  ],
+  [
+   "Opbrengst te klein",
+   "Intäkt för liten"
+  ],
+  [
+   "minimaal",
+   "minst"
+  ],
+  [
+   "Verkoopt als het meer dan",
+   "Säljer om det ger mer än"
+  ],
+  [
+   "oplevert",
+   "ger"
   ]
  ],
  "pre": [

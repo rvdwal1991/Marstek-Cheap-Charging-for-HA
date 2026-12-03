@@ -624,6 +624,33 @@ class BudgetSellTest(unittest.TestCase):
         _, cheaper = self.run_sell("2026-12-03T06:10:00", previous_refill=(5, 0.9), **mid)
         self.assertEqual(cheaper.refill_memory[0], 6)
 
+    def test_kleine_verkoop_wordt_niet_gestart(self):
+        now = at("2026-12-02T19:10:00")
+        charge = planner.compute_plan(
+            prices=self.prices(), now=now, soc=12.0, capacity_kwh=5.12, max_power_w=2500,
+            efficiency=0.772, charging=False, active=True, tz=TZ,
+        )
+
+        def sell(min_gain, selling=False, previous_hours=()):
+            params = planner.SellParams(margin=0.10, house_power_w=450.0, budget=True, min_gain=min_gain)
+            return planner.compute_sell_plan(
+                charge_plan=charge, now=now, soc=12.0, capacity_kwh=5.12, max_power_w=2500,
+                efficiency=0.772, min_soc=12.0, selling=selling, params=params, tz=TZ,
+                previous_hours=previous_hours,
+            )
+
+        normal = sell(0.0)
+        self.assertEqual(normal.status, "gepland")
+        self.assertGreater(normal.gain_eur, 0.1)
+        # Levert de verkoop minder op dan de ondergrens, dan wordt hij niet gepland en wacht de accu niet.
+        small = sell(normal.gain_eur + 1.0)
+        self.assertEqual(small.status, "geen")
+        self.assertEqual(small.hold_hours, ())
+        self.assertIn("te weinig", small.text)
+        # Een lopende verkoop gaat wel door.
+        running = sell(normal.gain_eur + 1.0, selling=True, previous_hours=normal.sell_hours)
+        self.assertNotIn("te weinig", running.text)
+
     def test_waarde_van_de_voorraad(self):
         _, result = self.run_sell("2026-12-02T19:10:00")
         # De energie in de accu levert per kWh meer op dan de kostprijs: eigen verbruik en verkoop op dure uren.

@@ -14,8 +14,10 @@ Lader opp et Marstek Venus-hjemmebatteri fra nettet i de billigste timene av en 
 strømavtale, slik at det er fullt før prisene går opp.
 
 Utgangspunktet er **selvforsyning**: batteriet fortsetter å regulere seg selv (anti-feed, null
-på måleren). Denne integrasjonen legger til én ting, lading fra nettet i de billigste timene,
-pluss noen valgfrie tillegg rundt det.
+på måleren). Integrasjonen går bare inn der det lønner seg: den lader fra nettet i de billigste
+timene, holder batteriet tilbake så lenge nettet er billigere enn den lagrede energien (eller så lenge
+energien er mer verdt senere) og kan selge overskudd i de dyreste timene. Alt utover ladingen har en
+egen bryter; ellers går batteriet tilbake til anti-feed.
 
 **Du trenger:**
 
@@ -35,7 +37,7 @@ pluss noen valgfrie tillegg rundt det.
 | **Prisstyring** | av | Lader fra nettet i de billigste timene og fordeler effekten over dem. |
 | **Lad ved negativ pris** | på | Lader når timeprisen er negativ, og henter ut mest mulig av vinduet. |
 | **Solprognose** | på | Lader mindre om natten når solen fyller batteriet i løpet av dagen. Krever en solprognose i Energi-dashbordet. |
-| **Tilbakehold under kostpris** | på | Utlader ikke så lenge nettet er billigere enn det den ladede beholdningen kostet. |
+| **Tilbakehold under kostpris** | på | Utlader ikke så lenge nettet er billigere enn det den ladede beholdningen kostet. Med *Salg* på venter det också i timer der energien er mer verdt senere. |
 | **Ingen tap** | av | Streng versjon av tilbakehold: selger heller aldri ladet beholdning under kostpris. |
 | **Salg** | av | Selger overskudd i de dyreste timene. |
 
@@ -153,6 +155,12 @@ under tilbakeholdet (for eksempel en begrenser for en elbillader), husker integr
 og gjenoppretter den etterpå. Marstek kan ikke skille nettstrøm fra solenergi, så under et
 tilbakehold utlades ikke hele batteriet. Tilbakehold krever entiteten for maksimal utladeeffekt.
 
+**Å vente på en bedre time** er en andre grunn til å holde tilbake, fra budsjettmodellen for salg
+(se Salg). Når *Tilbakehold* og *Salg* begge er på, venter batteriet også i timene før et planlagt
+salg, eller før energien er mer verdt som eget forbruk, selv uten ladet beholdning. *Ingen tap* dekker
+ikke dette: det stopper bare salg under kostprisen. Årsaken til hvert tilbakehold står i attributtet
+`historie` på ladeplansensoren.
+
 **Ingen tap** er en egen, strengere bryter: tilbakehold håndheves selv om bryteren Tilbakehold er av,
 og ingenting selges under kostprisen. Hver bokførte kWh gir da minst kostprisen. Det den
 ikke kan utelukke:
@@ -178,7 +186,7 @@ selges. En time brukes til salg når alt dette stemmer:
 
 Salgseffekten fordeles over de valgte timene; ved reserven stopper salget. Om vinteren er det sjelden
 overskudd; valget gjør mest når solen fyller batteriet og det er en pristopp om
-kvelden. Det krever entiteten for tvungen utladeeffekt.
+kvelden. Det krever entiteten for tvungen utladeeffekt. En salgsplan som til sammen gir mindre enn € 0,02 startes ikke, slik at batteriet ikke bytter modus for noen få øre; et pågående salg fortsetter.
 
 **Budsjettmodell** (innstilling *Salg: budsjettmodell*, på som standard). I stedet for én fast reserve ser planen på timene fram til neste ladetidspunkt, også etter ladevinduet (den antar at neste lading faller på samme tid av døgnet som den siste). Eget forbruk og salg konkurrerer time for time på pris: eget forbruk sparer innkjøpsprisen, salg gir salgsprisen. Eget forbruk får energien først, de dyreste timene først. Deretter selges det i timene med høyest salgspris, så lenge den er minst salgsmarginen over det det koster i eget forbruk i den billigste timen som fortsatt dekkes. I timene før salget venter batteriet (*Tilbakehold*), fordi energien er mer verdt på toppen. Den forventede sola teller som forbruk den dekker direkte og som en andel av påfyllingen, verdsatt til salgsprisen i de timene: sol er ikke gratis, den kunne vært matet inn. Derfor bør husforbrukssensoren utelate ladeboksen: den lader fleksibelt og gjør reserven altfor høy. Slå av modellen for den gamle oppførselen (én fast reserve, bare før neste ladevindu).
 

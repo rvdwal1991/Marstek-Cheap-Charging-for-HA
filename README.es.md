@@ -14,8 +14,10 @@ Recarga una batería doméstica Marstek Venus desde la red en las horas más bar
 contrato de electricidad dinámico, para que esté llena antes de que suba el precio.
 
 El punto de partida es el **autoconsumo**: la batería sigue regulándose sola (anti-feed, cero
-en el contador). Esta integración añade una sola cosa, cargar desde la red en las horas más
-baratas, además de unos cuantos extras opcionales a su alrededor.
+en el contador). La integración solo interviene donde ahorra dinero: carga desde la red en las horas
+más baratas, retiene la batería mientras la red sea más barata que la energía almacenada (o mientras
+la energía valga más después) y puede vender un excedente en las horas más caras. Todo lo que va más
+allá de la carga tiene su propio interruptor; si no, la batería vuelve a anti-feed.
 
 **Necesitas:**
 
@@ -35,7 +37,7 @@ baratas, además de unos cuantos extras opcionales a su alrededor.
 | **Control por precio** | desactivado | Carga desde la red en las horas más baratas y reparte la potencia entre ellas. |
 | **Cargar con precio negativo** | activado | Carga cuando el precio horario es negativo y le saca el máximo partido a la ventana. |
 | **Previsión solar** | activado | Carga menos por la noche cuando el sol llenará la batería durante el día. Necesita una previsión solar en el panel de Energía. |
-| **Retener bajo el precio de coste** | activado | No descarga mientras la red sea más barata de lo que costaron las existencias cargadas. |
+| **Retener bajo el precio de coste** | activado | No descarga mientras la red sea más barata de lo que costaron las existencias cargadas. Con *Venta* activada, también espera en las horas en que la energía valdrá más después. |
 | **Sin pérdidas** | desactivado | Versión estricta de retener: además, nunca vende existencias cargadas por debajo del precio de coste. |
 | **Venta** | desactivado | Vende el excedente en las horas más caras. |
 
@@ -159,6 +161,12 @@ integración recuerda ese valor y lo restaura después. La Marstek no distingue 
 red de la solar, así que durante una retención no se descarga toda la batería. Retener necesita
 la entidad de la potencia máxima de descarga.
 
+**Esperar una hora mejor** es un segundo motivo para retener, del modelo de presupuesto de la venta
+(véase Venta). Con *Retener* y *Venta* activados, la batería también espera en las horas previas a una
+venta prevista, o antes de que la energía valga más como consumo propio, incluso sin existencias
+cargadas. *Sin pérdida* no cubre esto: solo impide ventas por debajo del precio de coste. El motivo de
+cada retención figura en el atributo `historie` del sensor del plan de carga.
+
 **Sin pérdidas** es un interruptor aparte y más estricto: se impone la retención aunque el
 interruptor de Retener esté desactivado, y no se vende nada por debajo del precio de coste. Cada
 kWh contabilizado rinde entonces al menos su precio de coste. Lo que no puede descartar:
@@ -186,7 +194,7 @@ realmente sobra. Una hora se usa para vender cuando se cumple todo lo siguiente:
 La potencia de venta se reparte entre las horas elegidas; al llegar a la reserva, la venta se
 detiene. En invierno rara vez hay excedente; la opción sirve sobre todo cuando el sol llena la
 batería y hay un pico de precio por la tarde. Necesita la entidad de la potencia de descarga
-forzada.
+forzada. Un plan de venta que rinda menos de € 0,02 en total no se inicia, para que la batería no conmute por unos céntimos; una venta en curso continúa.
 
 **Modelo de presupuesto** (ajuste *Venta: modelo de presupuesto*, activado por defecto). En lugar de una reserva fija, el plan mira las horas hasta el próximo momento de carga, también después de la ventana de carga (supone que la próxima carga cae a la misma hora del día que la última). El consumo propio y la venta compiten hora a hora por el precio: el consumo propio ahorra el precio de compra, vender aporta el precio de venta. El consumo propio recibe primero la energía, las horas más caras primero. Después se vende en las horas con el precio de venta más alto, mientras sea al menos el margen de venta superior a lo que cuesta en consumo propio en la hora más barata aún cubierta. En las horas antes de la venta la batería espera (*Retener*), porque la energía vale más en el pico. El sol previsto cuenta como consumo que cubre directamente y como parte del relleno, valorado al precio de venta de esas horas: el sol no es gratis, podría haberse vertido a la red. Para ello, el sensor de consumo de la casa debe excluir el cargador del coche: carga de forma flexible y hace la reserva demasiado alta. Desactiva el modelo para recuperar el comportamiento anterior (una reserva fija, solo antes de la próxima ventana de carga).
 

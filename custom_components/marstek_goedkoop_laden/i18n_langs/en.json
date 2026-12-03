@@ -575,6 +575,58 @@
   [
    " · de zon vult de rest bij",
    " · the sun fills the rest"
+  ],
+  [
+   "vasthouden: ontladen geblokkeerd",
+   "hold: discharging blocked"
+  ],
+  [
+   "vasthouden voorbij",
+   "hold over"
+  ],
+  [
+   "prijs onder de kostprijs van",
+   "price below the cost price of"
+  ],
+  [
+   "de energie is later meer waard (verkoop of eigen verbruik in een duurder uur)",
+   "the energy is worth more later (selling or own use in a pricier hour)"
+  ],
+  [
+   "niet gestuurd",
+   "not controlled"
+  ],
+  [
+   "gegevens ontbreken: de SoC is niet beschikbaar",
+   "data missing: the SoC is not available"
+  ],
+  [
+   "gegevens ontbreken: geen prijzen beschikbaar",
+   "data missing: no prices available"
+  ],
+  [
+   "gegevens ontbreken: de prijzen dekken het huidige uur niet",
+   "data missing: the prices do not cover the current hour"
+  ],
+  [
+   "Geen verkoop: de verkoop levert te weinig op",
+   "No selling: the sale earns too little"
+  ],
+  [
+   "Opbrengst te klein",
+   "Revenue too small"
+  ],
+  [
+   "minimaal",
+   "at least"
+  ],
+  [
+   "Verkoopt als het meer dan",
+   "Sells if it earns more than"
+  ],
+  [
+   "oplevert",
+   "earns"
   ]
  ],
  "pre": [

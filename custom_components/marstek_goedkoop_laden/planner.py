@@ -556,6 +556,8 @@ class SellParams:
     house_profile: tuple[float, ...] = ()  # 48 waarden in watt (werkdag/weekend per uur), 0 = onbekend
     solar: tuple[tuple[datetime, float], ...] = ()  # (begin van het uur, verwachte Wh)
     solar_factor: float = 1.0
+    # Een verkoop die minder dan dit oplevert (euro) wordt niet gestart; een lopende verkoop gaat door.
+    min_gain: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -956,6 +958,18 @@ def compute_sell_plan(
         if allocation is not None
         else sold * (average - refill_value / efficiency - params.depreciation)
     )
+    if allocation is not None and not selling and gain < params.min_gain:
+        return SellPlan(
+            status=SELL_NONE,
+            text=f"Geen verkoop: de verkoop levert te weinig op (€ {_euro(max(gain, 0.0))}, minimaal € {_euro(params.min_gain)})",
+            steps=(
+                refill_step,
+                price_step,
+                step("Opbrengst te klein", f"€ {_euro(max(gain, 0.0))}, minimaal € {_euro(params.min_gain)}", "stop"),
+                later(f"Verkoopt als het meer dan € {_euro(params.min_gain)} oplevert"),
+            ),
+            **common,
+        )
     day = "morgen " if local(chosen[0].start).date() != local(now).date() else ""
     times = ", ".join(local(s.start).strftime("%H:%M") for s in chosen)
     text = (

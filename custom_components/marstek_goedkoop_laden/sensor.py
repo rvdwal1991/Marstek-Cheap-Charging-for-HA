@@ -134,7 +134,7 @@ class ChargePlanSensor(ChargePlanEntity, SensorEntity):
 
     entity_description: ChargePlanSensorDescription
     # Het stroomschema verandert vaak en hoeft niet in de database.
-    _unrecorded_attributes = frozenset({"stroomschema"})
+    _unrecorded_attributes = frozenset({"stroomschema", "historie"})
 
     def __init__(
         self, coordinator: ChargePlanCoordinator, description: ChargePlanSensorDescription
@@ -156,6 +156,16 @@ class ChargePlanSensor(ChargePlanEntity, SensorEntity):
         if self.entity_description.key == "laadplan":
             # Tijdlijn en controles voor de dashboardkaart.
             attributes["stroomschema"] = self.coordinator.flow
+            # De laatste beslissingen met de reden, de nieuwste eerst.
+            attributes["gegevens"] = (
+                tr(self.coordinator.language, self.coordinator.data_issue)
+                if self.coordinator.data_issue
+                else "ok"
+            )
+            attributes["historie"] = [
+                {"tijd": d["tijd"], "tekst": tr(self.coordinator.language, d["tekst"])}
+                for d in reversed(self.coordinator.decisions)
+            ]
         return attributes
 
 

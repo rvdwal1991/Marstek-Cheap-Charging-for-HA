@@ -4,6 +4,22 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.36.0 (2026-12-03)
+- **Decision history.** The charge plan sensor has a new attribute `historie` with the last 50
+  decisions, newest first, each with time and reason: charge or sale started, hold started (with
+  why: price below cost price, or the energy is worth more later), hold released, data problems.
+  It survives a restart and is not recorded in the database.
+- **Behaviour change: minimal sale gain.** A sale plan that earns less than € 0.02 is no longer
+  started, so the battery does not switch for a few cents. A sale that is already running continues.
+- **Data guard.** When the SoC is missing, no prices are available or the prices do not cover the
+  current hour, nothing new is sent to the Marstek. The reason shows in the new attribute
+  `gegevens` and in the history.
+- **The Marstek is restored when the integration is removed.** A blocked maximum discharge power
+  returns to its previous value and a running force charge or sale is released back to anti-feed.
+  Learned data is kept.
+- **Docs:** [docs/parameters.md](docs/parameters.md) lists which values are measured, learned, set
+  by you or fixed.
+
 ## 1.35.3 (2026-12-03)
 - **Fix: the battery now waits right away once charging is done.** 1.34.1 started the waiting after
   the last planned charge hour, but once charging is finished those hours are gone and the plan fell

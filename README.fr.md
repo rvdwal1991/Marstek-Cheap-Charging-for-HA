@@ -13,9 +13,11 @@
 Recharge une batterie domestique Marstek Venus depuis le réseau pendant les heures les moins
 chères d'un contrat d'électricité dynamique, afin qu'elle soit pleine avant que les prix ne montent.
 
-Le point de départ est l'**autosuffisance** : la batterie continue de se réguler seule (anti-feed,
-zéro au compteur). Cette intégration ajoute une seule chose, la charge depuis le réseau pendant les
-heures les moins chères, plus quelques extras facultatifs autour.
+Le point de départ est l'**autosuffisance** : la batterie continue de se réguler seule (anti-feed,
+zéro au compteur). L'intégration n'intervient que là où cela rapporte : elle charge depuis le réseau
+aux heures les moins chères, retient la batterie tant que le réseau est moins cher que l'énergie
+stockée (ou tant que l'énergie vaudra plus tard) et peut vendre un surplus aux heures les plus chères.
+Tout ce qui dépasse la charge a son propre interrupteur ; sinon la batterie revient en anti-feed.
 
 **Il vous faut :**
 
@@ -35,7 +37,7 @@ heures les moins chères, plus quelques extras facultatifs autour.
 | **Pilotage par les prix** | désactivé | Charge depuis le réseau pendant les heures les moins chères et étale la puissance sur ces heures. |
 | **Charge à prix négatif** | activé | Charge quand le prix horaire est négatif et tire le meilleur parti de la fenêtre. |
 | **Prévision solaire** | activé | Charge moins la nuit quand le soleil remplira la batterie dans la journée. Nécessite une prévision solaire dans le tableau de bord Énergie. |
-| **Maintien sous le prix de revient** | activé | Ne décharge pas tant que le réseau est moins cher que le stock chargé n'a coûté. |
+| **Maintien sous le prix de revient** | activé | Ne décharge pas tant que le réseau est moins cher que le stock chargé n'a coûté. Avec *Vente* activée, elle attend aussi pendant les heures où l'énergie vaudra plus tard. |
 | **Sans perte** | désactivé | Version stricte du maintien : ne vend jamais non plus le stock chargé sous son prix de revient. |
 | **Vente** | désactivé | Vend le surplus pendant les heures les plus chères. |
 
@@ -163,6 +165,12 @@ véhicule électrique), l'intégration mémorise cette valeur et la rétablit en
 distingue pas l'énergie du réseau de l'énergie solaire ; pendant un maintien, toute la batterie
 reste donc sans décharge. Le maintien nécessite l'entité de la puissance de décharge maximale.
 
+**Attendre une meilleure heure** est une deuxième raison de maintenir, issue du modèle de budget de
+la vente (voir Vente). Quand *Maintien* et *Vente* sont tous deux activés, la batterie attend aussi
+pendant les heures avant une vente prévue, ou avant que l'énergie ne vaille plus en autoconsommation,
+même sans stock chargé. *Sans perte* ne couvre pas cela : il empêche seulement les ventes sous le prix
+de revient. La raison de chaque maintien figure dans l'attribut `historie` du capteur du plan de charge.
+
 **Sans perte** est un interrupteur distinct, plus strict : le maintien est imposé même si
 l'interrupteur Maintien est désactivé, et rien n'est vendu sous le prix de revient. Chaque kWh
 comptabilisé rapporte alors au moins son prix de revient. Ce qu'il ne peut pas exclure :
@@ -188,7 +196,7 @@ surplus est vendu. Une heure est retenue pour la vente quand tout ceci est vrai�
 
 La puissance de vente est étalée sur les heures choisies ; à la réserve, la vente s'arrête. En
 hiver, il y a rarement un surplus ; l'option sert surtout quand le soleil remplit la batterie et
-qu'il y a un pic de prix en soirée. Elle nécessite l'entité de la puissance de décharge forcée.
+qu'il y a un pic de prix en soirée. Elle nécessite l'entité de la puissance de décharge forcée. Un plan de vente qui rapporte moins de € 0,02 au total n'est pas lancé, pour que la batterie ne commute pas pour quelques centimes ; une vente en cours continue.
 
 **Modèle de budget** (réglage *Vente : modèle de budget*, activé par défaut). Au lieu d'une réserve fixe, le plan regarde les heures jusqu'au prochain moment de charge, y compris après la fenêtre de charge (il suppose que la prochaine charge tombe à la même heure de la journée que la dernière). Consommation propre et vente se font concurrence heure par heure sur le prix : la consommation propre économise le prix d'achat, la vente rapporte le prix de vente. La consommation propre reçoit l'énergie en premier, les heures les plus chères d'abord. Ensuite on vend aux heures au prix de vente le plus élevé, tant qu'il dépasse d'au moins la marge de vente ce que cela coûte en consommation propre à l'heure la moins chère encore couverte. Dans les heures avant la vente, la batterie attend (*Maintien*), car l'énergie vaut plus au pic. Le soleil attendu compte comme consommation qu'il couvre directement et comme part du remplissage, valorisée au prix de vente de ces heures : le soleil n'est pas gratuit, il aurait pu être injecté. Pour cela, le capteur de consommation de la maison doit exclure la borne de recharge : elle charge de façon flexible et rend la réserve beaucoup trop élevée. Désactivez le modèle pour retrouver l'ancien comportement (une réserve fixe, seulement avant la prochaine fenêtre de charge).
 

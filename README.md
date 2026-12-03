@@ -14,8 +14,10 @@ Tops up a Marstek Venus home battery from the grid during the cheapest hours of 
 electricity contract, so it is full before prices go up.
 
 The starting point is **self-sufficiency**: the battery keeps regulating itself (anti-feed, zero
-on the meter). This integration adds one thing, charging from the grid in the cheapest hours,
-plus a few optional extras around it.
+on the meter). The integration only steps in where that is worth money: it charges from the grid
+in the cheapest hours, holds the battery while the grid is cheaper than the stored energy (or
+while the energy is worth more later), and can sell a surplus in the most expensive hours.
+Everything beyond the charging has its own switch, and otherwise the battery returns to anti-feed.
 
 **You need:**
 
@@ -35,7 +37,7 @@ plus a few optional extras around it.
 | **Price control** | off | Charges from the grid in the cheapest hours and spreads the power over them. |
 | **Charge at negative price** | on | Charges when the hourly price is negative, and makes the most of the window. |
 | **Solar forecast** | on | Charges less at night when the sun will fill the battery during the day. Needs a solar forecast in the Energy dashboard. |
-| **Hold below cost price** | on | Does not discharge while the grid is cheaper than the charged stock cost. |
+| **Hold below cost price** | on | Does not discharge while the grid is cheaper than the charged stock cost. With *Selling* on it also waits in hours where the energy is worth more later. |
 | **No loss** | off | Strict version of hold: also never sells charged stock below cost price. |
 | **Selling** | off | Sells surplus in the most expensive hours. |
 
@@ -154,6 +156,12 @@ and restores it afterwards. The Marstek cannot tell grid energy from solar energ
 hold the whole battery is not discharged. Hold needs the entity for the maximum discharge
 power.
 
+**Waiting for a better hour** is a second reason to hold, from the selling budget model (see
+[Selling](#selling)). With *Hold* and *Selling* both on, the battery also waits in the hours before a
+planned sale, or before the energy is worth more as own consumption, even when there is no
+charged stock. *No loss* does not cover this: it only stops sales below the cost price. The
+reason of every hold shows in the `historie` attribute of the charge plan sensor.
+
 **No loss** is a separate, stricter switch: hold is enforced even if the Hold switch is off, and
 nothing is sold below the cost price. Every booked kWh then earns at least its cost price. What it
 cannot rule out:
@@ -177,7 +185,9 @@ sold. An hour is used for selling when all of this holds:
    consumption until recharging, with an adjustable minimum (default 20 %).
 4. **It is one of the most expensive hours** before the charge window.
 
-The sell power is spread over the chosen hours; at the reserve, selling stops. In winter there
+The sell power is spread over the chosen hours; at the reserve, selling stops. A sale plan that
+would earn less than € 0.02 in total is not started, so the battery does not switch for a few
+cents; a sale that is already running continues. In winter there
 is rarely a surplus; the option mostly does something when the sun fills the battery and there is
 an evening price peak. It needs the entity for the forcible discharge power.
 
@@ -287,6 +297,8 @@ The integration reads the prices from an attribute of one sensor (default `forec
 | Selling | Selling: average own consumption | 400 W | Determines the reserve until recharging, and is the fixed own consumption for the solar surplus. |
 | Selling | Selling: minimum reserve | 20 % | Nothing is sold below this SoC. |
 | Selling | Sell price: factor and deduction | 1 and €0 | Sell price = hourly price × factor − deduction. |
+
+Which values are measured, learned, set by you or fixed: see [docs/parameters.md](docs/parameters.md).
 
 The maximum charge power (the Marstek's *Max. Charge power*) determines the number of charge
 hours. Set it lower and it plans more hours and charges more gently.

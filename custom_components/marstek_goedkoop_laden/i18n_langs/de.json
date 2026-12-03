@@ -575,6 +575,58 @@
   [
    " · de zon vult de rest bij",
    " · die Sonne füllt den Rest nach"
+  ],
+  [
+   "vasthouden: ontladen geblokkeerd",
+   "Halten: Entladen gesperrt"
+  ],
+  [
+   "vasthouden voorbij",
+   "Halten vorbei"
+  ],
+  [
+   "prijs onder de kostprijs van",
+   "Preis unter dem Einstandspreis von"
+  ],
+  [
+   "de energie is later meer waard (verkoop of eigen verbruik in een duurder uur)",
+   "die Energie ist später mehr wert (Verkauf oder Eigenverbrauch in einer teureren Stunde)"
+  ],
+  [
+   "niet gestuurd",
+   "nicht gesteuert"
+  ],
+  [
+   "gegevens ontbreken: de SoC is niet beschikbaar",
+   "Daten fehlen: der SoC ist nicht verfügbar"
+  ],
+  [
+   "gegevens ontbreken: geen prijzen beschikbaar",
+   "Daten fehlen: keine Preise verfügbar"
+  ],
+  [
+   "gegevens ontbreken: de prijzen dekken het huidige uur niet",
+   "Daten fehlen: die Preise decken die aktuelle Stunde nicht ab"
+  ],
+  [
+   "Geen verkoop: de verkoop levert te weinig op",
+   "Kein Verkauf: der Verkauf bringt zu wenig ein"
+  ],
+  [
+   "Opbrengst te klein",
+   "Ertrag zu klein"
+  ],
+  [
+   "minimaal",
+   "mindestens"
+  ],
+  [
+   "Verkoopt als het meer dan",
+   "Verkauft, wenn es mehr als"
+  ],
+  [
+   "oplevert",
+   "einbringt"
   ]
  ],
  "pre": [

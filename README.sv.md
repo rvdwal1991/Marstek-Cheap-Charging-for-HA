@@ -14,8 +14,10 @@ Laddar upp ett Marstek Venus-hembatteri från nätet under de billigaste timmarn
 elavtal med dynamiska priser, så att det är fullt innan priserna stiger.
 
 Utgångspunkten är **självförsörjning**: batteriet fortsätter att styra sig självt (anti-feed, noll
-på mätaren). Integrationen lägger till en enda sak, laddning från nätet under de billigaste
-timmarna, plus några valfria extrafunktioner runt omkring.
+på mätaren). Integrationen ingriper bara där det lönar sig: den laddar från nätet de billigaste
+timmarna, håller kvar batteriet så länge nätet är billigare än den lagrade energin (eller så länge
+energin är värd mer senare) och kan sälja ett överskott de dyraste timmarna. Allt utöver laddningen
+har en egen brytare; annars går batteriet tillbaka till anti-feed.
 
 **Du behöver:**
 
@@ -35,7 +37,7 @@ timmarna, plus några valfria extrafunktioner runt omkring.
 | **Prisstyrning** | av | Laddar från nätet under de billigaste timmarna och sprider effekten över dem. |
 | **Ladda vid negativt pris** | på | Laddar när timpriset är negativt och får ut det mesta av fönstret. |
 | **Solprognos** | på | Laddar mindre på natten när solen kommer att fylla batteriet under dagen. Kräver en solprognos i Energipanelen. |
-| **Spärr under kostnadspris** | på | Urladdar inte så länge nätet är billigare än vad det laddade lagret kostade. |
+| **Spärr under kostnadspris** | på | Urladdar inte så länge nätet är billigare än vad det laddade lagret kostade. Med *Försäljning* på väntar det också under timmar då energin är värd mer senare. |
 | **Ingen förlust** | av | Strikt version av spärren: säljer heller aldrig laddat lager under kostnadspris. |
 | **Försäljning** | av | Säljer överskott under de dyraste timmarna. |
 
@@ -153,6 +155,12 @@ under spärren (till exempel en begränsare för en elbilsladdare) kommer integr
 och återställer det efteråt. Marstek kan inte skilja nätenergi från solenergi, så under en
 spärr urladdas inte hela batteriet. Spärren kräver entiteten för den maximala urladdningseffekten.
 
+**Vänta på en bättre timme** är en andra orsak till spärr, från säljbudgetmodellen (se Försäljning).
+När *Spärr* och *Försäljning* båda är på väntar batteriet även under timmarna före en planerad
+försäljning, eller innan energin är värd mer som egen förbrukning, även utan laddat lager. *Ingen
+förlust* täcker inte detta: det stoppar bara försäljning under kostnadspriset. Orsaken till varje spärr
+finns i attributet `historie` på laddplanssensorn.
+
 **Ingen förlust** är en separat, strängare brytare: spärren upprätthålls även om brytaren Spärr är avstängd, och
 inget säljs under kostnadspriset. Varje bokförd kWh ger då minst sitt kostnadspris. Det den
 inte kan utesluta:
@@ -178,7 +186,7 @@ säljs. En timme används för försäljning när allt det här gäller:
 
 Säljeffekten sprids över de valda timmarna; vid reserven upphör försäljningen. På vintern finns det
 sällan överskott; alternativet gör mest nytta när solen fyller batteriet och det finns
-en kvällsprisspik. Det kräver entiteten för den tvingade urladdningseffekten.
+en kvällsprisspik. Det kräver entiteten för den tvingade urladdningseffekten. En säljplan som sammanlagt ger mindre än € 0,02 startas inte, så att batteriet inte växlar för några ören; en pågående försäljning fortsätter.
 
 **Budgetmodell** (inställning *Försäljning: budgetmodell*, på som standard). I stället för en fast reserv tittar planen på timmarna fram till nästa laddtillfälle, även efter laddfönstret (den antar att nästa laddning infaller på samma tid på dygnet som den senaste). Egen förbrukning och försäljning konkurrerar timme för timme på pris: egen förbrukning sparar inköpspriset, försäljning ger säljpriset. Den egna förbrukningen får energin först, de dyraste timmarna först. Därefter säljs det i timmarna med högst säljpris, så länge det är minst säljmarginalen över vad det kostar i egen förbrukning i den billigaste timme som fortfarande täcks. I timmarna före försäljningen väntar batteriet (*Spärr*), eftersom energin är värd mer på toppen. Den förväntade solen räknas som förbrukning den täcker direkt och som en andel av återfyllnaden, värderad till säljpriset för de timmarna: solen är inte gratis, den kunde ha matats ut. För det bör husförbrukningssensorn utelämna laddboxen: den laddar flexibelt och gör reserven alldeles för hög. Stäng av modellen för det gamla beteendet (en fast reserv, bara före nästa laddfönster).
 

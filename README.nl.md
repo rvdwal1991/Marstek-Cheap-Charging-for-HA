@@ -14,8 +14,10 @@ Laadt een Marstek Venus-thuisbatterij bij in de goedkoopste uren van een dynamis
 stroomcontract, zodat hij vol is voordat de stroom duur wordt.
 
 Het uitgangspunt is **zelfvoorzienend zijn**: de batterij blijft gewoon zelf regelen (anti-feed,
-nul op de meter). Deze integratie doet één ding erbij, uit het net bijladen in de goedkoopste
-uren, plus een paar optionele extra's eromheen.
+nul op de meter). De integratie grijpt alleen in waar dat geld oplevert: hij laadt uit het net in de
+goedkoopste uren, houdt de accu vast zolang het net goedkoper is dan de opgeslagen stroom (of zolang
+de stroom later meer waard is) en kan overschot verkopen in de duurste uren. Alles naast het bijladen
+heeft een eigen schakelaar; anders valt de batterij terug op anti-feed.
 
 **Je hebt nodig:**
 
@@ -35,7 +37,7 @@ uren, plus een paar optionele extra's eromheen.
 | **Prijssturing** | uit | Laadt uit het net in de goedkoopste uren en spreidt het vermogen over die uren. |
 | **Laden bij negatieve prijs** | aan | Laadt als de uurprijs negatief is en haalt het meeste uit het venster. |
 | **Zonneverwachting** | aan | Laadt 's nachts minder bij als de zon de accu overdag vult. Vraagt een zonneverwachting in het Energie-dashboard. |
-| **Vasthouden onder kostprijs** | aan | Ontlaadt niet zolang het net goedkoper is dan wat de bijgeladen stroom kostte. |
+| **Vasthouden onder kostprijs** | aan | Ontlaadt niet zolang het net goedkoper is dan wat de bijgeladen stroom kostte. Met *Verkoop* aan wacht hij ook in uren waarin de stroom later meer waard is. |
 | **Geen verlies** | uit | Strenge versie van vasthouden: verkoopt bijgeladen voorraad ook nooit onder de kostprijs. |
 | **Verkopen** | uit | Verkoopt overschot in de duurste uren. |
 
@@ -155,6 +157,12 @@ integratie die waarde en zet hem er daarna terug. De Marstek kan netstroom niet 
 onderscheiden, dus tijdens vasthouden wordt de hele accu niet ontladen. Vasthouden vraagt de
 entiteit voor het maximale ontlaadvermogen.
 
+**Wachten op een beter uur** is een tweede reden om vast te houden, uit het budgetmodel van het
+verkopen (zie Verkoop). Staan *Vasthouden* en *Verkoop* allebei aan, dan wacht de accu ook in de uren
+vóór een geplande verkoop, of vóór de stroom als eigen verbruik meer waard is, ook zonder bijgeladen
+voorraad. *Geen verlies* dekt dit niet: dat houdt alleen verkoop onder de kostprijs tegen. De reden
+van elke vasthoudperiode staat in het attribuut `historie` van de laadplan-sensor.
+
 **Geen verlies** is een aparte, strengere schakelaar: vasthouden wordt afgedwongen, ook als die
 schakelaar uit staat, en er wordt niets onder de kostprijs verkocht. Elke geboekte kWh levert dan
 minstens zijn kostprijs op. Wat het niet kan uitsluiten:
@@ -180,7 +188,7 @@ overblijft. Een uur wordt gebruikt om te verkopen als dit allemaal geldt:
 
 Het verkoopvermogen wordt over de gekozen uren gespreid; bij de reserve stopt het verkopen. In de
 winter is er zelden overschot; de optie doet vooral iets als de zon de accu vult en er 's avonds
-een prijspiek is. Hij vraagt de entiteit voor het geforceerde ontlaadvermogen.
+een prijspiek is. Hij vraagt de entiteit voor het geforceerde ontlaadvermogen. Een verkoopplan dat in totaal minder dan € 0,02 oplevert wordt niet gestart, zodat de accu niet voor een paar cent schakelt; een lopende verkoop gaat door.
 
 **Budgetmodel** (instelling *Verkoop: budgetmodel*, standaard aan). In plaats van één vaste reserve
 kijkt het plan naar de uren tot het volgende laadmoment, ook na het laadvenster (het neemt dan aan

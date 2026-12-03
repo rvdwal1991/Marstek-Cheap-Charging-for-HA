@@ -14,8 +14,10 @@ Laadt in Marstek Venus-thúsbatterij by yn de goedkeapste oeren fan in dynamysk
 stroomkontrakt, sadat er fol is foardat de prizen omheech geane.
 
 It útgongspunt is **selsfoarsjennend wêze**: de batterij bliuwt gewoan sels regelje (anti-feed, nul
-op de mjitter). Dizze yntegraasje docht ien ding derby, út it net bylade yn de goedkeapste oeren,
-plus in pear opsjonele ekstra's dêromhinne.
+op de mjitter). De yntegraasje stapt allinnich yn dêr't dat jild opsmyt: hy lead út it net yn de
+goedkeapste oeren, hâldt de batterij fêst salang't it net goedkeaper is as de opslein enerzjy (of
+salang't de enerzjy letter mear wurdich is) en kin oerskot ferkeapje yn de djoerste oeren. Alles neist
+it byladen hat in eigen skeakelder; oars falt de batterij werom op anti-feed.
 
 **Do hast nedich:**
 
@@ -35,7 +37,7 @@ plus in pear opsjonele ekstra's dêromhinne.
 | **Priissturing** | út | Laadt yn de goedkeapste oeren út it net en ferspriedt it fermogen oer dy oeren. |
 | **Lade by negative priis** | oan | Laadt as de oerepriis negatyf is en makket it measte fan it finster. |
 | **Sinneprognose** | oan | Laadt yn de nacht minder as de sinne de batterij oerdeis fol makket. Hat in sinneprognose yn it Enerzjydashboerd nedich. |
-| **Fêsthâlde ûnder kostpriis** | oan | Ûntladt net salang't it net goedkeaper is as wat it byladen foarried kostet. |
+| **Fêsthâlde ûnder kostpriis** | oan | Ûntladt net salang't it net goedkeaper is as wat it byladen foarried kostet. Mei *Ferkeap* oan wachtet er ek yn oeren dêr't de enerzjy letter mear wurdich is. |
 | **Gjin ferlies** | út | Strange ferzje fan fêsthâlde: ferkeapet byladen foarried ek nea ûnder de kostpriis. |
 | **Ferkeap** | út | Ferkeapet oerskot yn de djoerste oeren. |
 
@@ -152,6 +154,12 @@ en jout se letter werom. De Marstek kin netenerzjy net ûnderskiede fan sinne-en
 fêsthâlden wurdt de hiele batterij net ûntladen. Fêsthâlde hat de entiteit foar it maksimale ûntladefermogen
 nedich.
 
+**Wachtsje op in better oere** is in twadde reden om fêst te hâlden, út it budzjetmodel fan it
+ferkeapjen (sjoch Ferkeap). Steane *Fêsthâlde* en *Ferkeap* beide oan, dan wachtet de batterij ek yn de
+oeren foar in plande ferkeap, of foar't de enerzjy as eigen gebrûk mear wurdich is, ek sûnder byladen
+foarried. *Gjin ferlies* dekt dit net: dat hâldt allinnich ferkeap ûnder de kostpriis tsjin. De reden
+fan elke fêsthâldperioade stiet yn it attribút `historie` fan de laadplan-sensor.
+
 **Gjin ferlies** is in aparte, strangere skeakeler: fêsthâlde wurdt ôfdwongen, ek as de skeakeler Fêsthâlde út stiet, en
 der wurdt neat ûnder de kostpriis ferkocht. Elke boekte kWh bringt dan minstens syn kostpriis op. Wat it
 net útslute kin:
@@ -177,7 +185,7 @@ In oere wurdt brûkt om te ferkeapjen as dit alles opgiet:
 
 It ferkeapfermogen wurdt oer de keazen oeren ferspraat; oan de reserve hâldt it ferkeapjen op. Yn de winter is
 der selden oerskot; de opsje docht benammen wat as de sinne de batterij fol makket en der in
-jûnspriispiek is. Hy hat de entiteit foar it twongen ûntladefermogen nedich.
+jûnspriispiek is. Hy hat de entiteit foar it twongen ûntladefermogen nedich. In ferkeapplan dat yn totaal minder as € 0,02 opsmyt wurdt net start, sadat de batterij net foar in pear sinten skeakelt; in lopende ferkeap giet troch.
 
 **Budzjetmodel** (ynstelling *Ferkeapje: budzjetmodel*, standert oan). Yn plak fan ien fêste reserve sjocht it plan nei de oeren oant it folgjende laadmomint, ek nei it laadfinster (it giet derfan út dat it folgjende laden op itselde oere fan de dei falt as it lêste). Eigen ferbrûk en ferkeapje konkurrearje per oere op priis: eigen ferbrûk besparret de ynkeappriis, ferkeapje bringt de ferkeappriis op. Eigen ferbrûk krijt earst de enerzjy, de djoerste oeren earst. Dêrnei wurdt ferkocht yn de oeren mei de heechste ferkeappriis, salang't dy teminsten de ferkeapmarzje boppe leit wat it yn eigen ferbrûk kostet yn it goedkeapste oere dat noch dutsen is. Yn de oeren foar de ferkeap wachtet de accu (*Fêsthâlde*), omdat de enerzjy op de piek mear wurdich is. De ferwachte sinne telt mei as ferbrûk dat se direkt dekt, en as oanpart fan de weromfolling, wurdearre tsjin de ferkeappriis fan dy oeren: sinne is net fergees, se koe ek weromlevere wurde. Dêrfoar moat de húsferbrûksensor de laadpeal weilitte: dy laadt fleksibel en makket de reserve folle te heech. Set it model út foar it âlde gedrach (in fêste reserve, allinnich foar it folgjende laadfinster).
 

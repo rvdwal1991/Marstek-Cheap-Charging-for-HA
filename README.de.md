@@ -14,8 +14,11 @@ Lädt einen Marstek-Venus-Heimspeicher in den günstigsten Stunden eines dynamis
 Stromvertrags aus dem Netz nach, sodass er voll ist, bevor die Preise steigen.
 
 Ausgangspunkt ist die **Eigenversorgung**: Der Speicher regelt sich weiterhin selbst (anti-feed,
-null am Zähler). Diese Integration fügt eine Sache hinzu, nämlich das Laden aus dem Netz in den
-günstigsten Stunden, dazu ein paar optionale Extras drumherum.
+null am Zähler). Die Integration greift nur ein, wo es Geld bringt: Sie lädt in den günstigsten
+Stunden aus dem Netz, hält den Speicher zurück, solange das Netz günstiger ist als die gespeicherte
+Energie (oder solange die Energie später mehr wert ist), und kann einen Überschuss in den teuersten
+Stunden verkaufen. Alles neben dem Laden hat einen eigenen Schalter; sonst fällt der Speicher auf
+anti-feed zurück.
 
 **Du brauchst:**
 
@@ -35,7 +38,7 @@ günstigsten Stunden, dazu ein paar optionale Extras drumherum.
 | **Preissteuerung** | aus | Lädt in den günstigsten Stunden aus dem Netz und verteilt die Leistung auf diese Stunden. |
 | **Laden bei negativem Preis** | an | Lädt, wenn der Stundenpreis negativ ist, und holt das Beste aus dem Fenster heraus. |
 | **Solarprognose** | an | Lädt nachts weniger, wenn die Sonne den Akku tagsüber füllen wird. Erfordert eine Solarprognose im Energie-Dashboard. |
-| **Halten unter Einstandspreis** | an | Entlädt nicht, solange das Netz günstiger ist, als der geladene Vorrat gekostet hat. |
+| **Halten unter Einstandspreis** | an | Entlädt nicht, solange das Netz günstiger ist, als der geladene Vorrat gekostet hat. Mit *Verkauf* an wartet er auch in Stunden, in denen die Energie später mehr wert ist. |
 | **Kein Verlust** | aus | Strenge Variante von Halten: Verkauft außerdem nie geladenen Vorrat unter dem Einstandspreis. |
 | **Verkauf** | aus | Verkauft Überschuss in den teuersten Stunden. |
 
@@ -153,6 +156,12 @@ und stellt ihn danach wieder her. Die Marstek kann Netzenergie nicht von Solaren
 Haltens der ganze Akku nicht entladen. Halten braucht die Entität für die maximale
 Entladeleistung.
 
+**Warten auf eine bessere Stunde** ist ein zweiter Grund zum Halten, aus dem Budgetmodell des
+Verkaufens (siehe Verkauf). Sind *Halten* und *Verkauf* beide an, wartet der Akku auch in den Stunden
+vor einem geplanten Verkauf oder bevor die Energie als Eigenverbrauch mehr wert ist, selbst ohne
+geladenen Vorrat. *Kein Verlust* deckt das nicht ab: Es verhindert nur Verkäufe unter dem
+Einstandspreis. Der Grund jedes Haltens steht im Attribut `historie` des Ladeplan-Sensors.
+
 **Kein Verlust** ist ein separater, strengerer Schalter: Halten wird auch bei ausgeschaltetem Schalter Halten erzwungen,
 und unter dem Einstandspreis wird nichts verkauft. Jede gebuchte kWh bringt dann mindestens ihren Einstandspreis ein. Was sich
 nicht ausschließen lässt:
@@ -178,7 +187,7 @@ Eine Stunde wird zum Verkaufen genutzt, wenn all dies zutrifft:
 
 Die Verkaufsleistung wird auf die gewählten Stunden verteilt; bei der Reserve hört das Verkaufen auf. Im Winter gibt es
 selten einen Überschuss; die Option bringt vor allem dann etwas, wenn die Sonne den Akku füllt und es
-abends eine Preisspitze gibt. Sie braucht die Entität für die erzwungene Entladeleistung.
+abends eine Preisspitze gibt. Sie braucht die Entität für die erzwungene Entladeleistung. Ein Verkaufsplan, der insgesamt weniger als € 0,02 einbringt, wird nicht gestartet, damit der Akku nicht für ein paar Cent schaltet; ein laufender Verkauf läuft weiter.
 
 **Budgetmodell** (Einstellung *Verkauf: Budgetmodell*, standardmäßig an). Statt einer festen Reserve betrachtet der Plan die Stunden bis zum nächsten Ladezeitpunkt, auch nach dem Ladefenster (er nimmt an, dass das nächste Laden zur selben Tageszeit liegt wie das letzte). Eigenverbrauch und Verkauf konkurrieren pro Stunde über den Preis: Eigenverbrauch spart den Einkaufspreis, Verkaufen bringt den Verkaufspreis. Der Eigenverbrauch bekommt zuerst die Energie, die teuersten Stunden zuerst. Danach wird in den Stunden mit dem höchsten Verkaufspreis verkauft, solange dieser mindestens die Verkaufsmarge über dem liegt, was es beim Eigenverbrauch in der günstigsten noch gedeckten Stunde kostet. In den Stunden vor dem Verkauf wartet die Batterie (*Halten*), weil die Energie in der Spitze mehr wert ist. Die erwartete Sonne zählt als Verbrauch, den sie direkt deckt, und als Anteil der Wiederauffüllung, bewertet zum Verkaufspreis dieser Stunden: Sonne ist nicht gratis, sie hätte auch eingespeist werden können. Dafür sollte der Hausverbrauchssensor die Wallbox weglassen: Sie lädt flexibel und macht die Reserve viel zu hoch. Schalte das Modell aus für das alte Verhalten (eine feste Reserve, nur vor dem nächsten Ladefenster).
 
