@@ -4,6 +4,14 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.35.3 (2026-12-03)
+- **Fix: the battery now waits right away once charging is done.** 1.34.1 started the waiting after
+  the last planned charge hour, but once charging is finished those hours are gone and the plan fell
+  back to the end of the cheap window. With charging done at 05:52 and the window running until
+  08:00, the battery still discharged at 07:00 for the house at a price lower than what the same
+  energy fetches later. When charging is done and the window still runs, the waiting now starts at
+  once.
+
 ## 1.35.2 (2026-12-03)
 - **Fix: the gain line of the compact card is no longer cut off.** With *Expected today* added, the
   line was too long for a narrow card and ended in "…". It now wraps onto a second line and an

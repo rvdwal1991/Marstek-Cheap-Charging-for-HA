@@ -5,6 +5,7 @@ De prijzen zijn de echte Zonneplan-uurprijzen van 9-11 november 2026.
 
 from __future__ import annotations
 
+import dataclasses
 from datetime import datetime, timedelta, timezone
 import importlib.util
 import json
@@ -631,6 +632,23 @@ class BudgetSellTest(unittest.TestCase):
         # Zonder budgetmodel is er geen schatting.
         _, plain = self.run_sell("2026-12-02T19:10:00", budget=False)
         self.assertIsNone(plain.stock_value_eur)
+
+    def test_wachten_begint_meteen_als_het_laden_klaar_is(self):
+        # Om 07:05 is de accu geladen (98 %) en loopt het goedkope venster nog tot 08:00.
+        now = "2026-12-03T07:05:00"
+        charge, _ = self.run_sell(now, soc=98.0, first="2026-12-03T07:00:00", values=TOMORROW[13:])
+        done = dataclasses.replace(charge, charge_hours=(), status="klaar", energy_kwh=0.0)
+        self.assertEqual(done.window_end.astimezone(TZ).hour, 8)
+        params = planner.SellParams(margin=0.10, house_power_w=450.0, budget=True, solar_factor=1.0)
+        result = planner.compute_sell_plan(
+            charge_plan=done, now=at(now), soc=98.0, capacity_kwh=5.12, max_power_w=2500,
+            efficiency=0.772, min_soc=12.0, selling=False, params=params, tz=TZ,
+            previous_refill=(5, 0.3971),
+        )
+        waiting = [h.astimezone(TZ).hour for h in result.hold_hours]
+        # Het uur zelf (07:00, € 0,81) wacht ook; het begint niet pas aan het einde van het venster.
+        self.assertIn(7, waiting)
+        self.assertIn(8, waiting)
 
     def test_wachten_begint_na_de_laatste_laadbeurt(self):
         charge, result = self.run_sell("2026-12-02T19:10:00")

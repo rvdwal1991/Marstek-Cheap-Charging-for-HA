@@ -795,6 +795,10 @@ def compute_sell_plan(
             return no_window()
         if running and charge_plan.window_end is not None:
             leg_start = max(now, charge_plan.window_end)
+            if not charge_plan.charge_hours:
+                # Er wordt niet (meer) geladen, bijvoorbeeld omdat de accu vol is of het laden klaar is:
+                # de accu levert nu al, ook al loopt het goedkope venster nog door.
+                leg_start = now
             if charge_plan.charge_hours:
                 # Het laden is klaar na het laatste laaduur, ook als het goedkope venster langer duurt:
                 # vanaf dat moment levert de accu weer en telt het budgetmodel mee.
