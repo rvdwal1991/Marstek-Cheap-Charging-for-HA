@@ -1,10 +1,6 @@
 {
  "phrases": [
   [
-   "Geen laadmoment in de gepubliceerde prijzen (prijsverschil te klein, of morgen is nog niet bekend)",
-   "Ingen ladetidspunkt i de publiserte prisene (prisforskjellen er for liten, eller morgendagen er ikke kjent ennå)"
-  ],
-  [
    "Bijladen is klaar · de Marstek regelt weer zelf (anti-feed)",
    "Lading ferdig · Marstek regulerer seg selv igjen (anti-feed)"
   ],
@@ -719,6 +715,58 @@
   [
    "bijladen hervat: er is weer ruimte op de fase",
    "lading gjenopptatt: det er plass på fasen igjen"
+  ],
+  [
+   "Geen bijladen: het beste uur (",
+   "Ingen lading: beste timen ("
+  ],
+  [
+   ") is € ",
+   ") er € "
+  ],
+  [
+   " te duur: bijladen loont pas tot € ",
+   " for dyr: lading lønner seg først opp til € "
+  ],
+  [
+   " (de duurste uren erna kosten gemiddeld € ",
+   " (de dyreste timene etterpå koster i snitt € "
+  ],
+  [
+   "; rendement ",
+   "; virkningsgrad "
+  ],
+  [
+   " % en marge € ",
+   " % og margin € "
+  ],
+  [
+   "Geen bijladen: er zijn nog maar ",
+   "Ingen lading: det finnes bare "
+  ],
+  [
+   " uur aan prijzen bekend en er zijn er minimaal ",
+   " timers priser kjent og minst "
+  ],
+  [
+   " vooruit nodig om te kunnen vergelijken (morgen is nog niet gepubliceerd)",
+   " fremover trengs for å sammenligne (i morgen er ikke publisert ennå)"
+  ],
+  [
+   "Beste uur € ",
+   "Beste time € "
+  ],
+  [
+   " te duur",
+   " for dyr"
+  ],
+  [
+   "Nog maar ",
+   "Bare "
+  ],
+  [
+   " uur aan prijzen bekend",
+   " timers priser kjent"
   ]
  ],
  "pre": [

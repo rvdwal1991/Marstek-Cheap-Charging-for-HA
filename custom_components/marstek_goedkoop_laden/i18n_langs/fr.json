@@ -1,10 +1,6 @@
 {
  "phrases": [
   [
-   "Geen laadmoment in de gepubliceerde prijzen (prijsverschil te klein, of morgen is nog niet bekend)",
-   "Aucun moment de charge dans les prix publiés (écart de prix trop faible, ou les prix de demain ne sont pas encore connus)"
-  ],
-  [
    "Bijladen is klaar · de Marstek regelt weer zelf (anti-feed)",
    "Charge terminée · la Marstek se régule de nouveau seule (anti-feed)"
   ],
@@ -719,6 +715,58 @@
   [
    "bijladen hervat: er is weer ruimte op de fase",
    "charge reprise : de nouveau de la marge sur la phase"
+  ],
+  [
+   "Geen bijladen: het beste uur (",
+   "Pas de recharge : la meilleure heure ("
+  ],
+  [
+   ") is € ",
+   ") est € "
+  ],
+  [
+   " te duur: bijladen loont pas tot € ",
+   " trop cher : la recharge n'est rentable que jusqu'à € "
+  ],
+  [
+   " (de duurste uren erna kosten gemiddeld € ",
+   " (les heures les plus chères ensuite coûtent en moyenne € "
+  ],
+  [
+   "; rendement ",
+   " ; rendement "
+  ],
+  [
+   " % en marge € ",
+   " % et marge € "
+  ],
+  [
+   "Geen bijladen: er zijn nog maar ",
+   "Pas de recharge : seulement "
+  ],
+  [
+   " uur aan prijzen bekend en er zijn er minimaal ",
+   " heures de prix connues et au moins "
+  ],
+  [
+   " vooruit nodig om te kunnen vergelijken (morgen is nog niet gepubliceerd)",
+   " à l'avance sont nécessaires pour comparer (demain n'est pas encore publié)"
+  ],
+  [
+   "Beste uur € ",
+   "Meilleure heure € "
+  ],
+  [
+   " te duur",
+   " trop chère"
+  ],
+  [
+   "Nog maar ",
+   "Seulement "
+  ],
+  [
+   " uur aan prijzen bekend",
+   " heures de prix connues"
   ]
  ],
  "pre": [

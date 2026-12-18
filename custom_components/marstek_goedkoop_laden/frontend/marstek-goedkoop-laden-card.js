@@ -176,6 +176,24 @@ const STYLE = `
   .fact b { display: block; font-size: 15px; font-weight: 500; color: var(--primary-text-color); overflow-wrap: anywhere; }
   .chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; user-select: none;
                -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+  .chart { position: relative; }
+  .chart .tip { position: absolute; top: 34px; transform: translateX(14px); z-index: 3; pointer-events: none;
+    background: var(--thuis-bg-color, var(--card-background-color)); color: var(--primary-text-color);
+    border: 1px solid var(--divider-color); border-radius: 12px; padding: 10px 14px; min-width: 150px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.35); font-size: 15px; }
+  .chart .tip.flip { transform: translateX(calc(-100% - 14px)); }
+  .chart .tip .tt { font-size: 13px; color: var(--secondary-text-color); margin-bottom: 6px; }
+  .chart .tip .tr { display: flex; align-items: center; gap: 10px; }
+  .chart .tip .tn { flex: 1; }
+  .chart .tip .td { width: 10px; height: 10px; border-radius: 50%; background: var(--secondary-text-color); }
+  .chart .tip .td.laden { background: var(--success-color, #43a047); }
+  .chart .tip .td.verkoop { background: var(--warning-color, #ffa600); }
+  .chart .tip .td.negatief, .chart .tip .td.negatief_venster { background: var(--info-color, #039be5); }
+  .chart .tip .td.vasthouden { background: var(--purple-color, #8e24aa); }
+  .chart .tip .td.p-dal { background: var(--thuis-tarief-dal, var(--success-color)); }
+  .chart .tip .td.p-normaal { background: var(--thuis-tarief-normaal, var(--warning-color)); }
+  .chart .tip .td.p-piek { background: var(--thuis-tarief-piek, var(--error-color)); }
+  .chart .tip .tx { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; font-size: 13px; color: var(--secondary-text-color); }
   .chart .hit { fill: transparent; }
   .chart .sel { fill: none; stroke: var(--primary-text-color); stroke-width: 2; rx: 3; }
   .chart .detail { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-height: 28px;
@@ -183,6 +201,10 @@ const STYLE = `
   .chart .detail b { font-size: 18px; font-weight: 500; color: var(--primary-text-color); }
   .chart .detail span { font-size: 13px; color: var(--secondary-text-color); }
   .chart .b { fill: var(--secondary-text-color); opacity: 0.35; }
+.b.p-dal { fill: var(--thuis-tarief-dal, var(--secondary-text-color)); opacity: 0.55; }
+.b.p-normaal { fill: var(--thuis-tarief-normaal, var(--secondary-text-color)); opacity: 0.55; }
+.b.laden, .b.verkoop, .b.negatief, .b.vasthouden { stroke: var(--primary-text-color); stroke-width: 2; paint-order: stroke; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--primary-text-color) 45%, transparent)); }
+.b.p-piek { fill: var(--thuis-tarief-piek, var(--secondary-text-color)); opacity: 0.55; }
   .chart .b.laden { fill: var(--success-color, #43a047); opacity: 1; }
   .chart .b.verkoop { fill: var(--warning-color, #ffa600); opacity: 1; }
   .chart .b.negatief { fill: var(--info-color, #039be5); opacity: 1; }
@@ -1570,7 +1592,7 @@ class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
     // Zijn de staven nog smaller dan een verticaal getal breed is, dan krijgt alleen elke zoveelste staaf zijn prijs.
     const valueEvery = rotated ? Math.max(1, Math.ceil(11 / bw)) : 1;
     const top = rotated ? 34 : 16;
-    const gap = Math.min(3, bw * 0.15);
+    const gap = Math.min(5, bw * 0.28);
     const every = Math.max(1, Math.ceil(26 / bw));
     const showValues = cfg.show_values === true;
     const bottom = showValues && low < 0 ? (rotated ? 36 : 30) : 20;
@@ -1598,7 +1620,8 @@ class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
       }
       const y0 = y(0), y1 = y(row.prijs);
       const barTop = Math.min(y0, y1), barHeight = Math.max(2, Math.abs(y0 - y1));
-      bars += `<rect class="b ${row.soort || ""}" x="${(x + gap / 2).toFixed(1)}" y="${barTop.toFixed(1)}" width="${Math.max(1, bw - gap).toFixed(1)}" height="${barHeight.toFixed(1)}" rx="2"/>`;
+      const tier = row.soort ? "" : (row.prijs < 0.28 ? "p-dal" : (row.prijs < 0.38 ? "p-normaal" : "p-piek"));
+      bars += `<rect class="b ${row.soort || tier}" x="${(x + gap / 2).toFixed(1)}" y="${barTop.toFixed(1)}" width="${Math.max(1, bw - gap).toFixed(1)}" height="${barHeight.toFixed(1)}" rx="2"/>`;
       // Het vermogen waarmee er in dit uur geladen of verkocht wordt, in de staaf zelf.
       if (Number.isFinite(row.vermogen_w) && row.vermogen_w > 0 && bw >= 12 && barHeight >= 34) {
         const kw = row.vermogen_w >= 1000 ? `${number(row.vermogen_w / 1000, 1)} kW` : `${Math.round(row.vermogen_w)} W`;
@@ -1653,15 +1676,26 @@ class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
       : pick.prijs < costLine ? t("€ {x} onder de kostprijs", { x: number(costLine - pick.prijs, 3) })
       : t("€ {x} boven de kostprijs", { x: number(pick.prijs - costLine, 3) })}</span>`;
     const vsSell = sellLine === null || waiting ? "" : `<span>${pick.prijs >= sellLine ? t("Boven de verkoopdrempel") : t("Onder de verkoopdrempel")}</span>`;
+    const hovering = this._selected !== null;
+    const px = ((left + (chosen + 0.5) * bw) / W) * 100;
+    const flip = chosen > rows.length / 2;
+    const dayText = pick.time.toLocaleDateString(language, { weekday: "short", day: "numeric", month: "short" });
+    const dotClass = pick.soort || (pick.prijs < 0.28 ? "p-dal" : (pick.prijs < 0.38 ? "p-normaal" : "p-piek"));
+    const tip = hovering ? `
+      <div class="tip ${flip ? "flip" : ""}" style="left:${px.toFixed(2)}%">
+        <div class="tt">${dayText}, ${hourLabel(pick.time)}:00</div>
+        <div class="tr"><i class="td ${dotClass}"></i><span class="tn">${t("Prijs")}</span><b>€ ${number(pick.prijs, 3)}</b></div>
+        ${(what || vsCost || vsSell) ? `<div class="tx">${what}${vsCost}${vsSell}</div>` : ""}
+      </div>` : "";
     const detail = `
-      <div class="detail" aria-live="polite">
+      <div class="detail" aria-live="polite" ${hovering ? 'style="visibility:hidden"' : ""}>
         <b>€ ${number(pick.prijs, 3)}/kWh</b>
         <span>${hourLabel(pick.time)}:00 – ${hourLabel(new Date(pick.time.getTime() + HOUR))}:00${isNow ? ` · ${t("Nu")}` : ""}</span>
         ${what}${vsCost}${vsSell}
       </div>`;
     return `
       <div class="chart">
-        ${detail}
+        ${detail}${tip}
         <svg viewBox="0 0 ${W.toFixed(0)} ${H}" role="img" aria-label="${t("Prijzen per uur in € per kWh")}">
           <line class="zero" x1="${left}" y1="${y(0).toFixed(1)}" x2="${W}" y2="${y(0).toFixed(1)}"/>
           ${scale}${bars}${power}${limitLines}${days}${marks}${nowLine}${selected}${axis}${hits}
@@ -1694,7 +1728,15 @@ class MarstekGoedkoopLadenPrijzenCard extends MarstekBaseCard {
     // Aanraken of slepen kiest een uur; vertikaal scrollen blijft werken (touch-action: pan-y).
     svg.addEventListener("pointerdown", pick);
     svg.addEventListener("pointermove", (event) => {
-      if (event.pointerType !== "mouse" || event.buttons) pick(event);
+      // Muis: zweven kiest het uur, net als bij de andere staafgrafieken. Aanraken: slepen.
+      if (event.pointerType === "mouse" || event.buttons) pick(event);
+    });
+    svg.addEventListener("pointerleave", (event) => {
+      if (event.pointerType === "mouse" && this._selected !== null) {
+        this._selected = null;
+        this._signature = null;
+        this._render();
+      }
     });
   }
 }

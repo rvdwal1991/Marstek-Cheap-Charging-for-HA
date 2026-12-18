@@ -1,10 +1,6 @@
 {
  "phrases": [
   [
-   "Geen laadmoment in de gepubliceerde prijzen (prijsverschil te klein, of morgen is nog niet bekend)",
-   "Gjin laadmomint yn de publisearre prizen (priisferskil te lyts, of moarn is noch net bekend)"
-  ],
-  [
    "Bijladen is klaar · de Marstek regelt weer zelf (anti-feed)",
    "Bylade is klear · de Marstek regelet wer sels (anti-feed)"
   ],
@@ -719,6 +715,58 @@
   [
    "bijladen hervat: er is weer ruimte op de fase",
    "bylade wer opset: der is wer romte op de faze"
+  ],
+  [
+   "Geen bijladen: het beste uur (",
+   "Net bylade: it bêste oere ("
+  ],
+  [
+   ") is € ",
+   ") is € "
+  ],
+  [
+   " te duur: bijladen loont pas tot € ",
+   " te djoer: bylade wurdt pas lonjend oant € "
+  ],
+  [
+   " (de duurste uren erna kosten gemiddeld € ",
+   " (de djerste oeren dêrnei kostje gemiddeld € "
+  ],
+  [
+   "; rendement ",
+   "; rendemint "
+  ],
+  [
+   " % en marge € ",
+   " % en marzje € "
+  ],
+  [
+   "Geen bijladen: er zijn nog maar ",
+   "Net bylade: der binne noch mar "
+  ],
+  [
+   " uur aan prijzen bekend en er zijn er minimaal ",
+   " oeren oan prizen bekend en der binne op syn minst "
+  ],
+  [
+   " vooruit nodig om te kunnen vergelijken (morgen is nog niet gepubliceerd)",
+   " foarút nedich om te fergelykjen (moarn is noch net publisearre)"
+  ],
+  [
+   "Beste uur € ",
+   "Bêste oere € "
+  ],
+  [
+   " te duur",
+   " te djoer"
+  ],
+  [
+   "Nog maar ",
+   "Noch mar "
+  ],
+  [
+   " uur aan prijzen bekend",
+   " oeren oan prizen bekend"
   ]
  ],
  "pre": [

@@ -4,6 +4,10 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.41.0 (2026-12-18)
+- **Fix (display only): "No charging" now names the real reason.** The status card said "no charge moment in the published prices (price difference too small, or tomorrow is not known yet)", which was a guess between two causes. It now says which one it is, with the numbers from the same calculation as the plan: the best hour, how much too expensive it is, the price up to which charging pays off, and the average of the most expensive hours after it, the efficiency and the margin. When there are too few prices to compare (fewer than the required hours ahead), it says that instead. Translated in all languages. Nothing about the control changed.
+- **Change (card): the price chart shows the hour under the mouse in a floating tooltip,** in the same style as other bar charts (date, price, plan and where the price is relative to the cost price and the sell threshold). On a touch screen touching or dragging still picks the hour. Hours without an action are coloured by price level; planned hours keep their own colour with an outline.
+
 ## 1.40.1 (2026-12-03)
 - **Fix (display only): the status card and the price chart now show the sale that is actually running.** A sale that has started runs at least 15 minutes, even when the plan has already moved on to a later hour. During that time the story line said "Sells 1700 W" (the planned power for the later hour) while the battery sold 900 W, and the chart showed no sale in the current hour. The story line now uses the power the Marstek is really set to, and the current hour is marked as selling with that power. Nothing about the control changed.
 

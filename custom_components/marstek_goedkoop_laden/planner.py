@@ -514,13 +514,35 @@ def compute_plan(
             **common,
         )
 
+    # Geen enkel uur loont: zeg waarom, met de getallen uit dezelfde berekening als het plan.
+    uses = _use_prices(prices, params)
+    judged = [
+        (slot.price - _threshold(use, efficiency, params), index, use)
+        for index, (slot, use) in enumerate(zip(prices, uses))
+        if use is not None
+    ]
+    if not judged:
+        reason = (
+            f"er zijn nog maar {len(prices)} uur aan prijzen bekend en er zijn er minimaal "
+            f"{params.min_lookahead_hours} vooruit nodig om te kunnen vergelijken (morgen is nog niet gepubliceerd)"
+        )
+        short = f"Nog maar {len(prices)} uur aan prijzen bekend"
+    else:
+        gap, index, use = min(judged)
+        slot = prices[index]
+        limit = _threshold(use, efficiency, params)
+        day = "morgen " if local(slot.start).date() != local(now).date() else ""
+        reason = (
+            f"het beste uur ({day}{clock(slot.start)}, € {_euro(slot.price, 3)}) is € {_euro(gap, 3)} te duur: "
+            f"bijladen loont pas tot € {_euro(limit, 3)} "
+            f"(de duurste uren erna kosten gemiddeld € {_euro(use, 3)}; "
+            f"rendement {_euro(efficiency * 100, 0)} % en marge € {_euro(params.margin, 2)})"
+        )
+        short = f"Beste uur € {_euro(gap, 3)} te duur"
     return Plan(
         status=STATUS_NONE,
-        text=(
-            "Geen laadmoment in de gepubliceerde prijzen "
-            "(prijsverschil te klein, of morgen is nog niet bekend)"
-        ),
-        steps=(window_step, step("Geen bijladen", "Prijsverschil te klein of morgen onbekend", "eind")),
+        text=f"Geen bijladen: {reason}",
+        steps=(window_step, step("Geen bijladen", short, "eind")),
         **common,
     )
 
