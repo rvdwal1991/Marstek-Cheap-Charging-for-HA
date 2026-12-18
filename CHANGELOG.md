@@ -4,6 +4,12 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 1.41.2 (2026-12-18)
+- **Fix (display only):** the price chart tooltip no longer runs off the edge of the card on narrow screens.
+
+## 1.41.1 (2026-12-18)
+- **Display only:** the price chart tooltip now has a clearer look (thicker border, more padding, stronger shadow).
+
 ## 1.41.0 (2026-12-18)
 - **Fix (display only): "No charging" now names the real reason.** The status card said "no charge moment in the published prices (price difference too small, or tomorrow is not known yet)", which was a guess between two causes. It now says which one it is, with the numbers from the same calculation as the plan: the best hour, how much too expensive it is, the price up to which charging pays off, and the average of the most expensive hours after it, the efficiency and the margin. When there are too few prices to compare (fewer than the required hours ahead), it says that instead. Translated in all languages. Nothing about the control changed.
 - **Change (card): the price chart shows the hour under the mouse in a floating tooltip,** in the same style as other bar charts (date, price, plan and where the price is relative to the cost price and the sell threshold). On a touch screen touching or dragging still picks the hour. Hours without an action are coloured by price level; planned hours keep their own colour with an outline.

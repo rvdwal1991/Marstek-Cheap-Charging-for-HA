@@ -179,8 +179,8 @@ const STYLE = `
   .chart { position: relative; }
   .chart .tip { position: absolute; top: 34px; transform: translateX(14px); z-index: 3; pointer-events: none;
     background: var(--thuis-bg-color, var(--card-background-color)); color: var(--primary-text-color);
-    border: 1px solid var(--divider-color); border-radius: 12px; padding: 10px 14px; min-width: 150px;
-    box-shadow: 0 6px 20px rgba(0,0,0,.35); font-size: 15px; }
+    border: 2px solid color-mix(in srgb, var(--primary-text-color) 45%, transparent); border-radius: 14px; padding: 12px 16px; min-width: 150px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.5); font-size: 15px; line-height: 1.45; }
   .chart .tip.flip { transform: translateX(calc(-100% - 14px)); }
   .chart .tip .tt { font-size: 13px; color: var(--secondary-text-color); margin-bottom: 6px; }
   .chart .tip .tr { display: flex; align-items: center; gap: 10px; }
@@ -1221,6 +1221,21 @@ class MarstekGoedkoopLadenEditor extends HTMLElement {
 }
 
 class MarstekBaseCard extends HTMLElement {
+  // De tooltip binnen de kaart houden (op een smalle telefoon stak hij anders buiten beeld).
+  _clampTip() {
+    const tip = this.shadowRoot && this.shadowRoot.querySelector(".chart .tip");
+    const chart = tip && tip.parentElement;
+    if (!tip || !chart) return;
+    const cw = chart.clientWidth, tw = tip.offsetWidth;
+    if (!cw || !tw) return;
+    const x = (parseFloat(tip.style.left) / 100) * cw;
+    let left = x + 14;
+    if (left + tw > cw - 4) left = x - 14 - tw;
+    left = Math.max(4, Math.min(cw - tw - 4, left));
+    tip.style.left = left.toFixed(0) + "px";
+    tip.style.transform = "none";
+  }
+
   static getConfigElement() {
     return document.createElement("marstek-goedkoop-laden-editor");
   }
@@ -1283,6 +1298,7 @@ class MarstekBaseCard extends HTMLElement {
     }
     const title = this._config.title ? `<div class="title">${escapeHtml(this._config.title)}</div>` : "";
     this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card class="${this._cardClass()}">${title}${body}</ha-card>`;
+    this._clampTip();
   }
 
   _cardClass() {
