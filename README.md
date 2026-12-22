@@ -14,8 +14,10 @@ Tops up a Marstek Venus home battery from the grid during the cheapest hours of 
 electricity contract, so it is full before prices go up.
 
 The starting point is **self-sufficiency**: the battery keeps regulating itself (anti-feed, zero
-on the meter). This integration adds one thing, charging from the grid in the cheapest hours,
-plus a few optional extras around it.
+on the meter). The integration only steps in where that is worth money: it charges from the grid
+in the cheapest hours, holds the battery while the grid is cheaper than the stored energy (or
+while the energy is worth more later), and can sell a surplus in the most expensive hours.
+Everything beyond the charging has its own switch, and otherwise the battery returns to anti-feed.
 
 **You need:**
 
@@ -35,7 +37,7 @@ plus a few optional extras around it.
 | **Price control** | off | Charges from the grid in the cheapest hours and spreads the power over them. |
 | **Charge at negative price** | on | Charges when the hourly price is negative, and makes the most of the window. |
 | **Solar forecast** | on | Charges less at night when the sun will fill the battery during the day. Needs a solar forecast in the Energy dashboard. |
-| **Hold below cost price** | on | Does not discharge while the grid is cheaper than the charged stock cost. |
+| **Hold below cost price** | on | Does not discharge while the grid is cheaper than the charged stock cost. With *Selling* on it also waits in hours where the energy is worth more later. |
 | **No loss** | off | Strict version of hold: also never sells charged stock below cost price. |
 | **Selling** | off | Sells surplus in the most expensive hours. |
 
@@ -47,6 +49,7 @@ check that the plan text on the charge plan sensor looks right, then turn it on.
 - **Dynamic prices.** Charges in the cheapest published hours, and only as much as is worth it after the measured round-trip efficiency.
 - **Negative prices.** Spreads charging over the whole negative window, weighted by what each hour is worth; optionally for maximum gain, see [Charging at a negative price](#charging-at-a-negative-price).
 - **Solar forecast.** Uses the forecast from the Energy dashboard: charges only what the sun will not fill, subtracts the expected house consumption per hour and learns from the real production how reliable the forecast is, see [Solar forecast](#solar-forecast).
+- **Grid capacity.** Optional: keeps the charging below the fuse of the phase the battery is on, by lowering the charge power or pausing the charging when the rest of the house draws a lot. Needs the power of that phase (the P1 phase power) and of the battery.
 - **Depreciation.** With a purchase price, the wear per kWh counts in the gain, the sell margin and the break-even of *Hold below cost price*, see [Gain](#gain).
 - **Cost price.** Tracks what the stock in the battery cost and does not discharge it below that price (*Hold below cost price*, *No loss*).
 - **Connection.** LilyGO with ESPHome, a Modbus hub (Elfin EW11 or the Venus E v3 straight over Ethernet) or the *Marstek Venus Modbus* integration, see [Compatibility](#compatibility).
@@ -154,6 +157,12 @@ and restores it afterwards. The Marstek cannot tell grid energy from solar energ
 hold the whole battery is not discharged. Hold needs the entity for the maximum discharge
 power.
 
+**Waiting for a better hour** is a second reason to hold, from the selling budget model (see
+[Selling](#selling)). With *Hold* and *Selling* both on, the battery also waits in the hours before a
+planned sale, or before the energy is worth more as own consumption, even when there is no
+charged stock. *No loss* does not cover this: it only stops sales below the cost price. The
+reason of every hold shows in the `historie` attribute of the charge plan sensor.
+
 **No loss** is a separate, stricter switch: hold is enforced even if the Hold switch is off, and
 nothing is sold below the cost price. Every booked kWh then earns at least its cost price. What it
 cannot rule out:
@@ -177,7 +186,9 @@ sold. An hour is used for selling when all of this holds:
    consumption until recharging, with an adjustable minimum (default 20 %).
 4. **It is one of the most expensive hours** before the charge window.
 
-The sell power is spread over the chosen hours; at the reserve, selling stops. In winter there
+The sell power is spread over the chosen hours; at the reserve, selling stops. A sale plan that
+would earn less than € 0.02 in total is not started, so the battery does not switch for a few
+cents; a sale that is already running continues, and a sale that has just started runs for at least 15 minutes. In winter there
 is rarely a surplus; the option mostly does something when the sun fills the battery and there is
 an evening price peak. It needs the entity for the forcible discharge power.
 
@@ -199,6 +210,7 @@ earns less than the hourly price. Then set *Sell price: factor* and *deduction*:
 hourly price × factor − deduction. For the bare market price at Zonneplan that is roughly 0.826
 and €0.108.
 From 1 January 2027 the integration switches by itself to the separate *Sell price from 1 Jan 2027* factor and deduction (default 0.826 and €0.108); check them against your contract.
+If your supplier pays a surcharge on top of the market price, subtract it from the deduction (2 cents gives 0.088).
 
 ## Compatibility
 
@@ -267,7 +279,7 @@ The integration reads the prices from an attribute of one sensor (default `forec
 |---|---|---|---|
 | | Language | Automatic | Language of the plan text, flow chart and cards. |
 | Battery | Battery capacity | 5.12 kWh | Only used when no capacity sensor is set. |
-| Battery | Efficiency when the counters are missing | 0.77 | The efficiency is computed from the Marstek's energy counters (total discharged ÷ total charged, clamped to 70–95 %). This fixed value only applies when those counters are missing. The one-way efficiency is its square root. |
+| Battery | Efficiency when the counters are missing | 0.77 | The efficiency is computed from the Marstek's energy counters (total discharged ÷ total charged, clamped to 70–95 %). This fixed value only applies when those counters are missing. The one-way efficiency is its square root. The *Efficiency* sensor also shows the efficiency measured over the last 14 days, corrected for what stayed in the battery (attribute `gemeten_14_dagen`); it is only a diagnosis, and a note appears in the decision history when it differs by 5 points or more. |
 | Battery | Battery purchase price | €0 | Used for depreciation. 0 turns it off. |
 | Battery | Battery lifetime (cycles) | 6000 | Depreciation per kWh = price ÷ (cycles × capacity); €1,500 over 6,000 cycles of 5.12 kWh is about €0.049 per kWh. |
 | Battery | Discharge cut-off | 12 % | Used when no cut-off entity is set. |
@@ -280,15 +292,20 @@ The integration reads the prices from an attribute of one sensor (default `forec
 | Negative price | Negative price: limit | €0.00 | Below this hourly price the battery charges. |
 | Negative price | Negative price: how to divide the energy | By value | By value (lower power) or maximum gain (best hours first). |
 | Solar | Use the solar forecast | On | Take the expected solar yield from the Energy dashboard into account when charging at night. |
-| Solar | Learn the reliability from the actual production | On | Compare each day's solar forecast with what the panels really produced and use the median of the last days as the reliability (from 3 days on). |
+| Solar | Learn the reliability from the actual production | On | Compare each day's solar forecast with what the panels really produced and use the median of the last days as the reliability (from 3 days on). It also learns per hour of the day how much of the forecast is really produced (shade after a given hour) and shifts the forecast accordingly; the daily total stays the same. |
 | Solar | Solar forecast reliability | 70 % | The part of the forecast to count on. Lower is more careful. |
 | Solar | House power sensor | none | Optional sensor with the power the whole house uses (W or kW), without the battery. A car charger skews the average, so leave it out if you can. |
+| Grid | Fuse per phase (A) | 0 (off) | Limit per phase. While charging, the room is A × 230 V minus what the rest of the house draws on the battery's phase; the charge power is lowered to it, or paused when it is almost gone. 0 turns it off. |
+| Grid | Power of the battery's phase | – | Power sensor of that phase (W or kW, positive when drawing from the grid), for example the P1 phase power. |
+| Grid | Battery power sensor | – | The power the battery charges (positive) or discharges (negative). Needed to subtract the charging itself from the phase reading. |
 | Selling | Selling: budget model | on | Plan selling and waiting with own consumption and sun until the next charge. Off: the old fixed reserve. |
 | Selling | Selling: minimum gain per kWh | €0.10 | What selling must earn at least after recharging. |
 | Selling | Selling: average own consumption | 400 W | Determines the reserve until recharging, and is the fixed own consumption for the solar surplus. |
 | Selling | Selling: minimum reserve | 20 % | Nothing is sold below this SoC. |
 | Selling | Sell price: factor and deduction | 1 and €0 | Sell price = hourly price × factor − deduction. |
 | Selling | Sell price from 1 Jan 2027: factor and deduction | 0.826 and €0.108 | Replaces the two above from 1 January 2027, when net metering ends. Check your contract. |
+
+Which values are measured, learned, set by you or fixed: see [docs/parameters.md](docs/parameters.md).
 
 The maximum charge power (the Marstek's *Max. Charge power*) determines the number of charge
 hours. Set it lower and it plans more hours and charges more gently.
@@ -306,7 +323,7 @@ you leave `entity` out the charge plan sensor is found automatically.
 | `custom:marstek-goedkoop-laden-opbrengst-card` | Gain only: today, this week, last week, this month, this year and the expectation of the current plan. |
 | `custom:marstek-goedkoop-laden-schakelaars-card` | Compact: buttons to turn the modes on or off. |
 | `custom:marstek-goedkoop-laden-status-card` | What is happening now, the state of charge as a bar, the price now and the next step. |
-| `custom:marstek-goedkoop-laden-prijzen-card` | Price chart without extra cards: the hours with charging, selling and negative prices marked, and a line for now. |
+| `custom:marstek-goedkoop-laden-prijzen-card` | Price chart without extra cards: the hours with charging, selling and negative prices marked, a line for now and a divider with the weekday where a new day starts. |
 | `custom:marstek-goedkoop-laden-voorraad-card` | The charged stock, its cost price, the efficiency, the depreciation per kWh and the capacity. |
 | `custom:marstek-goedkoop-laden-berekening-card` | The calculation behind the plan: pick an hour and see the average of the most expensive hours after it, the efficiency, wear and margin, the threshold and whether charging pays. |
 
@@ -322,14 +339,14 @@ notes: false                                     # hide the note below the card
 |---|---|---|---|
 | all | `entity`, `title` | found automatically, none | The charge plan sensor and a title. |
 | flow, compact | `show_timeline` | `true` | Show today's timeline. |
-| flow, compact | `opbrengst` | off, one line | Also show the gain. |
-| flow, compact, switches | `lanes` | all five | Which parts to show: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
-| gain | `tiles` | all six | Any of `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in this order. |
+| flow, compact | `opbrengst` | off | Also show the gain. |
+| flow, compact, switches | `lanes` | none (timeline only); switches: `bijladen` | Which parts to show: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| gain | `tiles` | all seven | Any of `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in this order. |
 | gain | `expected_details`, `notes` | `true` | The lines per part of the plan; the note with stock, today's charge and depreciation. |
-| status | `show_soc`, `show_price`, `show_next` | `true` | The state of charge bar, the price now, the next step. |
+| status | `show_soc`, `show_price`, `show_next`, `show_story` | `true` | The state of charge bar, the price now, the next step, and a one-line story of the plan (what it does now and why). |
 | prices | `hours_back`, `hours_ahead` | `2`, `0` | Hours of the past; hours ahead (0 is up to the last known price). |
 | prices | `show_values`, `height` | `false`, `140` | Print the price above each bar (up to 24 bars); height in pixels. |
-| stock | `tiles`, `notes` | all five, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; the note below the card. |
+| stock | `tiles`, `notes` | `voorraad` and `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; the note below the card. |
 | calculation | `show_hours`, `notes` | `true` | The hour buttons; the explanation below the card. |
 
 In the flow chart green is a check that passes, red is the check where it stops and dashed is an

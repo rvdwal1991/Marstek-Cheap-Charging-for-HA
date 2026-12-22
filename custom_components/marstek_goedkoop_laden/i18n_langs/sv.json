@@ -1,10 +1,6 @@
 {
  "phrases": [
   [
-   "Geen laadmoment in de gepubliceerde prijzen (prijsverschil te klein, of morgen is nog niet bekend)",
-   "Ingen laddtid i de publicerade priserna (prisskillnaden är för liten, eller så är morgondagens priser inte kända än)"
-  ],
-  [
    "Bijladen is klaar · de Marstek regelt weer zelf (anti-feed)",
    "Laddningen är klar · Marstek styr sig själv igen (anti-feed)"
   ],
@@ -575,6 +571,202 @@
   [
    " · de zon vult de rest bij",
    " · solen fyller på resten"
+  ],
+  [
+   "vasthouden: ontladen geblokkeerd",
+   "håller kvar: urladdning blockerad"
+  ],
+  [
+   "vasthouden voorbij",
+   "hållandet över"
+  ],
+  [
+   "prijs onder de kostprijs van",
+   "pris under självkostnadspriset på"
+  ],
+  [
+   "de energie is later meer waard (verkoop of eigen verbruik in een duurder uur)",
+   "energin är värd mer senare (försäljning eller egen förbrukning en dyrare timme)"
+  ],
+  [
+   "niet gestuurd",
+   "inte styrd"
+  ],
+  [
+   "gegevens ontbreken: de SoC is niet beschikbaar",
+   "data saknas: SoC är inte tillgänglig"
+  ],
+  [
+   "gegevens ontbreken: geen prijzen beschikbaar",
+   "data saknas: inga priser tillgängliga"
+  ],
+  [
+   "gegevens ontbreken: de prijzen dekken het huidige uur niet",
+   "data saknas: priserna täcker inte den aktuella timmen"
+  ],
+  [
+   "Geen verkoop: de verkoop levert te weinig op",
+   "Ingen försäljning: försäljningen ger för lite"
+  ],
+  [
+   "Opbrengst te klein",
+   "Intäkt för liten"
+  ],
+  [
+   "minimaal",
+   "minst"
+  ],
+  [
+   "Verkoopt als het meer dan",
+   "Säljer om det ger mer än"
+  ],
+  [
+   "oplevert",
+   "ger"
+  ],
+  [
+   "Laadt op vol vermogen",
+   "Laddar med full effekt"
+  ],
+  [
+   "negatieve prijs",
+   "negativt pris"
+  ],
+  [
+   "Verkoopt",
+   "Säljer"
+  ],
+  [
+   "Laadt",
+   "Laddar"
+  ],
+  [
+   "Houdt vast tot",
+   "Håller kvar till"
+  ],
+  [
+   "Houdt vast",
+   "Håller kvar"
+  ],
+  [
+   "Wacht · laden om",
+   "Väntar · laddning kl."
+  ],
+  [
+   "Wacht · verkopen om",
+   "Väntar · försäljning kl."
+  ],
+  [
+   "voor €",
+   "för €"
+  ],
+  [
+   "voor gem. €",
+   "för snitt €"
+  ],
+  [
+   "(nu €",
+   "(nu €"
+  ],
+  [
+   "ca. €",
+   "ca €"
+  ],
+  [
+   "goedkoper dan nu laden",
+   "billigare än att ladda nu"
+  ],
+  [
+   "verkoop loopt door: minimaal",
+   "försäljningen fortsätter: minst"
+  ],
+  [
+   "min na de start",
+   "min efter starten"
+  ],
+  [
+   "gemeten rendement",
+   "uppmätt verkningsgrad"
+  ],
+  [
+   "wijkt af van het gebruikte",
+   "avviker från det som används"
+  ],
+  [
+   " dagen)",
+   " dagar)"
+  ],
+  [
+   "Het wachten op een duurder uur is voorbij",
+   "Väntan på en dyrare timme är över"
+  ],
+  [
+   "bijladen gepauzeerd: te weinig ruimte op de fase",
+   "laddningen pausad: för lite utrymme på fasen"
+  ],
+  [
+   "bijladen beperkt tot",
+   "laddningen begränsad till"
+  ],
+  [
+   "door de netcapaciteit van de fase",
+   "på grund av nätkapaciteten på fasen"
+  ],
+  [
+   "bijladen hervat: er is weer ruimte op de fase",
+   "laddningen återupptagen: det finns utrymme på fasen igen"
+  ],
+  [
+   "Geen bijladen: het beste uur (",
+   "Ingen laddning: bästa timmen ("
+  ],
+  [
+   ") is € ",
+   ") är € "
+  ],
+  [
+   " te duur: bijladen loont pas tot € ",
+   " för dyr: laddning lönar sig först upp till € "
+  ],
+  [
+   " (de duurste uren erna kosten gemiddeld € ",
+   " (de dyraste timmarna efter kostar i snitt € "
+  ],
+  [
+   "; rendement ",
+   "; verkningsgrad "
+  ],
+  [
+   " % en marge € ",
+   " % och marginal € "
+  ],
+  [
+   "Geen bijladen: er zijn nog maar ",
+   "Ingen laddning: det finns bara "
+  ],
+  [
+   " uur aan prijzen bekend en er zijn er minimaal ",
+   " timmars priser kända och minst "
+  ],
+  [
+   " vooruit nodig om te kunnen vergelijken (morgen is nog niet gepubliceerd)",
+   " framåt behövs för att jämföra (morgondagen är inte publicerad än)"
+  ],
+  [
+   "Beste uur € ",
+   "Bästa timmen € "
+  ],
+  [
+   " te duur",
+   " för dyr"
+  ],
+  [
+   "Nog maar ",
+   "Bara "
+  ],
+  [
+   " uur aan prijzen bekend",
+   " timmars priser kända"
   ]
  ],
  "pre": [
@@ -620,6 +812,7 @@
   "Titel": "Rubrik",
   "maand": "månad",
   "Verwacht (plan)": "Förväntat (plan)",
+  "Verwacht vandaag": "Förväntat idag",
   "niet gevonden.": "hittades inte.",
   "Entiteit": "Entitet",
   "Nog geen gegevens beschikbaar.": "Inga data tillgängliga än.",
@@ -659,6 +852,9 @@
   "Marstek Goedkoop Laden (voorraad)": "Marstek Billig Laddning (lager)",
   "Negatieve prijs": "Negativt pris",
   "Onbekend": "Okänd",
+  "Onderdelen (leeg = alleen de tijdlijn)": "Delar (tomt = bara tidslinjen)",
+  "Onderdelen (leeg = alleen Bijladen)": "Delar (tomt = bara laddning)",
+  "Tegels (leeg = Voorraad en Kostprijs)": "Brickor (tomt = Lager och Kostnadspris)",
   "Onderdelen": "Delar",
   "Opbrengst tonen": "Visa vinst",
   "Prijs nu": "Pris nu",
@@ -701,6 +897,8 @@
   "Boven de verkoopdrempel": "Över försäljningströskeln",
   "Onder de verkoopdrempel": "Under försäljningströskeln",
   "Laden loont niet: € {x} boven de drempel": "Laddning lönar sig inte: € {x} över tröskeln",
-  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Laddning lönar sig bara när priset ligger under tröskeln. Tröskeln är vad strömmen är värd senare, efter förlusten vid laddning och urladdning, slitaget och marginalen."
+  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Laddning lönar sig bara när priset ligger under tröskeln. Tröskeln är vad strömmen är värd senare, efter förlusten vid laddning och urladdning, slitaget och marginalen.",
+  "Verhaalregel tonen": "Visa sammanfattningsraden",
+  "Wacht op een duurder uur": "Väntar på en dyrare timme"
  }
 }

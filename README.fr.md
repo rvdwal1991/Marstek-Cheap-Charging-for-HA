@@ -13,9 +13,11 @@
 Recharge une batterie domestique Marstek Venus depuis le réseau pendant les heures les moins
 chères d'un contrat d'électricité dynamique, afin qu'elle soit pleine avant que les prix ne montent.
 
-Le point de départ est l'**autosuffisance** : la batterie continue de se réguler seule (anti-feed,
-zéro au compteur). Cette intégration ajoute une seule chose, la charge depuis le réseau pendant les
-heures les moins chères, plus quelques extras facultatifs autour.
+Le point de départ est l'**autosuffisance** : la batterie continue de se réguler seule (anti-feed,
+zéro au compteur). L'intégration n'intervient que là où cela rapporte : elle charge depuis le réseau
+aux heures les moins chères, retient la batterie tant que le réseau est moins cher que l'énergie
+stockée (ou tant que l'énergie vaudra plus tard) et peut vendre un surplus aux heures les plus chères.
+Tout ce qui dépasse la charge a son propre interrupteur ; sinon la batterie revient en anti-feed.
 
 **Il vous faut :**
 
@@ -35,7 +37,7 @@ heures les moins chères, plus quelques extras facultatifs autour.
 | **Pilotage par les prix** | désactivé | Charge depuis le réseau pendant les heures les moins chères et étale la puissance sur ces heures. |
 | **Charge à prix négatif** | activé | Charge quand le prix horaire est négatif et tire le meilleur parti de la fenêtre. |
 | **Prévision solaire** | activé | Charge moins la nuit quand le soleil remplira la batterie dans la journée. Nécessite une prévision solaire dans le tableau de bord Énergie. |
-| **Maintien sous le prix de revient** | activé | Ne décharge pas tant que le réseau est moins cher que le stock chargé n'a coûté. |
+| **Maintien sous le prix de revient** | activé | Ne décharge pas tant que le réseau est moins cher que le stock chargé n'a coûté. Avec *Vente* activée, elle attend aussi pendant les heures où l'énergie vaudra plus tard. |
 | **Sans perte** | désactivé | Version stricte du maintien : ne vend jamais non plus le stock chargé sous son prix de revient. |
 | **Vente** | désactivé | Vend le surplus pendant les heures les plus chères. |
 
@@ -48,6 +50,7 @@ cohérent, puis activez-le.
 - **Prix dynamiques.** Charge pendant les heures les moins chères publiées, et seulement autant que le rendement mesuré le justifie.
 - **Prix négatifs.** Étale la charge sur toute la fenêtre négative, pondérée par la valeur de chaque heure ; au choix pour un gain maximal, voir [Charge à prix négatif](#charge-à-prix-négatif).
 - **Prévision solaire.** Utilise la prévision du tableau de bord Énergie : ne charge que ce que le soleil ne remplira pas, déduit la consommation prévue de la maison heure par heure et apprend, d'après la production réelle, la fiabilité de la prévision, voir [Prévision solaire](#prévision-solaire).
+- **Capacité du réseau.** Facultatif : maintient la charge sous le fusible de la phase sur laquelle se trouve la batterie, en baissant la puissance de charge ou en mettant la charge en pause quand le reste de la maison tire beaucoup. Nécessite la puissance de cette phase (la puissance de phase P1) et celle de la batterie.
 - **Amortissement.** Avec un prix d'achat, l'usure par kWh compte dans le gain, la marge de vente et le seuil de rentabilité de *Maintien sous le prix de revient*, voir [Gain](#gain).
 - **Prix de revient.** Suit ce que le stock dans la batterie a coûté et ne le décharge pas en dessous de ce prix (*Maintien sous le prix de revient*, *Sans perte*).
 - **Raccordement.** LilyGO avec ESPHome, un hub Modbus (Elfin EW11 ou la Venus E v3 directement en Ethernet) ou l'intégration *Marstek Venus Modbus*, voir [Compatibilité](#compatibilité).
@@ -163,6 +166,12 @@ véhicule électrique), l'intégration mémorise cette valeur et la rétablit en
 distingue pas l'énergie du réseau de l'énergie solaire ; pendant un maintien, toute la batterie
 reste donc sans décharge. Le maintien nécessite l'entité de la puissance de décharge maximale.
 
+**Attendre une meilleure heure** est une deuxième raison de maintenir, issue du modèle de budget de
+la vente (voir Vente). Quand *Maintien* et *Vente* sont tous deux activés, la batterie attend aussi
+pendant les heures avant une vente prévue, ou avant que l'énergie ne vaille plus en autoconsommation,
+même sans stock chargé. *Sans perte* ne couvre pas cela : il empêche seulement les ventes sous le prix
+de revient. La raison de chaque maintien figure dans l'attribut `historie` du capteur du plan de charge.
+
 **Sans perte** est un interrupteur distinct, plus strict : le maintien est imposé même si
 l'interrupteur Maintien est désactivé, et rien n'est vendu sous le prix de revient. Chaque kWh
 comptabilisé rapporte alors au moins son prix de revient. Ce qu'il ne peut pas exclure :
@@ -188,7 +197,7 @@ surplus est vendu. Une heure est retenue pour la vente quand tout ceci est vrai�
 
 La puissance de vente est étalée sur les heures choisies ; à la réserve, la vente s'arrête. En
 hiver, il y a rarement un surplus ; l'option sert surtout quand le soleil remplit la batterie et
-qu'il y a un pic de prix en soirée. Elle nécessite l'entité de la puissance de décharge forcée.
+qu'il y a un pic de prix en soirée. Elle nécessite l'entité de la puissance de décharge forcée. Un plan de vente qui rapporte moins de € 0,02 au total n'est pas lancé, pour que la batterie ne commute pas pour quelques centimes ; une vente en cours continue, et une vente qui vient de démarrer dure au moins 15 minutes.
 
 **Modèle de budget** (réglage *Vente : modèle de budget*, activé par défaut). Au lieu d'une réserve fixe, le plan regarde les heures jusqu'au prochain moment de charge, y compris après la fenêtre de charge (il suppose que la prochaine charge tombe à la même heure de la journée que la dernière). Consommation propre et vente se font concurrence heure par heure sur le prix : la consommation propre économise le prix d'achat, la vente rapporte le prix de vente. La consommation propre reçoit l'énergie en premier, les heures les plus chères d'abord. Ensuite on vend aux heures au prix de vente le plus élevé, tant qu'il dépasse d'au moins la marge de vente ce que cela coûte en consommation propre à l'heure la moins chère encore couverte. Dans les heures avant la vente, la batterie attend (*Maintien*), car l'énergie vaut plus au pic. Le soleil attendu compte comme consommation qu'il couvre directement et comme part du remplissage, valorisée au prix de vente de ces heures : le soleil n'est pas gratuit, il aurait pu être injecté. Pour cela, le capteur de consommation de la maison doit exclure la borne de recharge : elle charge de façon flexible et rend la réserve beaucoup trop élevée. Désactivez le modèle pour retrouver l'ancien comportement (une réserve fixe, seulement avant la prochaine fenêtre de charge).
 
@@ -281,9 +290,12 @@ L'intégration lit les prix dans un attribut d'un capteur (par défaut `forecast
 | Prix négatif | Prix négatif : limite | € 0,00 | Sous ce prix horaire, la batterie charge. |
 | Prix négatif | Prix négatif : répartition de l'énergie | Selon la valeur | Selon la valeur (puissance plus faible) ou gain maximal (meilleures heures d'abord). |
 | Solaire | Utiliser la prévision solaire | Activé | Tient compte de la production solaire attendue du tableau de bord Énergie lors de la charge de nuit. |
-| Solaire | Apprendre la fiabilité à partir de la production réelle | Activé | Compare la prévision solaire de chaque jour à ce que les panneaux ont réellement produit et utilise la médiane des derniers jours comme fiabilité (à partir de 3 jours). |
+| Solaire | Apprendre la fiabilité à partir de la production réelle | Activé | Compare la prévision solaire de chaque jour à ce que les panneaux ont réellement produit et utilise la médiane des derniers jours comme fiabilité (à partir de 3 jours). Apprend aussi, pour chaque heure de la journée, quelle part de la prévision est réellement produite (ombre à partir d'une certaine heure) et répartit la prévision en conséquence ; le total du jour reste identique. |
 | Solaire | Fiabilité de la prévision solaire | 70 % | La part de la prévision sur laquelle compter. Plus bas = plus prudent. |
 | Solaire | Capteur de puissance de la maison | aucun | Capteur facultatif de la puissance utilisée par toute la maison (W ou kW), sans la batterie. Une borne de recharge de véhicule fausse la moyenne, laissez-la donc de côté si possible. |
+| Réseau | Fusible par phase (A) | 0 (désactivé) | Limite par phase. Pendant la charge, la marge est A × 230 V moins ce que le reste de la maison tire sur la phase de la batterie ; la puissance de charge est abaissée à cette marge, ou la charge est mise en pause quand il n'en reste presque plus. 0 désactive la fonction. |
+| Réseau | Puissance de la phase de la batterie | – | Capteur de puissance de cette phase (W ou kW, positif en soutirage du réseau), par exemple la puissance de phase P1. |
+| Réseau | Capteur de puissance de la batterie | – | La puissance à laquelle la batterie charge (positif) ou décharge (négatif). Nécessaire pour retirer la charge elle-même de la mesure de la phase. |
 | Vente | Vente : modèle de budget | activé | Planifier la vente et l'attente avec la consommation propre et le soleil jusqu'à la prochaine charge. Désactivé : l'ancienne réserve fixe. |
 | Vente | Vente : gain minimal par kWh | € 0,10 | Ce que la vente doit rapporter au minimum après la recharge. |
 | Vente | Vente : consommation propre moyenne | 400 W | Détermine la réserve jusqu'à la recharge, et sert de consommation propre fixe pour le surplus solaire. |
@@ -324,14 +336,14 @@ notes: false                                           # masquer la note sous la
 |---|---|---|---|
 | toutes | `entity`, `title` | trouvé automatiquement, aucun | Le capteur du plan de charge et un titre. |
 | flow, compact | `show_timeline` | `true` | Afficher la chronologie du jour. |
-| flow, compact | `opbrengst` | désactivé, une ligne | Afficher aussi le gain. |
-| flow, compact, switches | `lanes` | les cinq | Quelles parties afficher : `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
-| gain | `tiles` | les six | Parmi `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, dans cet ordre. |
+| flow, compact | `opbrengst` | désactivé | Afficher aussi le gain. |
+| flow, compact, switches | `lanes` | aucune (seulement la chronologie) ; switches : `bijladen` | Quelles parties afficher : `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| gain | `tiles` | les sept | Parmi `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, dans cet ordre. |
 | gain | `expected_details`, `notes` | `true` | Les lignes par partie du plan ; la note avec le stock, la charge du jour et l'amortissement. |
-| status | `show_soc`, `show_price`, `show_next` | `true` | La barre du niveau de charge, le prix actuel, l'étape suivante. |
+| status | `show_soc`, `show_price`, `show_next`, `show_story` | `true` | La barre du niveau de charge, le prix actuel, l'étape suivante et une ligne de résumé : ce que fait le plan maintenant et pourquoi. |
 | prices | `hours_back`, `hours_ahead` | `2`, `0` | Heures passées ; heures à venir (0 correspond au dernier prix connu). |
 | prices | `show_values`, `height` | `false`, `140` | Écrire le prix au-dessus de chaque barre (jusqu'à 24 barres) ; hauteur en pixels. |
-| stock | `tiles`, `notes` | les cinq, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit` ; la note sous la carte. |
+| stock | `tiles`, `notes` | `voorraad` et `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit` ; la note sous la carte. |
 | calcul | `show_hours`, `notes` | `true` | Les boutons d'heure ; l'explication sous la carte. |
 
 Dans le schéma de flux, le vert est un contrôle validé, le rouge est le contrôle où elle s'arrête

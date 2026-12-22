@@ -61,3 +61,14 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def _async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Herlaad na een wijziging van de instellingen."""
     await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Zet de Marstek terug in zijn rusttoestand als de integratie wordt verwijderd.
+
+    Bij verwijderen blijft anders een geblokkeerd ontlaadvermogen of een lopende
+    forceer-opdracht achter, zonder dat iets het nog opheft.
+    """
+    coordinator = ChargePlanCoordinator(hass, entry)
+    await coordinator.async_load()
+    await coordinator.async_restore_marstek()

@@ -14,8 +14,10 @@ Laddar upp ett Marstek Venus-hembatteri från nätet under de billigaste timmarn
 elavtal med dynamiska priser, så att det är fullt innan priserna stiger.
 
 Utgångspunkten är **självförsörjning**: batteriet fortsätter att styra sig självt (anti-feed, noll
-på mätaren). Integrationen lägger till en enda sak, laddning från nätet under de billigaste
-timmarna, plus några valfria extrafunktioner runt omkring.
+på mätaren). Integrationen ingriper bara där det lönar sig: den laddar från nätet de billigaste
+timmarna, håller kvar batteriet så länge nätet är billigare än den lagrade energin (eller så länge
+energin är värd mer senare) och kan sälja ett överskott de dyraste timmarna. Allt utöver laddningen
+har en egen brytare; annars går batteriet tillbaka till anti-feed.
 
 **Du behöver:**
 
@@ -35,7 +37,7 @@ timmarna, plus några valfria extrafunktioner runt omkring.
 | **Prisstyrning** | av | Laddar från nätet under de billigaste timmarna och sprider effekten över dem. |
 | **Ladda vid negativt pris** | på | Laddar när timpriset är negativt och får ut det mesta av fönstret. |
 | **Solprognos** | på | Laddar mindre på natten när solen kommer att fylla batteriet under dagen. Kräver en solprognos i Energipanelen. |
-| **Spärr under kostnadspris** | på | Urladdar inte så länge nätet är billigare än vad det laddade lagret kostade. |
+| **Spärr under kostnadspris** | på | Urladdar inte så länge nätet är billigare än vad det laddade lagret kostade. Med *Försäljning* på väntar det också under timmar då energin är värd mer senare. |
 | **Ingen förlust** | av | Strikt version av spärren: säljer heller aldrig laddat lager under kostnadspris. |
 | **Försäljning** | av | Säljer överskott under de dyraste timmarna. |
 
@@ -47,6 +49,7 @@ integrationen, kontrollera att plantexten på laddningsplanens sensor ser rätt 
 - **Dynamiska priser.** Laddar under de billigaste publicerade timmarna, och bara så mycket som lönar sig efter den uppmätta verkningsgraden.
 - **Negativa priser.** Sprider laddningen över hela det negativa fönstret, viktat efter vad varje timme är värd; på begäran för maximal vinst, se [Laddning vid negativt pris](#laddning-vid-negativt-pris).
 - **Solprognos.** Använder prognosen i Energipanelen: laddar bara det solen inte fyller, drar av den väntade husförbrukningen per timme och lär sig av den faktiska produktionen hur pålitlig prognosen är, se [Solprognos](#solprognos).
+- **Nätkapacitet.** Valfritt: håller laddningen under säkringen för den fas batteriet sitter på, genom att sänka laddeffekten eller pausa laddningen när resten av huset drar mycket. Behöver effekten på den fasen (P1-faseffekten) och på batteriet.
 - **Avskrivning.** Med ett inköpspris räknas slitaget per kWh in i vinsten, säljmarginalen och break even-punkten för *Spärr under kostnadspris*, se [Vinst](#vinst).
 - **Kostnadspris.** Håller reda på vad lagret i batteriet kostade och urladdar det inte under det priset (*Spärr under kostnadspris*, *Ingen förlust*).
 - **Anslutning.** LilyGO med ESPHome, en Modbus-hubb (Elfin EW11 eller Venus E v3 direkt via Ethernet) eller integrationen *Marstek Venus Modbus*, se [Kompatibilitet](#kompatibilitet).
@@ -153,6 +156,12 @@ under spärren (till exempel en begränsare för en elbilsladdare) kommer integr
 och återställer det efteråt. Marstek kan inte skilja nätenergi från solenergi, så under en
 spärr urladdas inte hela batteriet. Spärren kräver entiteten för den maximala urladdningseffekten.
 
+**Vänta på en bättre timme** är en andra orsak till spärr, från säljbudgetmodellen (se Försäljning).
+När *Spärr* och *Försäljning* båda är på väntar batteriet även under timmarna före en planerad
+försäljning, eller innan energin är värd mer som egen förbrukning, även utan laddat lager. *Ingen
+förlust* täcker inte detta: det stoppar bara försäljning under kostnadspriset. Orsaken till varje spärr
+finns i attributet `historie` på laddplanssensorn.
+
 **Ingen förlust** är en separat, strängare brytare: spärren upprätthålls även om brytaren Spärr är avstängd, och
 inget säljs under kostnadspriset. Varje bokförd kWh ger då minst sitt kostnadspris. Det den
 inte kan utesluta:
@@ -178,7 +187,7 @@ säljs. En timme används för försäljning när allt det här gäller:
 
 Säljeffekten sprids över de valda timmarna; vid reserven upphör försäljningen. På vintern finns det
 sällan överskott; alternativet gör mest nytta när solen fyller batteriet och det finns
-en kvällsprisspik. Det kräver entiteten för den tvingade urladdningseffekten.
+en kvällsprisspik. Det kräver entiteten för den tvingade urladdningseffekten. En säljplan som sammanlagt ger mindre än € 0,02 startas inte, så att batteriet inte växlar för några ören; en pågående försäljning fortsätter, och en nystartad försäljning pågår minst 15 minuter.
 
 **Budgetmodell** (inställning *Försäljning: budgetmodell*, på som standard). I stället för en fast reserv tittar planen på timmarna fram till nästa laddtillfälle, även efter laddfönstret (den antar att nästa laddning infaller på samma tid på dygnet som den senaste). Egen förbrukning och försäljning konkurrerar timme för timme på pris: egen förbrukning sparar inköpspriset, försäljning ger säljpriset. Den egna förbrukningen får energin först, de dyraste timmarna först. Därefter säljs det i timmarna med högst säljpris, så länge det är minst säljmarginalen över vad det kostar i egen förbrukning i den billigaste timme som fortfarande täcks. I timmarna före försäljningen väntar batteriet (*Spärr*), eftersom energin är värd mer på toppen. Den förväntade solen räknas som förbrukning den täcker direkt och som en andel av återfyllnaden, värderad till säljpriset för de timmarna: solen är inte gratis, den kunde ha matats ut. För det bör husförbrukningssensorn utelämna laddboxen: den laddar flexibelt och gör reserven alldeles för hög. Stäng av modellen för det gamla beteendet (en fast reserv, bara före nästa laddfönster).
 
@@ -268,9 +277,12 @@ Integrationen läser priserna från ett attribut på en sensor (standard `foreca
 | Negativt pris | Negativt pris: gräns | € 0,00 | Under detta timpris laddar batteriet. |
 | Negativt pris | Negativt pris: fördelning av energin | Efter värde | Efter värde (lägre effekt) eller maximal vinst (bästa timmarna först). |
 | Sol | Använd solprognosen | På | Ta hänsyn till det förväntade solutbytet från Energipanelen vid nattladdning. |
-| Sol | Lär in tillförlitligheten från den faktiska produktionen | På | Jämför varje dags solprognos med vad panelerna verkligen producerade och använd medianen av de senaste dagarna som tillförlitlighet (från 3 dagar). |
+| Sol | Lär in tillförlitligheten från den faktiska produktionen | På | Jämför varje dags solprognos med vad panelerna verkligen producerade och använd medianen av de senaste dagarna som tillförlitlighet (från 3 dagar). Lär också in per timme på dygnet hur mycket av prognosen som faktiskt produceras (skugga efter en viss tid) och fördelar prognosen därefter; dagssumman förblir densamma. |
 | Sol | Solprognosens tillförlitlighet | 70 % | Den del av prognosen som man räknar med. Lägre är försiktigare. |
 | Sol | Huseffektsensor | ingen | Valfri sensor med den effekt som hela huset använder (W eller kW), utan batteriet. En elbilsladdare snedvrider genomsnittet, så lämna den utanför om du kan. |
+| Nät | Säkring per fas (A) | 0 (av) | Gräns per fas. Under laddning är utrymmet A × 230 V minus det resten av huset drar på batteriets fas; laddeffekten sänks till det, eller laddningen pausas när nästan inget finns kvar. 0 stänger av det. |
+| Nät | Effekt på batteriets fas | – | Effektsensor för den fasen (W eller kW, positiv vid uttag från nätet), till exempel P1-faseffekten. |
+| Nät | Batterieffektsensor | – | Effekten batteriet laddar med (positiv) eller laddar ur med (negativ). Behövs för att dra själva laddningen från fasmätningen. |
 | Försäljning | Försäljning: budgetmodell | på | Planera försäljning och väntan med egen förbrukning och sol fram till nästa laddning. Av: den gamla fasta reserven. |
 | Försäljning | Försäljning: minsta vinst per kWh | € 0,10 | Vad försäljningen minst måste ge efter omladdning. |
 | Försäljning | Försäljning: genomsnittlig egen förbrukning | 400 W | Avgör reserven fram till omladdning, och är den fasta egna förbrukningen för solöverskottet. |
@@ -310,14 +322,14 @@ notes: false                                     # dölj anteckningen under kort
 |---|---|---|---|
 | alla | `entity`, `title` | hittas automatiskt, ingen | Laddningsplanens sensor och en rubrik. |
 | flöde, kompakt | `show_timeline` | `true` | Visa dagens tidslinje. |
-| flöde, kompakt | `opbrengst` | av, en rad | Visa också vinsten. |
-| flöde, kompakt, brytare | `lanes` | alla fem | Vilka delar som visas: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
-| vinst | `tiles` | alla sex | Valfria av `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, i denna ordning. |
+| flöde, kompakt | `opbrengst` | av | Visa också vinsten. |
+| flöde, kompakt, brytare | `lanes` | inga (bara tidslinjen); brytare: `bijladen` | Vilka delar som visas: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| vinst | `tiles` | alla sju | Valfria av `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, i denna ordning. |
 | vinst | `expected_details`, `notes` | `true` | Raderna per del av planen; anteckningen med lager, dagens laddning och avskrivning. |
-| status | `show_soc`, `show_price`, `show_next` | `true` | Stapeln för laddningsnivån, priset nu, nästa steg. |
+| status | `show_soc`, `show_price`, `show_next`, `show_story` | `true` | Stapeln för laddningsnivån, priset nu, nästa steg och en sammanfattningsrad: vad planen gör nu och varför. |
 | priser | `hours_back`, `hours_ahead` | `2`, `0` | Timmar bakåt i tiden; timmar framåt (0 är till det sista kända priset). |
 | priser | `show_values`, `height` | `false`, `140` | Skriv ut priset ovanför varje stapel (upp till 24 staplar); höjd i pixlar. |
-| lager | `tiles`, `notes` | alla fem, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; anteckningen under kortet. |
+| lager | `tiles`, `notes` | `voorraad` och `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; anteckningen under kortet. |
 | beräkning | `show_hours`, `notes` | `true` | Timknapparna; förklaringen under kortet. |
 
 I flödesschemat är grönt en kontroll som klaras, rött är kontrollen där det stannar och streckat är

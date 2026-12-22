@@ -1,10 +1,6 @@
 {
  "phrases": [
   [
-   "Geen laadmoment in de gepubliceerde prijzen (prijsverschil te klein, of morgen is nog niet bekend)",
-   "Aucun moment de charge dans les prix publiés (écart de prix trop faible, ou les prix de demain ne sont pas encore connus)"
-  ],
-  [
    "Bijladen is klaar · de Marstek regelt weer zelf (anti-feed)",
    "Charge terminée · la Marstek se régule de nouveau seule (anti-feed)"
   ],
@@ -575,6 +571,202 @@
   [
    " · de zon vult de rest bij",
    " · le soleil complète le reste"
+  ],
+  [
+   "vasthouden: ontladen geblokkeerd",
+   "maintien : décharge bloquée"
+  ],
+  [
+   "vasthouden voorbij",
+   "maintien terminé"
+  ],
+  [
+   "prijs onder de kostprijs van",
+   "prix inférieur au prix de revient de"
+  ],
+  [
+   "de energie is later meer waard (verkoop of eigen verbruik in een duurder uur)",
+   "l'énergie vaudra plus tard (vente ou consommation propre à une heure plus chère)"
+  ],
+  [
+   "niet gestuurd",
+   "pas piloté"
+  ],
+  [
+   "gegevens ontbreken: de SoC is niet beschikbaar",
+   "données manquantes : le SoC n'est pas disponible"
+  ],
+  [
+   "gegevens ontbreken: geen prijzen beschikbaar",
+   "données manquantes : aucun prix disponible"
+  ],
+  [
+   "gegevens ontbreken: de prijzen dekken het huidige uur niet",
+   "données manquantes : les prix ne couvrent pas l'heure actuelle"
+  ],
+  [
+   "Geen verkoop: de verkoop levert te weinig op",
+   "Pas de vente : la vente rapporte trop peu"
+  ],
+  [
+   "Opbrengst te klein",
+   "Gain trop faible"
+  ],
+  [
+   "minimaal",
+   "au minimum"
+  ],
+  [
+   "Verkoopt als het meer dan",
+   "Vend si cela rapporte plus de"
+  ],
+  [
+   "oplevert",
+   "rapporte"
+  ],
+  [
+   "Laadt op vol vermogen",
+   "Charge à pleine puissance"
+  ],
+  [
+   "negatieve prijs",
+   "prix négatif"
+  ],
+  [
+   "Verkoopt",
+   "Vend"
+  ],
+  [
+   "Laadt",
+   "Charge"
+  ],
+  [
+   "Houdt vast tot",
+   "Maintien jusqu'à"
+  ],
+  [
+   "Houdt vast",
+   "Maintien"
+  ],
+  [
+   "Wacht · laden om",
+   "Attente · charge à"
+  ],
+  [
+   "Wacht · verkopen om",
+   "Attente · vente à"
+  ],
+  [
+   "voor €",
+   "pour €"
+  ],
+  [
+   "voor gem. €",
+   "pour moy. €"
+  ],
+  [
+   "(nu €",
+   "(maintenant €"
+  ],
+  [
+   "ca. €",
+   "env. €"
+  ],
+  [
+   "goedkoper dan nu laden",
+   "moins cher que de charger maintenant"
+  ],
+  [
+   "verkoop loopt door: minimaal",
+   "la vente continue : au moins"
+  ],
+  [
+   "min na de start",
+   "min après le démarrage"
+  ],
+  [
+   "gemeten rendement",
+   "rendement mesuré"
+  ],
+  [
+   "wijkt af van het gebruikte",
+   "diffère de celui utilisé"
+  ],
+  [
+   " dagen)",
+   " jours)"
+  ],
+  [
+   "Het wachten op een duurder uur is voorbij",
+   "L'attente d'une heure plus chère est terminée"
+  ],
+  [
+   "bijladen gepauzeerd: te weinig ruimte op de fase",
+   "charge en pause : pas assez de marge sur la phase"
+  ],
+  [
+   "bijladen beperkt tot",
+   "charge limitée à"
+  ],
+  [
+   "door de netcapaciteit van de fase",
+   "à cause de la capacité du réseau sur la phase"
+  ],
+  [
+   "bijladen hervat: er is weer ruimte op de fase",
+   "charge reprise : de nouveau de la marge sur la phase"
+  ],
+  [
+   "Geen bijladen: het beste uur (",
+   "Pas de recharge : la meilleure heure ("
+  ],
+  [
+   ") is € ",
+   ") est € "
+  ],
+  [
+   " te duur: bijladen loont pas tot € ",
+   " trop cher : la recharge n'est rentable que jusqu'à € "
+  ],
+  [
+   " (de duurste uren erna kosten gemiddeld € ",
+   " (les heures les plus chères ensuite coûtent en moyenne € "
+  ],
+  [
+   "; rendement ",
+   " ; rendement "
+  ],
+  [
+   " % en marge € ",
+   " % et marge € "
+  ],
+  [
+   "Geen bijladen: er zijn nog maar ",
+   "Pas de recharge : seulement "
+  ],
+  [
+   " uur aan prijzen bekend en er zijn er minimaal ",
+   " heures de prix connues et au moins "
+  ],
+  [
+   " vooruit nodig om te kunnen vergelijken (morgen is nog niet gepubliceerd)",
+   " à l'avance sont nécessaires pour comparer (demain n'est pas encore publié)"
+  ],
+  [
+   "Beste uur € ",
+   "Meilleure heure € "
+  ],
+  [
+   " te duur",
+   " trop chère"
+  ],
+  [
+   "Nog maar ",
+   "Seulement "
+  ],
+  [
+   " uur aan prijzen bekend",
+   " heures de prix connues"
   ]
  ],
  "pre": [
@@ -620,6 +812,7 @@
   "Titel": "Titre",
   "maand": "mois",
   "Verwacht (plan)": "Attendu (plan)",
+  "Verwacht vandaag": "Attendu aujourd'hui",
   "niet gevonden.": "introuvable.",
   "Entiteit": "Entité",
   "Nog geen gegevens beschikbaar.": "Aucune donnée disponible pour l'instant.",
@@ -659,6 +852,9 @@
   "Marstek Goedkoop Laden (voorraad)": "Marstek Charge économique (stock)",
   "Negatieve prijs": "Prix négatif",
   "Onbekend": "Inconnu",
+  "Onderdelen (leeg = alleen de tijdlijn)": "Parties (vide = seulement la chronologie)",
+  "Onderdelen (leeg = alleen Bijladen)": "Parties (vide = seulement la recharge)",
+  "Tegels (leeg = Voorraad en Kostprijs)": "Tuiles (vide = Stock et Prix de revient)",
   "Onderdelen": "Parties",
   "Opbrengst tonen": "Afficher le gain",
   "Prijs nu": "Prix actuel",
@@ -701,6 +897,8 @@
   "Boven de verkoopdrempel": "Au-dessus du seuil de vente",
   "Onder de verkoopdrempel": "Sous le seuil de vente",
   "Laden loont niet: € {x} boven de drempel": "Charger n'est pas rentable : € {x} au-dessus du seuil",
-  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charger n'est rentable que si le prix est sous le seuil. Le seuil est ce que l'électricité vaudra plus tard, après la perte à la charge et à la décharge, l'usure et la marge."
+  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charger n'est rentable que si le prix est sous le seuil. Le seuil est ce que l'électricité vaudra plus tard, après la perte à la charge et à la décharge, l'usure et la marge.",
+  "Verhaalregel tonen": "Afficher la ligne de résumé",
+  "Wacht op een duurder uur": "Attend une heure plus chère"
  }
 }

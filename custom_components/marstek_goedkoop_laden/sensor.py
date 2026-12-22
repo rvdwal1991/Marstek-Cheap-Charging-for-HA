@@ -134,7 +134,7 @@ class ChargePlanSensor(ChargePlanEntity, SensorEntity):
 
     entity_description: ChargePlanSensorDescription
     # Het stroomschema verandert vaak en hoeft niet in de database.
-    _unrecorded_attributes = frozenset({"stroomschema"})
+    _unrecorded_attributes = frozenset({"stroomschema", "historie"})
 
     def __init__(
         self, coordinator: ChargePlanCoordinator, description: ChargePlanSensorDescription
@@ -156,6 +156,21 @@ class ChargePlanSensor(ChargePlanEntity, SensorEntity):
         if self.entity_description.key == "laadplan":
             # Tijdlijn en controles voor de dashboardkaart.
             attributes["stroomschema"] = self.coordinator.flow
+            # De laatste beslissingen met de reden, de nieuwste eerst.
+            if self.coordinator.grid_state != "uit":
+                attributes["rastercap"] = self.coordinator.grid_state
+                attributes["rastercap_ruimte_w"] = (
+                    None if self.coordinator.grid_room_w is None else round(self.coordinator.grid_room_w)
+                )
+            attributes["gegevens"] = (
+                tr(self.coordinator.language, self.coordinator.data_issue)
+                if self.coordinator.data_issue
+                else "ok"
+            )
+            attributes["historie"] = [
+                {"tijd": d["tijd"], "tekst": tr(self.coordinator.language, d["tekst"])}
+                for d in reversed(self.coordinator.decisions)
+            ]
         return attributes
 
 
@@ -281,5 +296,19 @@ class EfficiencySensor(ChargePlanEntity, SensorEntity):
             "totaal_geladen_kwh": inputs.get("charged_total"),
             "totaal_ontladen_kwh": inputs.get("discharged_total"),
             "laden_of_ontladen_apart": round(one_way_efficiency(efficiency) * 100, 1) if efficiency else None,
+            **self._window_attributes(),
+        }
+
+    def _window_attributes(self) -> dict[str, Any]:
+        """Het gemeten rendement over de laatste 14 dagen, gecorrigeerd voor wat er in de accu bleef."""
+        window = self.coordinator.eff_window
+        if window is None:
+            return {"gemeten_14_dagen": None}
+        return {
+            "gemeten_14_dagen": round(window.efficiency * 100, 1),
+            "venster_dagen": round(window.days, 1),
+            "venster_geladen_kwh": round(window.charged_kwh, 1),
+            "venster_ontladen_kwh": round(window.discharged_kwh, 1),
+            "venster_verschil_accu_kwh": round(window.stored_change_kwh, 2),
         }
 

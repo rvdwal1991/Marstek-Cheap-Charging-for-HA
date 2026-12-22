@@ -1,10 +1,6 @@
 {
  "phrases": [
   [
-   "Geen laadmoment in de gepubliceerde prijzen (prijsverschil te klein, of morgen is nog niet bekend)",
-   "No charge moment in the published prices (price difference too small, or tomorrow is not known yet)"
-  ],
-  [
    "Bijladen is klaar · de Marstek regelt weer zelf (anti-feed)",
    "Charging done · the Marstek regulates itself again (anti-feed)"
   ],
@@ -575,6 +571,202 @@
   [
    " · de zon vult de rest bij",
    " · the sun fills the rest"
+  ],
+  [
+   "vasthouden: ontladen geblokkeerd",
+   "hold: discharging blocked"
+  ],
+  [
+   "vasthouden voorbij",
+   "hold over"
+  ],
+  [
+   "prijs onder de kostprijs van",
+   "price below the cost price of"
+  ],
+  [
+   "de energie is later meer waard (verkoop of eigen verbruik in een duurder uur)",
+   "the energy is worth more later (selling or own use in a pricier hour)"
+  ],
+  [
+   "niet gestuurd",
+   "not controlled"
+  ],
+  [
+   "gegevens ontbreken: de SoC is niet beschikbaar",
+   "data missing: the SoC is not available"
+  ],
+  [
+   "gegevens ontbreken: geen prijzen beschikbaar",
+   "data missing: no prices available"
+  ],
+  [
+   "gegevens ontbreken: de prijzen dekken het huidige uur niet",
+   "data missing: the prices do not cover the current hour"
+  ],
+  [
+   "Geen verkoop: de verkoop levert te weinig op",
+   "No selling: the sale earns too little"
+  ],
+  [
+   "Opbrengst te klein",
+   "Revenue too small"
+  ],
+  [
+   "minimaal",
+   "at least"
+  ],
+  [
+   "Verkoopt als het meer dan",
+   "Sells if it earns more than"
+  ],
+  [
+   "oplevert",
+   "earns"
+  ],
+  [
+   "Laadt op vol vermogen",
+   "Charging at full power"
+  ],
+  [
+   "negatieve prijs",
+   "negative price"
+  ],
+  [
+   "Verkoopt",
+   "Selling"
+  ],
+  [
+   "Laadt",
+   "Charging"
+  ],
+  [
+   "Houdt vast tot",
+   "Holding until"
+  ],
+  [
+   "Houdt vast",
+   "Holding"
+  ],
+  [
+   "Wacht · laden om",
+   "Waiting · charging at"
+  ],
+  [
+   "Wacht · verkopen om",
+   "Waiting · selling at"
+  ],
+  [
+   "voor €",
+   "for €"
+  ],
+  [
+   "voor gem. €",
+   "for avg. €"
+  ],
+  [
+   "(nu €",
+   "(now €"
+  ],
+  [
+   "ca. €",
+   "approx. €"
+  ],
+  [
+   "goedkoper dan nu laden",
+   "cheaper than charging now"
+  ],
+  [
+   "verkoop loopt door: minimaal",
+   "sale continues: at least"
+  ],
+  [
+   "min na de start",
+   "min after the start"
+  ],
+  [
+   "gemeten rendement",
+   "measured efficiency"
+  ],
+  [
+   "wijkt af van het gebruikte",
+   "differs from the one in use"
+  ],
+  [
+   " dagen)",
+   " days)"
+  ],
+  [
+   "Het wachten op een duurder uur is voorbij",
+   "The wait for a pricier hour is over"
+  ],
+  [
+   "bijladen gepauzeerd: te weinig ruimte op de fase",
+   "charging paused: not enough room on the phase"
+  ],
+  [
+   "bijladen beperkt tot",
+   "charging limited to"
+  ],
+  [
+   "door de netcapaciteit van de fase",
+   "because of the grid capacity of the phase"
+  ],
+  [
+   "bijladen hervat: er is weer ruimte op de fase",
+   "charging resumed: there is room on the phase again"
+  ],
+  [
+   "Geen bijladen: het beste uur (",
+   "No charging: the best hour ("
+  ],
+  [
+   ") is € ",
+   ") is € "
+  ],
+  [
+   " te duur: bijladen loont pas tot € ",
+   " too expensive: charging only pays off up to € "
+  ],
+  [
+   " (de duurste uren erna kosten gemiddeld € ",
+   " (the most expensive hours after it cost € "
+  ],
+  [
+   "; rendement ",
+   " on average; efficiency "
+  ],
+  [
+   " % en marge € ",
+   " % and margin € "
+  ],
+  [
+   "Geen bijladen: er zijn nog maar ",
+   "No charging: only "
+  ],
+  [
+   " uur aan prijzen bekend en er zijn er minimaal ",
+   " hours of prices known and at least "
+  ],
+  [
+   " vooruit nodig om te kunnen vergelijken (morgen is nog niet gepubliceerd)",
+   " ahead are needed to compare (tomorrow is not published yet)"
+  ],
+  [
+   "Beste uur € ",
+   "Best hour € "
+  ],
+  [
+   " te duur",
+   " too expensive"
+  ],
+  [
+   "Nog maar ",
+   "Only "
+  ],
+  [
+   " uur aan prijzen bekend",
+   " hours of prices known"
   ]
  ],
  "pre": [
@@ -624,6 +816,7 @@
   "Titel": "Title",
   "maand": "month",
   "Verwacht (plan)": "Expected (plan)",
+  "Verwacht vandaag": "Expected today",
   "niet gevonden.": "not found.",
   "Entiteit": "Entity",
   "Nog geen gegevens beschikbaar.": "No data available yet.",
@@ -663,6 +856,9 @@
   "Marstek Goedkoop Laden (voorraad)": "Marstek Cheap Charging (stock)",
   "Negatieve prijs": "Negative price",
   "Onbekend": "Unknown",
+  "Onderdelen (leeg = alleen de tijdlijn)": "Parts (empty = only the timeline)",
+  "Onderdelen (leeg = alleen Bijladen)": "Parts (empty = only Charge)",
+  "Tegels (leeg = Voorraad en Kostprijs)": "Tiles (empty = Stock and Cost price)",
   "Onderdelen": "Parts",
   "Opbrengst tonen": "Show gain",
   "Prijs nu": "Price now",
@@ -705,6 +901,8 @@
   "Boven de verkoopdrempel": "Above the selling threshold",
   "Onder de verkoopdrempel": "Below the selling threshold",
   "Laden loont niet: € {x} boven de drempel": "Charging does not pay: € {x} above the threshold",
-  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charging only pays when the price is below the threshold. The threshold is what the power is worth later, after the loss in charging and discharging, the wear and the margin."
+  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Charging only pays when the price is below the threshold. The threshold is what the power is worth later, after the loss in charging and discharging, the wear and the margin.",
+  "Verhaalregel tonen": "Show story line",
+  "Wacht op een duurder uur": "Waiting for a pricier hour"
  }
 }

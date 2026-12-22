@@ -14,8 +14,10 @@ Recarga una batería doméstica Marstek Venus desde la red en las horas más bar
 contrato de electricidad dinámico, para que esté llena antes de que suba el precio.
 
 El punto de partida es el **autoconsumo**: la batería sigue regulándose sola (anti-feed, cero
-en el contador). Esta integración añade una sola cosa, cargar desde la red en las horas más
-baratas, además de unos cuantos extras opcionales a su alrededor.
+en el contador). La integración solo interviene donde ahorra dinero: carga desde la red en las horas
+más baratas, retiene la batería mientras la red sea más barata que la energía almacenada (o mientras
+la energía valga más después) y puede vender un excedente en las horas más caras. Todo lo que va más
+allá de la carga tiene su propio interruptor; si no, la batería vuelve a anti-feed.
 
 **Necesitas:**
 
@@ -35,7 +37,7 @@ baratas, además de unos cuantos extras opcionales a su alrededor.
 | **Control por precio** | desactivado | Carga desde la red en las horas más baratas y reparte la potencia entre ellas. |
 | **Cargar con precio negativo** | activado | Carga cuando el precio horario es negativo y le saca el máximo partido a la ventana. |
 | **Previsión solar** | activado | Carga menos por la noche cuando el sol llenará la batería durante el día. Necesita una previsión solar en el panel de Energía. |
-| **Retener bajo el precio de coste** | activado | No descarga mientras la red sea más barata de lo que costaron las existencias cargadas. |
+| **Retener bajo el precio de coste** | activado | No descarga mientras la red sea más barata de lo que costaron las existencias cargadas. Con *Venta* activada, también espera en las horas en que la energía valdrá más después. |
 | **Sin pérdidas** | desactivado | Versión estricta de retener: además, nunca vende existencias cargadas por debajo del precio de coste. |
 | **Venta** | desactivado | Vende el excedente en las horas más caras. |
 
@@ -48,6 +50,7 @@ buena pinta y entonces actívalo.
 - **Precios dinámicos.** Carga en las horas más baratas ya publicadas, y solo lo que compensa tras el rendimiento medido.
 - **Precios negativos.** Reparte la carga por toda la ventana negativa, ponderada por lo que vale cada hora; opcionalmente para la máxima ganancia, ver [Carga con precio negativo](#carga-con-precio-negativo).
 - **Previsión solar.** Usa la previsión del panel de Energía: carga solo lo que el sol no llenará, resta el consumo previsto de la casa hora a hora y aprende de la producción real lo fiable que es la previsión, ver [Previsión solar](#previsión-solar).
+- **Capacidad de red.** Opcional: mantiene la carga por debajo del fusible de la fase en la que está la batería, bajando la potencia de carga o pausando la carga cuando el resto de la casa consume mucho. Necesita la potencia de esa fase (la potencia de fase P1) y la de la batería.
 - **Amortización.** Con un precio de compra, el desgaste por kWh cuenta en la ganancia, el margen de venta y el punto de equilibrio de *Retener bajo el precio de coste*, ver [Beneficio](#beneficio).
 - **Precio de coste.** Lleva la cuenta de lo que costaron las existencias de la batería y no las descarga por debajo de ese precio (*Retener bajo el precio de coste*, *Sin pérdidas*).
 - **Conexión.** LilyGO con ESPHome, un hub Modbus (Elfin EW11 o la Venus E v3 directamente por Ethernet) o la integración *Marstek Venus Modbus*, ver [Compatibilidad](#compatibilidad).
@@ -159,6 +162,12 @@ integración recuerda ese valor y lo restaura después. La Marstek no distingue 
 red de la solar, así que durante una retención no se descarga toda la batería. Retener necesita
 la entidad de la potencia máxima de descarga.
 
+**Esperar una hora mejor** es un segundo motivo para retener, del modelo de presupuesto de la venta
+(véase Venta). Con *Retener* y *Venta* activados, la batería también espera en las horas previas a una
+venta prevista, o antes de que la energía valga más como consumo propio, incluso sin existencias
+cargadas. *Sin pérdida* no cubre esto: solo impide ventas por debajo del precio de coste. El motivo de
+cada retención figura en el atributo `historie` del sensor del plan de carga.
+
 **Sin pérdidas** es un interruptor aparte y más estricto: se impone la retención aunque el
 interruptor de Retener esté desactivado, y no se vende nada por debajo del precio de coste. Cada
 kWh contabilizado rinde entonces al menos su precio de coste. Lo que no puede descartar:
@@ -186,7 +195,7 @@ realmente sobra. Una hora se usa para vender cuando se cumple todo lo siguiente:
 La potencia de venta se reparte entre las horas elegidas; al llegar a la reserva, la venta se
 detiene. En invierno rara vez hay excedente; la opción sirve sobre todo cuando el sol llena la
 batería y hay un pico de precio por la tarde. Necesita la entidad de la potencia de descarga
-forzada.
+forzada. Un plan de venta que rinda menos de € 0,02 en total no se inicia, para que la batería no conmute por unos céntimos; una venta en curso continúa, y una venta recién iniciada dura al menos 15 minutos.
 
 **Modelo de presupuesto** (ajuste *Venta: modelo de presupuesto*, activado por defecto). En lugar de una reserva fija, el plan mira las horas hasta el próximo momento de carga, también después de la ventana de carga (supone que la próxima carga cae a la misma hora del día que la última). El consumo propio y la venta compiten hora a hora por el precio: el consumo propio ahorra el precio de compra, vender aporta el precio de venta. El consumo propio recibe primero la energía, las horas más caras primero. Después se vende en las horas con el precio de venta más alto, mientras sea al menos el margen de venta superior a lo que cuesta en consumo propio en la hora más barata aún cubierta. En las horas antes de la venta la batería espera (*Retener*), porque la energía vale más en el pico. El sol previsto cuenta como consumo que cubre directamente y como parte del relleno, valorado al precio de venta de esas horas: el sol no es gratis, podría haberse vertido a la red. Para ello, el sensor de consumo de la casa debe excluir el cargador del coche: carga de forma flexible y hace la reserva demasiado alta. Desactiva el modelo para recuperar el comportamiento anterior (una reserva fija, solo antes de la próxima ventana de carga).
 
@@ -277,9 +286,12 @@ La integración lee los precios de un atributo de un sensor (por defecto `foreca
 | Precio negativo | Precio negativo: límite | € 0,00 | Por debajo de este precio horario la batería carga. |
 | Precio negativo | Precio negativo: cómo repartir la energía | Por valor | Repartir por valor (menor potencia) o beneficio máximo (mejores horas primero). |
 | Solar | Usar la previsión solar | Activado | Tener en cuenta el rendimiento solar esperado del panel de Energía al cargar por la noche. |
-| Solar | Aprender la fiabilidad a partir de la producción real | Activado | Compara la previsión solar de cada día con lo que los paneles produjeron realmente y usa la mediana de los últimos días como fiabilidad (a partir de 3 días). |
+| Solar | Aprender la fiabilidad a partir de la producción real | Activado | Compara la previsión solar de cada día con lo que los paneles produjeron realmente y usa la mediana de los últimos días como fiabilidad (a partir de 3 días). También aprende, para cada hora del día, qué parte de la previsión se produce realmente (sombra a partir de cierta hora) y reparte la previsión en consecuencia; el total del día no cambia. |
 | Solar | Fiabilidad de la previsión solar | 70 % | La parte de la previsión con la que contar. Más baja es más prudente. |
 | Solar | Sensor de potencia de la casa | ninguno | Sensor opcional con la potencia que consume toda la casa (W o kW), sin la batería. Un cargador de coche distorsiona la media, así que déjalo fuera si puedes. |
+| Red | Fusible por fase (A) | 0 (desactivado) | Límite por fase. Durante la carga, el margen es A × 230 V menos lo que consume el resto de la casa en la fase de la batería; la potencia de carga baja hasta ese margen, o se pausa cuando casi no queda. 0 lo desactiva. |
+| Red | Potencia de la fase de la batería | – | Sensor de potencia de esa fase (W o kW, positivo al consumir de la red), por ejemplo la potencia de fase P1. |
+| Red | Sensor de potencia de la batería | – | La potencia con la que carga la batería (positivo) o descarga (negativo). Necesario para restar la propia carga de la medición de la fase. |
 | Venta | Venta: modelo de presupuesto | activado | Planificar la venta y la espera con el consumo propio y el sol hasta la próxima carga. Desactivado: la antigua reserva fija. |
 | Venta | Venta: beneficio mínimo por kWh | € 0,10 | Lo mínimo que debe rendir vender tras recargar. |
 | Venta | Venta: consumo propio medio | 400 W | Determina la reserva hasta volver a cargar, y es el consumo propio fijo para el excedente solar. |
@@ -320,14 +332,14 @@ notes: false                                          # oculta la nota bajo la t
 |---|---|---|---|
 | todas | `entity`, `title` | automático, ninguno | El sensor del plan de carga y un título. |
 | flujo, compacta | `show_timeline` | `true` | Mostrar la cronología de hoy. |
-| flujo, compacta | `opbrengst` | no, una línea | Mostrar también el beneficio. |
-| flujo, compacta, interruptores | `lanes` | las cinco | Qué partes mostrar: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
-| beneficio | `tiles` | las seis | Cualquiera de `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, en este orden. |
+| flujo, compacta | `opbrengst` | no | Mostrar también el beneficio. |
+| flujo, compacta, interruptores | `lanes` | ninguna (solo la cronología); interruptores: `bijladen` | Qué partes mostrar: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| beneficio | `tiles` | las siete | Cualquiera de `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, en este orden. |
 | beneficio | `expected_details`, `notes` | `true` | Las líneas por parte del plan; la nota con existencias, carga de hoy y amortización. |
-| estado | `show_soc`, `show_price`, `show_next` | `true` | La barra del nivel de carga, el precio actual, el siguiente paso. |
+| estado | `show_soc`, `show_price`, `show_next`, `show_story` | `true` | La barra del nivel de carga, el precio actual, el siguiente paso y una línea de resumen: qué hace el plan ahora y por qué. |
 | precios | `hours_back`, `hours_ahead` | `2`, `0` | Horas del pasado; horas por delante (0 es hasta el último precio conocido). |
 | precios | `show_values`, `height` | `false`, `140` | Escribir el precio sobre cada barra (hasta 24 barras); altura en píxeles. |
-| existencias | `tiles`, `notes` | las cinco, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; la nota bajo la tarjeta. |
+| existencias | `tiles`, `notes` | `voorraad` y `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; la nota bajo la tarjeta. |
 | cálculo | `show_hours`, `notes` | `true` | Los botones de hora; la explicación bajo la tarjeta. |
 
 En el diagrama de flujo el verde es una comprobación que se supera, el rojo es la comprobación

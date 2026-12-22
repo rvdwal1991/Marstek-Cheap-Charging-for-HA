@@ -14,8 +14,10 @@ Laadt een Marstek Venus-thuisbatterij bij in de goedkoopste uren van een dynamis
 stroomcontract, zodat hij vol is voordat de stroom duur wordt.
 
 Het uitgangspunt is **zelfvoorzienend zijn**: de batterij blijft gewoon zelf regelen (anti-feed,
-nul op de meter). Deze integratie doet één ding erbij, uit het net bijladen in de goedkoopste
-uren, plus een paar optionele extra's eromheen.
+nul op de meter). De integratie grijpt alleen in waar dat geld oplevert: hij laadt uit het net in de
+goedkoopste uren, houdt de accu vast zolang het net goedkoper is dan de opgeslagen stroom (of zolang
+de stroom later meer waard is) en kan overschot verkopen in de duurste uren. Alles naast het bijladen
+heeft een eigen schakelaar; anders valt de batterij terug op anti-feed.
 
 **Je hebt nodig:**
 
@@ -35,7 +37,7 @@ uren, plus een paar optionele extra's eromheen.
 | **Prijssturing** | uit | Laadt uit het net in de goedkoopste uren en spreidt het vermogen over die uren. |
 | **Laden bij negatieve prijs** | aan | Laadt als de uurprijs negatief is en haalt het meeste uit het venster. |
 | **Zonneverwachting** | aan | Laadt 's nachts minder bij als de zon de accu overdag vult. Vraagt een zonneverwachting in het Energie-dashboard. |
-| **Vasthouden onder kostprijs** | aan | Ontlaadt niet zolang het net goedkoper is dan wat de bijgeladen stroom kostte. |
+| **Vasthouden onder kostprijs** | aan | Ontlaadt niet zolang het net goedkoper is dan wat de bijgeladen stroom kostte. Met *Verkoop* aan wacht hij ook in uren waarin de stroom later meer waard is. |
 | **Geen verlies** | uit | Strenge versie van vasthouden: verkoopt bijgeladen voorraad ook nooit onder de kostprijs. |
 | **Verkopen** | uit | Verkoopt overschot in de duurste uren. |
 
@@ -47,6 +49,7 @@ integratie in, controleer of de planregel op de laadplan-sensor klopt en zet hem
 - **Dynamische prijzen.** Laadt in de goedkoopste gepubliceerde uren, en alleen zoveel als na het gemeten rendement loont.
 - **Negatieve prijzen.** Spreidt het laden over het hele negatieve venster, gewogen naar wat elk uur waard is; desgewenst voor maximale winst, zie [Laden bij een negatieve prijs](#laden-bij-een-negatieve-prijs).
 - **Zonneverwachting.** Gebruikt de verwachting uit het Energie-dashboard: laadt alleen wat de zon niet vult, trekt het verwachte huisverbruik per uur af en leert aan de werkelijke opbrengst hoe betrouwbaar de verwachting is, zie [Zonneverwachting](#zonneverwachting).
+- **Netcapaciteit.** Optioneel: houdt het laden onder de zekering van de fase waar de accu op zit, door het laadvermogen te verlagen of het laden te pauzeren als de rest van het huis veel trekt. Vraagt het vermogen van die fase (het P1-fasevermogen) en van de accu.
 - **Afschrijving.** Met een aanschafprijs telt de slijtage per kWh mee in de opbrengst, de verkoopmarge en het break-evenpunt van *Vasthouden onder kostprijs*, zie [Opbrengst](#opbrengst).
 - **Kostprijs.** Houdt bij wat de voorraad in de accu kostte en ontlaadt die niet onder die prijs (*Vasthouden onder kostprijs*, *Geen verlies*).
 - **Aansluiting.** LilyGO met ESPHome, een Modbus-hub (Elfin EW11 of de Venus E v3 rechtstreeks via ethernet) of de integratie *Marstek Venus Modbus*, zie [Compatibiliteit](#compatibiliteit).
@@ -155,6 +158,12 @@ integratie die waarde en zet hem er daarna terug. De Marstek kan netstroom niet 
 onderscheiden, dus tijdens vasthouden wordt de hele accu niet ontladen. Vasthouden vraagt de
 entiteit voor het maximale ontlaadvermogen.
 
+**Wachten op een beter uur** is een tweede reden om vast te houden, uit het budgetmodel van het
+verkopen (zie Verkoop). Staan *Vasthouden* en *Verkoop* allebei aan, dan wacht de accu ook in de uren
+vóór een geplande verkoop, of vóór de stroom als eigen verbruik meer waard is, ook zonder bijgeladen
+voorraad. *Geen verlies* dekt dit niet: dat houdt alleen verkoop onder de kostprijs tegen. De reden
+van elke vasthoudperiode staat in het attribuut `historie` van de laadplan-sensor.
+
 **Geen verlies** is een aparte, strengere schakelaar: vasthouden wordt afgedwongen, ook als die
 schakelaar uit staat, en er wordt niets onder de kostprijs verkocht. Elke geboekte kWh levert dan
 minstens zijn kostprijs op. Wat het niet kan uitsluiten:
@@ -180,7 +189,7 @@ overblijft. Een uur wordt gebruikt om te verkopen als dit allemaal geldt:
 
 Het verkoopvermogen wordt over de gekozen uren gespreid; bij de reserve stopt het verkopen. In de
 winter is er zelden overschot; de optie doet vooral iets als de zon de accu vult en er 's avonds
-een prijspiek is. Hij vraagt de entiteit voor het geforceerde ontlaadvermogen.
+een prijspiek is. Hij vraagt de entiteit voor het geforceerde ontlaadvermogen. Een verkoopplan dat in totaal minder dan € 0,02 oplevert wordt niet gestart, zodat de accu niet voor een paar cent schakelt; een lopende verkoop gaat door, en een net gestarte verkoop loopt minstens 15 minuten door.
 
 **Budgetmodel** (instelling *Verkoop: budgetmodel*, standaard aan). In plaats van één vaste reserve
 kijkt het plan naar de uren tot het volgende laadmoment, ook na het laadvenster (het neemt dan aan
@@ -199,6 +208,7 @@ Zet het model uit voor het oude gedrag (een vaste reserve, alleen vóór het vol
 uurprijs. Stel dan *Verkoopprijs: factor* en *aftrek* in: verkoopprijs = uurprijs × factor −
 aftrek. Voor de kale marktprijs bij Zonneplan is dat ongeveer 0,826 en € 0,108.
 Vanaf 1 januari 2027 schakelt de integratie zelf over op de aparte factor en aftrek *Verkoopprijs vanaf 1 jan 2027* (standaard 0,826 en € 0,108); controleer ze met je contract.
+Betaalt je leverancier een opslag bovenop de marktprijs, trek die dan van de aftrek af (bij 2 cent: 0,088).
 
 ## Compatibiliteit
 
@@ -268,7 +278,7 @@ De integratie leest de prijzen uit een attribuut van één sensor (standaard `fo
 |---|---|---|---|
 | | Taal | Automatisch | Taal van planregel, stroomschema en kaarten. |
 | Accu | Accucapaciteit | 5,12 kWh | Alleen gebruikt als er geen capaciteitssensor is ingevuld. |
-| Accu | Rendement als de tellers ontbreken | 0,77 | Het rendement wordt berekend uit de energietellers van de Marstek (totaal ontladen ÷ totaal geladen, begrensd op 70–95 %). Deze vaste waarde geldt alleen als die tellers ontbreken. Het enkelvoudige rendement is de wortel ervan. |
+| Accu | Rendement als de tellers ontbreken | 0,77 | Het rendement wordt berekend uit de energietellers van de Marstek (totaal ontladen ÷ totaal geladen, begrensd op 70–95 %). Deze vaste waarde geldt alleen als die tellers ontbreken. Het enkelvoudige rendement is de wortel ervan. De sensor *Rendement* toont ook het rendement gemeten over de laatste 14 dagen, gecorrigeerd voor wat er in de accu bleef (attribuut `gemeten_14_dagen`); dat is alleen een diagnose, en bij 5 punten of meer verschil komt er een regel in de beslissingshistorie. |
 | Accu | Aanschafprijs accu | € 0 | Voor de afschrijving. 0 zet haar uit. |
 | Accu | Levensduur accu (cycli) | 6000 | Afschrijving per kWh = prijs ÷ (cycli × capaciteit); € 1.500 over 6.000 cycli van 5,12 kWh is ongeveer € 0,049 per kWh. |
 | Accu | Ontlaadgrens | 12 % | Gebruikt als er geen ontlaadgrens-entiteit is ingesteld. |
@@ -281,9 +291,12 @@ De integratie leest de prijzen uit een attribuut van één sensor (standaard `fo
 | Negatieve prijs | Negatieve prijs: grens | € 0,00 | Onder deze uurprijs laadt de accu. |
 | Negatieve prijs | Negatieve prijs: verdeling van de energie | Naar waarde | Naar waarde (lager vermogen) of maximale opbrengst (beste uren eerst). |
 | Zon | Zonneverwachting gebruiken | Aan | Houd bij het bijladen 's nachts rekening met de verwachte zonne-opbrengst uit het Energie-dashboard. |
-| Zon | Betrouwbaarheid leren van de werkelijke opbrengst | Aan | Vergelijk per dag de zonneverwachting met wat de panelen echt leverden en gebruik de mediaan van de laatste dagen als betrouwbaarheid (vanaf 3 dagen). |
+| Zon | Betrouwbaarheid leren van de werkelijke opbrengst | Aan | Vergelijk per dag de zonneverwachting met wat de panelen echt leverden en gebruik de mediaan van de laatste dagen als betrouwbaarheid (vanaf 3 dagen). Leert ook per uur van de dag hoeveel van de verwachting echt wordt gehaald (schaduw na een bepaald uur) en verschuift de verwachting daarnaar; de dagsom blijft gelijk. |
 | Zon | Betrouwbaarheid zonneverwachting | 70 % | Het deel van de verwachting waarop je rekent. Lager is voorzichtiger. |
 | Zon | Huisverbruiksensor | geen | Optionele sensor met het vermogen dat het hele huis verbruikt (W of kW), zonder de accu. Een laadpaal vertekent het gemiddelde, laat die er dus zo mogelijk buiten. |
+| Net | Zekering per fase (A) | 0 (uit) | Grens per fase. Tijdens het laden is de ruimte A × 230 V min wat de rest van het huis op de fase van de accu trekt; het laadvermogen gaat daartoe omlaag, of het laden pauzeert als er bijna niets meer is. 0 zet het uit. |
+| Net | Vermogen van de fase van de accu | – | Vermogenssensor van die fase (W of kW, positief bij afname van het net), bijvoorbeeld het P1-fasevermogen. |
+| Net | Accuvermogen-sensor | – | Het vermogen waarmee de accu laadt (positief) of ontlaadt (negatief). Nodig om het laden zelf van de fasemeting af te trekken. |
 | Verkoop | Verkoop: budgetmodel | aan | Plan verkopen en wachten met eigen verbruik en zon tot het volgende laden. Uit: de oude vaste reserve. |
 | Verkoop | Verkoop: minimale winst per kWh | € 0,10 | Wat verkopen na terugladen minstens moet opleveren. |
 | Verkoop | Verkoop: gemiddeld eigen verbruik | 400 W | Bepaalt de reserve tot het terugladen, en is het vaste eigen verbruik voor het zonne-overschot. |
@@ -323,14 +336,14 @@ notes: false                                     # verberg de toelichting onder 
 |---|---|---|---|
 | alle | `entity`, `title` | automatisch gevonden, geen | De laadplan-sensor en een titel. |
 | stroomschema, compact | `show_timeline` | `true` | De tijdlijn van vandaag tonen. |
-| stroomschema, compact | `opbrengst` | uit, één regel | Ook de opbrengst tonen. |
-| stroomschema, compact, schakelaars | `lanes` | alle vijf | Welke onderdelen: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
-| opbrengst | `tiles` | alle zes | Kies uit `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in deze volgorde. |
+| stroomschema, compact | `opbrengst` | uit | Ook de opbrengst tonen. |
+| stroomschema, compact, schakelaars | `lanes` | geen (alleen de tijdlijn); schakelaars: `bijladen` | Welke onderdelen: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| opbrengst | `tiles` | alle zeven | Kies uit `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in deze volgorde. |
 | opbrengst | `expected_details`, `notes` | `true` | De regels per onderdeel van het plan; de toelichting met voorraad, wat er vandaag is bijgeladen en de afschrijving. |
-| status | `show_soc`, `show_price`, `show_next` | `true` | De laadtoestandbalk, de prijs nu, de volgende stap. |
+| status | `show_soc`, `show_price`, `show_next`, `show_story` | `true` | De laadtoestandbalk, de prijs nu, de volgende stap en een verhaalregel met wat het plan nu doet en waarom. |
 | prijzen | `hours_back`, `hours_ahead` | `2`, `0` | Aantal uren terug; aantal uren vooruit (0 is tot de laatste bekende prijs). |
 | prijzen | `show_values`, `height` | `false`, `140` | De prijs boven elke staaf tonen (tot 24 staven); hoogte in pixels. |
-| voorraad | `tiles`, `notes` | alle vijf, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; de toelichting onder de kaart. |
+| voorraad | `tiles`, `notes` | `voorraad` en `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; de toelichting onder de kaart. |
 | berekening | `show_hours`, `notes` | `true` | De uurknoppen; de toelichting onder de kaart. |
 
 In het stroomschema is groen een geslaagde controle, rood de controle waarop het stopt en

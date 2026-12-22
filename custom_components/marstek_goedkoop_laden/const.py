@@ -70,6 +70,12 @@ CONF_LANGUAGE = "language"
 CONF_BATTERY_PRICE = "battery_price"
 CONF_USE_SOLAR = "use_solar_forecast"
 CONF_HOUSE_ENTITY = "house_power_entity"
+# Rastercap: het laden mag de fase van de accu niet voorbij de zekering duwen.
+CONF_GRID_PHASE_ENTITY = "grid_phase_power_entity"
+CONF_BATTERY_POWER_ENTITY = "battery_power_entity"
+CONF_GRID_PHASE_FUSE = "grid_phase_fuse_a"
+DEFAULT_GRID_PHASE_FUSE = 0  # 0 = uit
+GRID_READING_MAX_AGE_SECONDS = 300  # een oudere meting telt niet
 CONF_SOLAR_RELIABILITY = "solar_reliability"
 CONF_SOLAR_LEARN = "solar_learn"
 CONF_BATTERY_CYCLES = "battery_cycles"
@@ -84,6 +90,10 @@ DEFAULT_MIN_POWER = 400
 DEFAULT_MAX_POWER = 2500
 DEFAULT_EFFICIENCY = 0.77
 DEFAULT_SELL_MARGIN = 0.10
+# Een verkoop die minder dan dit oplevert (euro) wordt niet gestart.
+MIN_SELL_GAIN_EUR = 0.02
+# Een gestarte verkoop loopt minstens zo lang door (minuten), tegen heen-en-weer schakelen.
+SELL_MIN_DWELL_MINUTES = 15
 DEFAULT_HOUSE_POWER = 400
 DEFAULT_RESERVE_MIN_SOC = 20
 DEFAULT_MIN_SOC = 12

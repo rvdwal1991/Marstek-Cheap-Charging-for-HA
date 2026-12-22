@@ -14,8 +14,10 @@ Lader opp et Marstek Venus-hjemmebatteri fra nettet i de billigste timene av en 
 strømavtale, slik at det er fullt før prisene går opp.
 
 Utgangspunktet er **selvforsyning**: batteriet fortsetter å regulere seg selv (anti-feed, null
-på måleren). Denne integrasjonen legger til én ting, lading fra nettet i de billigste timene,
-pluss noen valgfrie tillegg rundt det.
+på måleren). Integrasjonen går bare inn der det lønner seg: den lader fra nettet i de billigste
+timene, holder batteriet tilbake så lenge nettet er billigere enn den lagrede energien (eller så lenge
+energien er mer verdt senere) og kan selge overskudd i de dyreste timene. Alt utover ladingen har en
+egen bryter; ellers går batteriet tilbake til anti-feed.
 
 **Du trenger:**
 
@@ -35,7 +37,7 @@ pluss noen valgfrie tillegg rundt det.
 | **Prisstyring** | av | Lader fra nettet i de billigste timene og fordeler effekten over dem. |
 | **Lad ved negativ pris** | på | Lader når timeprisen er negativ, og henter ut mest mulig av vinduet. |
 | **Solprognose** | på | Lader mindre om natten når solen fyller batteriet i løpet av dagen. Krever en solprognose i Energi-dashbordet. |
-| **Tilbakehold under kostpris** | på | Utlader ikke så lenge nettet er billigere enn det den ladede beholdningen kostet. |
+| **Tilbakehold under kostpris** | på | Utlader ikke så lenge nettet er billigere enn det den ladede beholdningen kostet. Med *Salg* på venter det också i timer der energien er mer verdt senere. |
 | **Ingen tap** | av | Streng versjon av tilbakehold: selger heller aldri ladet beholdning under kostpris. |
 | **Salg** | av | Selger overskudd i de dyreste timene. |
 
@@ -47,6 +49,7 @@ kontroller at planteksten på ladeplan-sensoren ser riktig ut, og slå den deret
 - **Dynamiske priser.** Lader i de billigste publiserte timene, og bare så mye som lønner seg etter den målte virkningsgraden.
 - **Negative priser.** Fordeler ladingen over hele det negative vinduet, vektet etter hva hver time er verdt; om ønskelig for maksimal gevinst, se [Lading ved negativ pris](#lading-ved-negativ-pris).
 - **Solprognose.** Bruker prognosen i Energi-dashbordet: lader bare det solen ikke fyller, trekker fra forventet husforbruk per time og lærer av den faktiske produksjonen hvor pålitelig prognosen er, se [Solprognose](#solprognose).
+- **Nettkapasitet.** Valgfritt: holder ladingen under sikringen til fasen batteriet sitter på, ved å senke ladeeffekten eller sette ladingen på pause når resten av huset trekker mye. Trenger effekten på den fasen (P1-faseeffekten) og på batteriet.
 - **Avskrivning.** Med en kjøpspris teller slitasjen per kWh med i gevinsten, salgsmarginen og break even-punktet for *Tilbakehold under kostpris*, se [Gevinst](#gevinst).
 - **Kostpris.** Holder styr på hva beholdningen i batteriet kostet og utlader den ikke under den prisen (*Tilbakehold under kostpris*, *Ingen tap*).
 - **Tilkobling.** LilyGO med ESPHome, en Modbus-hub (Elfin EW11 eller Venus E v3 direkte over Ethernet) eller integrasjonen *Marstek Venus Modbus*, se [Kompatibilitet](#kompatibilitet).
@@ -153,6 +156,12 @@ under tilbakeholdet (for eksempel en begrenser for en elbillader), husker integr
 og gjenoppretter den etterpå. Marstek kan ikke skille nettstrøm fra solenergi, så under et
 tilbakehold utlades ikke hele batteriet. Tilbakehold krever entiteten for maksimal utladeeffekt.
 
+**Å vente på en bedre time** er en andre grunn til å holde tilbake, fra budsjettmodellen for salg
+(se Salg). Når *Tilbakehold* og *Salg* begge er på, venter batteriet også i timene før et planlagt
+salg, eller før energien er mer verdt som eget forbruk, selv uten ladet beholdning. *Ingen tap* dekker
+ikke dette: det stopper bare salg under kostprisen. Årsaken til hvert tilbakehold står i attributtet
+`historie` på ladeplansensoren.
+
 **Ingen tap** er en egen, strengere bryter: tilbakehold håndheves selv om bryteren Tilbakehold er av,
 og ingenting selges under kostprisen. Hver bokførte kWh gir da minst kostprisen. Det den
 ikke kan utelukke:
@@ -178,7 +187,7 @@ selges. En time brukes til salg når alt dette stemmer:
 
 Salgseffekten fordeles over de valgte timene; ved reserven stopper salget. Om vinteren er det sjelden
 overskudd; valget gjør mest når solen fyller batteriet og det er en pristopp om
-kvelden. Det krever entiteten for tvungen utladeeffekt.
+kvelden. Det krever entiteten for tvungen utladeeffekt. En salgsplan som til sammen gir mindre enn € 0,02 startes ikke, slik at batteriet ikke bytter modus for noen få øre; et pågående salg fortsetter, og et salg som nettopp er startet varer minst 15 minutter.
 
 **Budsjettmodell** (innstilling *Salg: budsjettmodell*, på som standard). I stedet for én fast reserve ser planen på timene fram til neste ladetidspunkt, også etter ladevinduet (den antar at neste lading faller på samme tid av døgnet som den siste). Eget forbruk og salg konkurrerer time for time på pris: eget forbruk sparer innkjøpsprisen, salg gir salgsprisen. Eget forbruk får energien først, de dyreste timene først. Deretter selges det i timene med høyest salgspris, så lenge den er minst salgsmarginen over det det koster i eget forbruk i den billigste timen som fortsatt dekkes. I timene før salget venter batteriet (*Tilbakehold*), fordi energien er mer verdt på toppen. Den forventede sola teller som forbruk den dekker direkte og som en andel av påfyllingen, verdsatt til salgsprisen i de timene: sol er ikke gratis, den kunne vært matet inn. Derfor bør husforbrukssensoren utelate ladeboksen: den lader fleksibelt og gjør reserven altfor høy. Slå av modellen for den gamle oppførselen (én fast reserve, bare før neste ladevindu).
 
@@ -268,9 +277,12 @@ Integrasjonen leser prisene fra et attributt på én sensor (standard `forecast`
 | Negativ pris | Negativ pris: grense | € 0,00 | Under denne timeprisen lader batteriet. |
 | Negativ pris | Negativ pris: hvordan energien fordeles | Etter verdi | Etter verdi (lavere effekt) eller maksimal gevinst (beste timer først). |
 | Sol | Bruk solprognosen | På | Ta hensyn til forventet solproduksjon fra Energi-dashbordet ved lading om natten. |
-| Sol | Lær påliteligheten fra faktisk produksjon | På | Sammenlign hver dags solprognose med det panelene faktisk produserte og bruk medianen av de siste dagene som pålitelighet (fra 3 dager). |
+| Sol | Lær påliteligheten fra faktisk produksjon | På | Sammenlign hver dags solprognose med det panelene faktisk produserte og bruk medianen av de siste dagene som pålitelighet (fra 3 dager). Lærer også per time i døgnet hvor mye av prognosen som faktisk produseres (skygge etter et visst klokkeslett) og fordeler prognosen deretter; dagssummen forblir den samme. |
 | Sol | Pålitelighet for solprognosen | 70 % | Den delen av prognosen det skal regnes med. Lavere er mer forsiktig. |
 | Sol | Husforbruk-sensor | ingen | Valgfri sensor med effekten hele huset bruker (W eller kW), uten batteriet. En billader skjever gjennomsnittet, så utelat den hvis du kan. |
+| Nett | Sikring per fase (A) | 0 (av) | Grense per fase. Under lading er plassen A × 230 V minus det resten av huset trekker på batteriets fase; ladeeffekten senkes til det, eller ladingen settes på pause når nesten ingenting er igjen. 0 slår det av. |
+| Nett | Effekt på batteriets fase | – | Effektsensor for den fasen (W eller kW, positiv ved uttak fra nettet), for eksempel P1-faseeffekten. |
+| Nett | Batterieffektsensor | – | Effekten batteriet lader med (positiv) eller lader ut med (negativ). Trengs for å trekke selve ladingen fra fasemålingen. |
 | Salg | Salg: budsjettmodell | på | Planlegg salg og venting med eget forbruk og sol fram til neste lading. Av: den gamle faste reserven. |
 | Salg | Salg: minste gevinst per kWh | € 0,10 | Hva salg minst må gi etter gjenlading. |
 | Salg | Salg: gjennomsnittlig eget forbruk | 400 W | Bestemmer reserven fram til gjenlading, og er det faste egne forbruket for solcelleoverskuddet. |
@@ -310,14 +322,14 @@ notes: false                                     # skjul merknaden under kortet
 |---|---|---|---|
 | alle | `entity`, `title` | finnes automatisk, ingen | Ladeplan-sensoren og en tittel. |
 | flyt, kompakt | `show_timeline` | `true` | Vis dagens tidslinje. |
-| flyt, kompakt | `opbrengst` | av, én linje | Vis også gevinsten. |
-| flyt, kompakt, brytere | `lanes` | alle fem | Hvilke deler som vises: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
-| gevinst | `tiles` | alle seks | Hvilke som helst av `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, i denne rekkefølgen. |
+| flyt, kompakt | `opbrengst` | av | Vis også gevinsten. |
+| flyt, kompakt, brytere | `lanes` | ingen (bare tidslinjen); brytere: `bijladen` | Hvilke deler som vises: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| gevinst | `tiles` | alle syv | Hvilke som helst av `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, i denne rekkefølgen. |
 | gevinst | `expected_details`, `notes` | `true` | Linjene per del av planen; merknaden med beholdning, dagens lading og avskrivning. |
-| status | `show_soc`, `show_price`, `show_next` | `true` | Ladenivå-søylen, prisen nå, neste trinn. |
+| status | `show_soc`, `show_price`, `show_next`, `show_story` | `true` | Ladenivå-søylen, prisen nå, neste trinn og en sammendragslinje: hva planen gjør nå og hvorfor. |
 | priser | `hours_back`, `hours_ahead` | `2`, `0` | Timer av fortiden; timer fremover (0 er til siste kjente pris). |
 | priser | `show_values`, `height` | `false`, `140` | Skriv prisen over hver søyle (opptil 24 søyler); høyde i piksler. |
-| beholdning | `tiles`, `notes` | alle fem, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; merknaden under kortet. |
+| beholdning | `tiles`, `notes` | `voorraad` og `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; merknaden under kortet. |
 | beregning | `show_hours`, `notes` | `true` | Timeknappene; forklaringen under kortet. |
 
 I flytskjemaet er grønt en kontroll som består, rødt er kontrollen der det stopper, og stiplet er et

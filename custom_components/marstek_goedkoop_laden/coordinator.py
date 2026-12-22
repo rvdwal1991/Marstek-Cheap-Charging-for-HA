@@ -17,6 +17,10 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_BATTERY_POWER_ENTITY,
+    CONF_GRID_PHASE_ENTITY,
+    CONF_GRID_PHASE_FUSE,
+    GRID_READING_MAX_AGE_SECONDS,
     COMMAND_SETTLE_SECONDS,
     CONF_CAPACITY_ENTITY,
     CONF_CONNECTION,
@@ -93,6 +97,8 @@ from .const import (
     DEFAULT_PRICE_ATTRIBUTE,
     DEFAULT_RESERVE_MIN_SOC,
     DEFAULT_SELL_MARGIN,
+    MIN_SELL_GAIN_EUR,
+    SELL_MIN_DWELL_MINUTES,
     DEFAULT_SELL_PRICE_FACTOR,
     DEFAULT_SELL_PRICE_FACTOR_AFTER,
     DEFAULT_SELL_BUDGET,
@@ -109,6 +115,8 @@ from .const import (
     UPDATE_INTERVAL_SECONDS,
 )
 from .calibration import SolarCalibration
+from .gridcap import limit_power, phase_room
+from .efficiency import EfficiencyLog, EfficiencyResult
 from .flow import build_flow
 from .house import HouseProfile
 from .i18n import resolve as resolve_language, tr
@@ -135,6 +143,9 @@ from .planner import (
 _LOGGER = logging.getLogger(__name__)
 
 STORAGE_VERSION = 1
+DECISIONS_KEPT = 50
+# Een onthouden terugkoopprijs die zo lang niet door een echt laadvenster is bevestigd, geldt niet meer.
+REFILL_MEMORY_MAX_AGE = timedelta(hours=72)
 
 
 def parse_prices(raw: Any) -> list[PriceSlot]:
@@ -213,19 +224,29 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         self._negative_charging = False
         # Waar als de integratie zelf een verkoop (forceer-ontladen) heeft gestart.
         self._selling = False
+        self._selling_since: datetime | None = None
         # Het forceer-ontlaadvermogen van voor de verkoop, om na afloop terug te zetten.
         self._discharge_power_before: float | None = None
         self._sell_hours: tuple[datetime, ...] = ()
         # Uur van de dag en prijs van het laatst bekende laadvenster, voor het budgetmodel.
         self._refill_memory: tuple[int, float] | None = None
+        self._refill_memory_at: datetime | None = None
+        # Prijzen van de afgelopen uren, voor de prijsgrafiek (de prijsbron geeft alleen het heden en de toekomst).
+        self.price_history: dict[datetime, tuple[float, float]] = {}
         self._house_source: str | None = None
         self.inputs: dict[str, Any] = {}
         # Verwachte zonne-opbrengst uit het Energie-dashboard: (uurbegin, Wh).
         self._solar_hours: tuple[tuple[datetime, float], ...] = ()
+        self.grid_room_w: float | None = None  # ruimte voor laden op de fase van de accu (rastercap)
+        self.grid_state = "uit"  # uit | vrij | beperkt | gepauzeerd
+        self._grid_paused = False
         # Geleerd verbruik van het huis per uur van de dag (uit de optionele vermogenssensor).
         self.house = HouseProfile()
         # Leert hoeveel van de zonneverwachting er echt wordt gehaald.
         self.calibration = SolarCalibration()
+        self.eff_log = EfficiencyLog()
+        self.eff_window: EfficiencyResult | None = None
+        self._eff_noted: int | None = None
         self._solar_counters: tuple[str, ...] = ()
         self._solar_checked: datetime | None = None
         # Tijdlijn en controles voor de dashboardkaart.
@@ -248,6 +269,12 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         self._holding = False
         self._discharge_limit_before: float | None = None
         self.last_command: str | None = None
+        # De laatste beslissingen met de reden, voor het attribuut `historie` van het laadplan.
+        self.decisions: list[dict[str, str]] = []
+        self.hold_reason: str | None = None
+        self.hold_kind: str | None = None  # "kostprijs" of "wachten"
+        # Reden waarom de gegevens nu niet deugen (geen SoC, geen prijs voor dit uur); dan wordt niets gestuurd.
+        self.data_issue: str | None = None
         self._memory = PlanMemory()
         self._store: Store[dict[str, Any]] = Store(
             hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}"
@@ -275,6 +302,14 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             self.house = HouseProfile()
             self._house_source = self.conf.get(CONF_HOUSE_ENTITY)
         self.calibration = SolarCalibration.from_dict(data.get("solar_calibration"))
+        self.eff_log = EfficiencyLog.from_dict(data.get("efficiency_log"))
+        saved = data.get("decisions")
+        if isinstance(saved, list):
+            self.decisions = [
+                {"tijd": str(d["tijd"]), "tekst": str(d["tekst"])}
+                for d in saved[-DECISIONS_KEPT:]
+                if isinstance(d, dict) and "tijd" in d and "tekst" in d
+            ]
         self.hold_enabled = bool(data.get("hold_enabled", True))
         self.no_loss_enabled = bool(data.get("no_loss_enabled", False))
         self._holding = bool(data.get("holding", False))
@@ -287,9 +322,19 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         self._sell_hours = tuple(
             h for h in (moment(v) for v in data.get("sell_hours", [])) if h
         )
+        for item in data.get("price_history") or []:
+            try:
+                start = dt_util.parse_datetime(str(item[0]))
+                if start is not None:
+                    self.price_history[start] = (float(item[1]), float(item[2]))
+            except (TypeError, ValueError, IndexError):
+                continue
         refill = data.get("refill_memory")
         if isinstance(refill, list) and len(refill) == 2:
             self._refill_memory = (int(refill[0]), float(refill[1]))
+            saved_at = dt_util.parse_datetime(data.get("refill_memory_at") or "")
+            # Een geheugen zonder tijdstip (van voor deze versie) telt vanaf nu.
+            self._refill_memory_at = saved_at or dt_util.utcnow()
         self._memory = PlanMemory(
             status=data.get("status", PlanMemory().status),
             charge_hours=hours,
@@ -311,12 +356,16 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
                 "house_profile": self.house.to_dict(),
                 "house_source": self._house_source,
                 "solar_calibration": self.calibration.to_dict(),
+                "efficiency_log": self.eff_log.to_dict(),
+                "decisions": list(self.decisions),
                 "hold_enabled": self.hold_enabled,
                 "no_loss_enabled": self.no_loss_enabled,
                 "holding": self._holding,
                 "discharge_limit_before": self._discharge_limit_before,
                 "sell_hours": [h.isoformat() for h in self._sell_hours],
                 "refill_memory": list(self._refill_memory) if self._refill_memory else None,
+                "refill_memory_at": self._refill_memory_at.isoformat() if self._refill_memory_at else None,
+                "price_history": [[start.isoformat(), price, seconds] for start, (price, seconds) in sorted(self.price_history.items())],
                 "status": memory.status,
                 "charge_hours": [h.isoformat() for h in memory.charge_hours],
                 "window_end": memory.window_end.isoformat() if memory.window_end else None,
@@ -345,6 +394,34 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         except ValueError:
             return None
 
+    def _watts(self, key: str) -> float | None:
+        """Een vermogenssensor in watt (kW wordt omgerekend); None bij een ontbrekende of oude meting."""
+        entity_id = self.conf.get(key)
+        if not entity_id:
+            return None
+        state = self.hass.states.get(entity_id)
+        if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN, ""):
+            return None
+        last = getattr(state, "last_updated", None)
+        if last is not None and (dt_util.utcnow() - last).total_seconds() > GRID_READING_MAX_AGE_SECONDS:
+            return None
+        try:
+            value = float(state.state)
+        except ValueError:
+            return None
+        return value * 1000.0 if getattr(state, "attributes", {}).get("unit_of_measurement") == "kW" else value
+
+    def _grid_room(self) -> float | None:
+        """De ruimte (W) voor laden op de fase van de accu, of None als de rastercap uit staat of metingen ontbreken."""
+        fuse = float(self.conf.get(CONF_GRID_PHASE_FUSE) or 0)
+        if fuse <= 0:
+            return None
+        phase_w = self._watts(CONF_GRID_PHASE_ENTITY)
+        battery_w = self._watts(CONF_BATTERY_POWER_ENTITY)
+        if phase_w is None or battery_w is None:
+            return None
+        return phase_room(fuse, phase_w, battery_w)
+
     def _read_inputs(self) -> dict[str, Any]:
         price_state = self.hass.states.get(self.conf.get(CONF_PRICE_ENTITY, ""))
         attribute = self.conf.get(CONF_PRICE_ATTRIBUTE) or DEFAULT_PRICE_ATTRIBUTE
@@ -363,6 +440,7 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             or float(self.conf.get(CONF_CAPACITY_KWH, DEFAULT_CAPACITY_KWH)),
             "max_power_w": self._number(CONF_MAX_POWER_ENTITY) or DEFAULT_MAX_POWER,
             "force_power_w": self._number(CONF_FORCE_POWER_ENTITY),
+            "grid_room_w": self._grid_room(),
             "charged_total": self._number(CONF_CHARGED_ENERGY_ENTITY),
             "discharged_total": self._number(CONF_DISCHARGED_ENERGY_ENTITY),
             "max_discharge_raw": self._number(CONF_MAX_DISCHARGE_POWER_ENTITY),
@@ -397,11 +475,18 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             margin=float(conf.get(CONF_MARGIN, DEFAULT_MARGIN)),
             min_power_w=int(conf.get(CONF_MIN_POWER, DEFAULT_MIN_POWER)),
             depreciation=self.depreciation,
-            solar=self._solar_hours if conf.get(CONF_USE_SOLAR, DEFAULT_USE_SOLAR) else (),
+            solar=self.solar_hours if conf.get(CONF_USE_SOLAR, DEFAULT_USE_SOLAR) else (),
             solar_factor=self.solar_factor,
             house_power_w=float(conf.get(CONF_HOUSE_POWER, DEFAULT_HOUSE_POWER)),
             house_profile=self.house.table() if conf.get(CONF_HOUSE_ENTITY) else (),
         )
+
+    @property
+    def solar_hours(self) -> tuple[tuple[datetime, float], ...]:
+        """De zonneverwachting per uur, verdeeld met de geleerde vorm van de dag (schaduw)."""
+        if not self.conf.get(CONF_SOLAR_LEARN, DEFAULT_SOLAR_LEARN):
+            return self._solar_hours
+        return self.calibration.apply_shape(self._solar_hours, dt_util.as_local)
 
     @property
     def solar_factor(self) -> float:
@@ -429,8 +514,9 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             depreciation=self.depreciation,
             budget=bool(conf.get(CONF_SELL_BUDGET, DEFAULT_SELL_BUDGET)),
             house_profile=self.house.table() if conf.get(CONF_HOUSE_ENTITY) else (),
-            solar=self._solar_hours if conf.get(CONF_USE_SOLAR, DEFAULT_USE_SOLAR) else (),
+            solar=self.solar_hours if conf.get(CONF_USE_SOLAR, DEFAULT_USE_SOLAR) else (),
             solar_factor=self.solar_factor,
+            min_gain=MIN_SELL_GAIN_EUR,
         )
 
     @property
@@ -508,6 +594,21 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         if self.house.sample(dt_util.now(), watts):
             self._save()
 
+    def _remember_prices(self, prices: list[PriceSlot], now: datetime) -> None:
+        """Bewaar de prijzen van de laatste 24 uur: de prijsbron laat verstreken uren los."""
+        changed = False
+        for slot in prices:
+            value = (slot.price, slot.seconds)
+            if self.price_history.get(slot.start) != value:
+                self.price_history[slot.start] = value
+                changed = True
+        cutoff = now - timedelta(hours=24)
+        for start in [s for s in self.price_history if s < cutoff]:
+            del self.price_history[start]
+            changed = True
+        if changed:
+            self._save()
+
     async def _async_update_data(self) -> Plan:
         self._sample_house()
         await self._async_refresh_solar()
@@ -515,6 +616,9 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         inputs = self._read_inputs()
         self.inputs = inputs
         now = dt_util.utcnow()
+        self._remember_prices(inputs["prices"], now)
+        self._check_data(inputs, now)
+        self._update_efficiency(inputs, now)
 
         plan = self._compute_charge_plan(inputs)
         sell = self._compute_sell_plan(plan, inputs, now)
@@ -547,6 +651,43 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             )
         return plan
 
+    def _update_efficiency(self, inputs: dict[str, Any], now: datetime) -> None:
+        """Meet het rendement over de laatste 14 dagen en meld als het ver afwijkt van wat we gebruiken."""
+        if self.eff_log.record(
+            now, inputs["charged_total"], inputs["discharged_total"], inputs["soc"], inputs["capacity_kwh"]
+        ):
+            self._save()
+        self.eff_window = self.eff_log.window(now)
+        window = self.eff_window
+        if window is None or window.days < 7:
+            return
+        gap = round((window.efficiency - inputs["efficiency"]) * 100)
+        if abs(gap) < 5:
+            self._eff_noted = None
+            return
+        if self._eff_noted != round(window.efficiency * 100):
+            self._eff_noted = round(window.efficiency * 100)
+            self._record(
+                f"gemeten rendement ({window.days:.0f} dagen) {round(window.efficiency * 100)} % "
+                f"wijkt af van het gebruikte {round(inputs['efficiency'] * 100)} %"
+            )
+
+    def _check_data(self, inputs: dict[str, Any], now: datetime) -> None:
+        """Controleer of de gegevens kloppen voor dit moment; zo niet, dan sturen we niet."""
+        issue: str | None = None
+        upcoming = sorted((s for s in inputs["prices"] if s.end > now), key=lambda s: s.start)
+        if inputs["soc"] is None:
+            issue = "gegevens ontbreken: de SoC is niet beschikbaar"
+        elif not upcoming:
+            issue = "gegevens ontbreken: geen prijzen beschikbaar"
+        elif upcoming[0].start > now:
+            issue = "gegevens ontbreken: de prijzen dekken het huidige uur niet"
+        if issue != self.data_issue:
+            self.data_issue = issue
+            if issue:
+                self._record(f"niet gestuurd, {issue}")
+                _LOGGER.warning("Marstek Goedkoop Laden: %s", issue)
+
     def _compute_charge_plan(self, inputs: dict[str, Any]) -> Plan:
         """Het laadplan voor de goedkope uren; onthoudt wat het vorige plan was."""
         plan = compute_plan(
@@ -567,6 +708,14 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             self._save()
         return plan
 
+    def _fresh_refill_memory(self, now: datetime) -> tuple[int, float] | None:
+        """De onthouden terugkoopprijs, zolang hij niet te oud is."""
+        if self._refill_memory is None:
+            return None
+        if self._refill_memory_at is not None and now - self._refill_memory_at > REFILL_MEMORY_MAX_AGE:
+            return None
+        return self._refill_memory
+
     def _compute_sell_plan(self, plan: Plan, inputs: dict[str, Any], now: datetime) -> SellPlan:
         """Het verkoopplan (alleen als er een ontlaadvermogen is ingesteld)."""
         if not self.can_sell:
@@ -584,15 +733,20 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
                 previous_hours=self._sell_hours,
                 params=self.sell_params,
                 tz=dt_util.DEFAULT_TIME_ZONE,
-                previous_refill=self._refill_memory,
+                previous_refill=self._fresh_refill_memory(now),
             )
         self.sell_plan = sell
         changed = sell.sell_hours != self._sell_hours
         if changed:
             self._sell_hours = sell.sell_hours
-        if sell.refill_memory is not None and sell.refill_memory != self._refill_memory:
-            self._refill_memory = sell.refill_memory
-            changed = True
+        if sell.refill_memory is not None and not sell.refill_remembered:
+            # Uit een echt laadvenster: dat bevestigt het geheugen, ook als de waarde gelijk bleef.
+            if sell.refill_memory != self._refill_memory or self._refill_memory_at is None:
+                self._refill_memory = sell.refill_memory
+                changed = True
+            if self._refill_memory_at is None or now - self._refill_memory_at >= timedelta(hours=1):
+                self._refill_memory_at = now
+                changed = True
         if changed:
             self._save()
         return sell
@@ -690,7 +844,11 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             and not selling_now
         )
         self.hold_until = None
+        self.hold_reason = None
+        self.hold_kind = None
         if self.hold_active:
+            self.hold_kind = "kostprijs"
+            self.hold_reason = f"prijs onder de kostprijs van € {cost:.2f}".replace(".", ",")
             self.hold_until = next(
                 (s.start for s in plan.prices if s.start > now and s.price >= cost), None
             )
@@ -708,6 +866,8 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             and current.start in waiting
         ):
             self.hold_active = True
+            self.hold_kind = "wachten"
+            self.hold_reason = "de energie is later meer waard (verkoop of eigen verbruik in een duurder uur)"
             self.hold_until = next(
                 (s.start for s in plan.prices if s.start > now and s.start not in waiting), None
             )
@@ -867,7 +1027,16 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             blocking=True,
         )
 
+    def _record(self, text: str) -> None:
+        """Onthoud een beslissing met de reden (de laatste {DECISIONS_KEPT})."""
+        if self.decisions and self.decisions[-1]["tekst"] == text:
+            return
+        self.decisions.append({"tijd": dt_util.now().isoformat(timespec="seconds"), "tekst": text})
+        del self.decisions[:-DECISIONS_KEPT]
+        self._save()
+
     def _settle(self, command: str) -> None:
+        self._record(command)
         self.last_command = f"{dt_util.now().isoformat(timespec='seconds')} {command}"
         self._settle_until = dt_util.utcnow() + timedelta(seconds=COMMAND_SETTLE_SECONDS)
         _LOGGER.info("Marstek: %s", command)
@@ -883,6 +1052,26 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             return True
         return abs(current - target) >= (150 if running else 50)
 
+    def _note_grid(self, requested: int, power: int, paused: bool, room: float | None) -> None:
+        """Onthoud de toestand van de rastercap en leg wijzigingen vast in de historie."""
+        if room is None:
+            state = "uit" if float(self.conf.get(CONF_GRID_PHASE_FUSE) or 0) <= 0 else "geen meting"
+        elif paused:
+            state = "gepauzeerd"
+        elif requested and power < requested:
+            state = "beperkt"
+        else:
+            state = "vrij"
+        if state != self.grid_state:
+            if state == "gepauzeerd":
+                self._record("bijladen gepauzeerd: te weinig ruimte op de fase")
+            elif state == "beperkt":
+                self._record(f"bijladen beperkt tot {power} W door de netcapaciteit van de fase")
+            elif self.grid_state in ("gepauzeerd", "beperkt") and state in ("vrij", "geen meting"):
+                self._record("bijladen hervat: er is weer ruimte op de fase")
+            self.grid_state = state
+        self._grid_paused = paused
+
     def _set_negative_charging(self, charging: bool) -> None:
         if self._negative_charging != charging:
             self._negative_charging = charging
@@ -891,6 +1080,7 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
     def _set_selling(self, selling: bool) -> None:
         if self._selling != selling:
             self._selling = selling
+            self._selling_since = dt_util.utcnow() if selling else None
             self._save()
 
     async def _async_apply(self, plan: Plan, sell: SellPlan, inputs: dict[str, Any]) -> None:
@@ -903,9 +1093,10 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         if control == MODE_ENABLE and force == FORCE_DISCHARGE and not self._selling:
             return  # Handmatig forceer-ontladen laten we met rust.
 
-        want_negative = self.negative_active
+        want_negative = self.negative_active and self.data_issue is None
         want_charge = (
             not want_negative
+            and self.data_issue is None
             and self.enabled
             and plan.status == STATUS_CHARGING
             and bool(plan.power_w)
@@ -913,16 +1104,54 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
         want_sell = (
             not want_negative
             and not want_charge
+            and self.data_issue is None
             and self.sell_enabled
             and self.can_sell
             and sell.status == SELL_SELLING
             and bool(sell.power_w)
             and not self.sell_blocked
         )
+        # Een verkoop die net is gestart loopt minstens SELL_MIN_DWELL_MINUTES door, ook als het plan
+        # even omslaat: zo schakelt de Marstek niet heen en weer voor een paar cent. Valt de SoC onder de
+        # reserve, of staat er iets anders aan, dan stopt hij meteen.
+        keep_selling = (
+            self._selling
+            and not want_negative
+            and not want_charge
+            and not want_sell
+            and self._selling_since is not None
+            and dt_util.utcnow() - self._selling_since < timedelta(minutes=SELL_MIN_DWELL_MINUTES)
+            and self.data_issue is None
+            and self.sell_enabled
+            and self.can_sell
+            and not self.sell_blocked
+            and inputs["soc"] is not None
+            and inputs["soc"] > max(inputs["min_soc"] + 2, sell.reserve_soc or 0)
+            and control == MODE_ENABLE
+            and force == FORCE_DISCHARGE
+        )
+
+        # Rastercap: het laden mag de fase van de accu niet voorbij de zekering duwen.
+        charge_w = int(plan.power_w or 0)
+        negative_w = int((self.negative_plan.power_w if self.negative_plan else None) or inputs["max_power_w"])
+        room = inputs.get("grid_room_w")
+        self.grid_room_w = room
+        if want_negative or want_charge:
+            requested = negative_w if want_negative else charge_w
+            limited, paused = limit_power(requested, room, self._grid_paused)
+            self._note_grid(requested, limited, paused, room)
+            if want_negative:
+                negative_w = limited
+            else:
+                charge_w = limited
+            if paused:
+                want_negative = want_charge = False
+        else:
+            self._note_grid(0, 0, False, room)
 
         try:
             if want_negative:
-                power = int(self.negative_plan.power_w or inputs["max_power_w"])
+                power = negative_w
                 current = inputs["force_power_w"]
                 if self._power_differs(current, power, inputs["charging"]):
                     await self._async_set_number(CONF_FORCE_POWER_ENTITY, power)
@@ -936,14 +1165,16 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             elif want_charge:
                 self._set_negative_charging(False)
                 current = inputs["force_power_w"]
-                if self._power_differs(current, plan.power_w, inputs["charging"]):
-                    await self._async_set_number(CONF_FORCE_POWER_ENTITY, plan.power_w)
-                    self._settle(f"laadvermogen {plan.power_w} W")
+                if self._power_differs(current, charge_w, inputs["charging"]):
+                    await self._async_set_number(CONF_FORCE_POWER_ENTITY, charge_w)
+                    self._settle(f"laadvermogen {charge_w} W")
                 if not inputs["charging"]:
                     await self._async_select(CONF_FORCE_MODE_ENTITY, FORCE_CHARGE)
                     await self._async_select(CONF_CONTROL_MODE_ENTITY, MODE_ENABLE)
                     self._set_selling(False)
-                    self._settle(f"bijladen gestart op {plan.power_w} W")
+                    self._settle(f"bijladen gestart op {charge_w} W")
+            elif keep_selling:
+                self._record(f"verkoop loopt door: minimaal {SELL_MIN_DWELL_MINUTES} min na de start")
             elif want_sell:
                 current = inputs["force_discharge_power_w"]
                 if not self._selling and self._discharge_power_before is None:
@@ -995,6 +1226,7 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
                     self._discharge_limit_before = raw
                     await self._async_set_number(CONF_MAX_DISCHARGE_POWER_ENTITY, 0)
                     if not self._holding:
+                        self._record(f"vasthouden: ontladen geblokkeerd ({self.hold_reason})")
                         self.last_command = (
                             f"{dt_util.now().isoformat(timespec='seconds')} "
                             "vasthouden: ontladen geblokkeerd"
@@ -1007,6 +1239,7 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
                 await self._async_set_number(CONF_MAX_DISCHARGE_POWER_ENTITY, restore)
                 self._holding = False
                 self._discharge_limit_before = None
+                self._record(f"vasthouden voorbij: ontladen vrij ({int(restore)} W)")
                 self.last_command = (
                     f"{dt_util.now().isoformat(timespec='seconds')} "
                     f"vasthouden voorbij: ontladen vrij ({int(restore)} W)"
@@ -1035,6 +1268,24 @@ class ChargePlanCoordinator(DataUpdateCoordinator[Plan]):
             self._save()
         self._set_selling(False)
         self._set_negative_charging(False)
+
+    async def async_restore_marstek(self) -> None:
+        """Zet de Marstek terug zoals hij was, bij het verwijderen van de integratie."""
+        inputs = self._read_inputs()
+        try:
+            if self._holding and self.can_hold and inputs["max_discharge_raw"] is not None:
+                restore = self._discharge_limit_before or DEFAULT_MAX_POWER
+                await self._async_set_number(CONF_MAX_DISCHARGE_POWER_ENTITY, restore)
+                self._holding = False
+                self._discharge_limit_before = None
+            control = inputs["control_mode"]
+            if control == MODE_ENABLE and (
+                self._selling or self._negative_charging or self.enabled
+            ):
+                await self._async_release(inputs)
+            _LOGGER.info("Marstek hersteld bij het verwijderen van de integratie")
+        except Exception:  # noqa: BLE001 - verwijderen mag hier niet op stuklopen
+            _LOGGER.exception("Restoring the Marstek on removal failed")
 
     async def async_set_enabled(self, enabled: bool) -> None:
         """Zet de prijssturing aan of uit."""

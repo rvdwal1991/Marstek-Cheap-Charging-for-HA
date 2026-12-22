@@ -152,6 +152,19 @@
               "negative_strategy": "Nei wearde ferdield: mear yn de negativere oeren, leger fermogen. Maksimale opbringst: de bêste oeren earst fol op fol fermogen."
             }
           },
+          "grid": {
+            "name": "Netkapasiteit",
+            "data": {
+              "grid_phase_fuse_a": "Behear per faze (A)",
+              "grid_phase_power_entity": "Fermogen fan de faze fan de accu",
+              "battery_power_entity": "Accufermogensensor"
+            },
+            "data_description": {
+              "grid_phase_fuse_a": "Grins per faze yn ampère. Tidens it bylade hâldt de yntegraasje de faze fan de accu ûnder dizze wearde (A × 230 V minus wat de rest fan it hûs op dy faze lûkt), troch it ladefermogen te ferleegjen of it bylade te pauzearjen. 0 set it út. Stel dit allinnich yn tegearre mei de twa sensoaren hjirûnder.",
+              "grid_phase_power_entity": "Fermogensensor fan de faze dêr't de accu op sit, sa't de mjitter it mjit (W of kW, posityf by ôfname fan it net), bygelyks it P1-fermogen fan dy faze.",
+              "battery_power_entity": "Sensor mei it fermogen wêrmei't de accu leadt (posityf) of ûntleadt (negatyf), yn W of kW. Nedich om it laden fan de accu sels fan de fazemjitting ôf te lûken."
+            }
+          },
           "solar": {
             "name": "Sinne",
             "data": {
@@ -185,7 +198,7 @@
               "house_power": "Bepaalt de reserve: dit fermogen kear de oeren oant it weromladen bliuwt yn de accu.",
               "reserve_min_soc": "Ûnder dizze SoC wurdt nea ferkocht.",
               "sell_price_factor": "Ferkeappriis = oerepriis kear dizze faktor, minus de ôftrek. Mei salderen: 1 en 0. Sûnder salderen bygelyks 0,826 en 0,108 foar de kale merkpriis.",
-              "sell_price_factor_after": "Ferkeappriis fan 1 jannewaris 2027 ôf, as salderen ophâldt: oerepriis kear de faktor, minus de ôftrek. Standert 0,826 en 0,108 (kale merkpriis by Zonneplan); kontrolearje dyn kontrakt."
+              "sell_price_factor_after": "Ferkeappriis fan 1 jannewaris 2027 ôf, as salderen ophâldt: oerepriis kear de faktor, minus de ôftrek. De standertwearden binne de kale merkpriis sûnder enerzjybelêsting en btw, foarsichtich rekkene. Betellet dyn leveransier in opslach boppe op de merkpriis, lûk dy dan fan de ôftrek ôf (by 2 sint: 0,088). In bonus yn sinne-oeren telt net mei."
             }
           },
           "entities": {

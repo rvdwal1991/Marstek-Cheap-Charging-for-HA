@@ -514,13 +514,35 @@ def compute_plan(
             **common,
         )
 
+    # Geen enkel uur loont: zeg waarom, met de getallen uit dezelfde berekening als het plan.
+    uses = _use_prices(prices, params)
+    judged = [
+        (slot.price - _threshold(use, efficiency, params), index, use)
+        for index, (slot, use) in enumerate(zip(prices, uses))
+        if use is not None
+    ]
+    if not judged:
+        reason = (
+            f"er zijn nog maar {len(prices)} uur aan prijzen bekend en er zijn er minimaal "
+            f"{params.min_lookahead_hours} vooruit nodig om te kunnen vergelijken (morgen is nog niet gepubliceerd)"
+        )
+        short = f"Nog maar {len(prices)} uur aan prijzen bekend"
+    else:
+        gap, index, use = min(judged)
+        slot = prices[index]
+        limit = _threshold(use, efficiency, params)
+        day = "morgen " if local(slot.start).date() != local(now).date() else ""
+        reason = (
+            f"het beste uur ({day}{clock(slot.start)}, € {_euro(slot.price, 3)}) is € {_euro(gap, 3)} te duur: "
+            f"bijladen loont pas tot € {_euro(limit, 3)} "
+            f"(de duurste uren erna kosten gemiddeld € {_euro(use, 3)}; "
+            f"rendement {_euro(efficiency * 100, 0)} % en marge € {_euro(params.margin, 2)})"
+        )
+        short = f"Beste uur € {_euro(gap, 3)} te duur"
     return Plan(
         status=STATUS_NONE,
-        text=(
-            "Geen laadmoment in de gepubliceerde prijzen "
-            "(prijsverschil te klein, of morgen is nog niet bekend)"
-        ),
-        steps=(window_step, step("Geen bijladen", "Prijsverschil te klein of morgen onbekend", "eind")),
+        text=f"Geen bijladen: {reason}",
+        steps=(window_step, step("Geen bijladen", short, "eind")),
         **common,
     )
 
@@ -560,6 +582,8 @@ class SellParams:
     house_profile: tuple[float, ...] = ()  # 48 waarden in watt (werkdag/weekend per uur), 0 = onbekend
     solar: tuple[tuple[datetime, float], ...] = ()  # (begin van het uur, verwachte Wh)
     solar_factor: float = 1.0
+    # Een verkoop die minder dan dit oplevert (euro) wordt niet gestart; een lopende verkoop gaat door.
+    min_gain: float = 0.0
 
     def export_price(self, price: float, local_moment: datetime) -> float:
         """Wat een kWh opbrengt op dit (lokale) moment: voor of na het einde van de saldering."""
@@ -592,12 +616,17 @@ class SellPlan:
     # Budgetmodel: het uur van de dag en de prijs van het laatst bekende laadvenster, om later
     # met te rekenen als er (nog) geen venster bekend is.
     refill_memory: tuple[int, float] | None = None
+    # True als de terugkoopprijs uit dat geheugen komt en niet uit een bekend laadvenster.
+    refill_remembered: bool = False
     # Budgetmodel: kWh die het huis tot het terugladen netto uit de accu nodig heeft, en het
     # aandeel van de terugvulling dat de zon levert (0-1).
     own_use_kwh: float | None = None
     solar_share: float | None = None
     # Budgetmodel: uren waarin de accu beter niet ontlaadt (de energie is later meer waard).
     hold_hours: tuple[datetime, ...] = ()
+    # Wat de energie in de accu tot het volgende laadmoment oplevert (euro) en hoeveel energie dat is (kWh).
+    stock_value_eur: float | None = None
+    stock_energy_kwh: float | None = None
 
 
 def _leg_hours(
@@ -712,7 +741,13 @@ def _allocate(
                 if h["start"] < last and h["deficit"] > 0 and served[h["start"]] < 0.5 * h["deficit"]
             )
         )
-    return {"sale": sale, "wait": wait, "threshold": threshold, "gain": gain}
+    # Wat de energie in de accu in totaal oplevert: eigen verbruik tegen de inkoopprijs van dat uur,
+    # verkoop tegen de exportprijs en wat overblijft tegen wat het kost haar terug te laden.
+    value = sum(by_start[start]["price"] * kwh for start, kwh in served.items() if kwh > 1e-6)
+    value += sum(by_start[start]["export"] * kwh for start, kwh in sale.items())
+    value += max(left, 0.0) * leftover_value
+    energy = sum(kwh for kwh in served.values() if kwh > 1e-6) + sold + max(left, 0.0)
+    return {"sale": sale, "wait": wait, "threshold": threshold, "gain": gain, "value": value, "energy": energy}
 
 
 def compute_sell_plan(
@@ -782,19 +817,31 @@ def compute_sell_plan(
         return sum(s.price for s in picked) / len(picked), ranked[0].start
 
     leg_start, soc_ref = now, soc
+    remembered = False
     if params.budget and (running or not window_slots):
         # Het budgetmodel kijkt ook na het laadvenster, of als er geen venster bekend is, naar het
         # volgende laadmoment: de aanname is dat het op hetzelfde uur van de dag valt als het laatste.
         known = cheapest_of([s for s in window_slots if s.end > now])
-        if known is not None:
+        # Zolang het venster loopt blijven alleen de latere, duurdere uren over. Dan blijft de
+        # onthouden terugkoopprijs van voor het venster gelden, tenzij de rest goedkoper is.
+        if known is not None and (previous_refill is None or known[0] < previous_refill[1]):
             refill_price, ref_hour = known[0], local(known[1]).hour
         elif previous_refill is not None:
             ref_hour, refill_price = previous_refill
+            remembered = True
         else:
             return no_window()
         if running and charge_plan.window_end is not None:
             leg_start = max(now, charge_plan.window_end)
+            if not charge_plan.charge_hours:
+                # Er wordt niet (meer) geladen, bijvoorbeeld omdat de accu vol is of het laden klaar is:
+                # de accu levert nu al, ook al loopt het goedkope venster nog door.
+                leg_start = now
             if charge_plan.charge_hours:
+                # Het laden is klaar na het laatste laaduur, ook als het goedkope venster langer duurt:
+                # vanaf dat moment levert de accu weer en telt het budgetmodel mee.
+                done = charge_plan.charge_end or max(charge_plan.charge_hours) + timedelta(hours=1)
+                leg_start = max(now, min(leg_start, done))
                 added = charge_plan.energy_kwh * discharge_efficiency / capacity_kwh * 100.0
                 soc_ref = min(100.0, soc + added)
         refill_at = local(leg_start).replace(hour=ref_hour, minute=0, second=0, microsecond=0)
@@ -874,6 +921,7 @@ def compute_sell_plan(
         threshold=round(threshold, 4),
         refill_price=round(refill_price, 4),
         refill_memory=(ref_hour, round(refill_price, 4)),
+        refill_remembered=remembered,
         own_use_kwh=None if own_use_kwh is None else round(own_use_kwh, 2),
         solar_share=None if solar_share is None else round(solar_share, 2),
     )
@@ -947,6 +995,18 @@ def compute_sell_plan(
         if allocation is not None
         else sold * (average - refill_value / efficiency - params.depreciation)
     )
+    if allocation is not None and not selling and gain < params.min_gain:
+        return SellPlan(
+            status=SELL_NONE,
+            text=f"Geen verkoop: de verkoop levert te weinig op (€ {_euro(max(gain, 0.0))}, minimaal € {_euro(params.min_gain)})",
+            steps=(
+                refill_step,
+                price_step,
+                step("Opbrengst te klein", f"€ {_euro(max(gain, 0.0))}, minimaal € {_euro(params.min_gain)}", "stop"),
+                later(f"Verkoopt als het meer dan € {_euro(params.min_gain)} oplevert"),
+            ),
+            **common,
+        )
     day = "morgen " if local(chosen[0].start).date() != local(now).date() else ""
     times = ", ".join(local(s.start).strftime("%H:%M") for s in chosen)
     text = (
@@ -965,6 +1025,8 @@ def compute_sell_plan(
         refill_cost_eur=round(sold * average - gain, 2),
         gain_eur=round(gain, 2),
         hold_hours=allocation["wait"] if allocation is not None else (),
+        stock_value_eur=round(allocation["value"], 4) if allocation is not None else None,
+        stock_energy_kwh=round(allocation["energy"], 4) if allocation is not None else None,
         steps=(
             refill_step,
             price_step,

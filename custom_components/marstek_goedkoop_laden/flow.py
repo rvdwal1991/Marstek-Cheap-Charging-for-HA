@@ -20,6 +20,7 @@ from .const import (
     MODE_ENABLE,
     NEGATIVE_STRATEGY_MAX_GAIN,
 )
+from .story import story_line
 from .planner import NEGATIVE_CHARGING, NEGATIVE_WAITING, Plan, PriceSlot, SellPlan, step, worth_table
 
 
@@ -88,16 +89,19 @@ def build_flow(
             detail = "Wordt niet uitgevoerd: verkopen staat uit"
             kind = "eind"
         events.append((start, end, step(f"{clock(start)} – {clock(end)} · verkopen", detail, kind)))
-    if c.hold_active and c.hold_until is not None and cost is not None:
+    if c.hold_active and c.hold_until is not None and (cost is not None or c.hold_kind == "wachten"):
+        # Twee redenen om vast te houden: de prijs ligt onder de kostprijs, of de energie is in een
+        # later, duurder uur meer waard. De tekst moet de echte reden noemen.
+        why = (
+            "Het wachten op een duurder uur is voorbij"
+            if c.hold_kind == "wachten"
+            else f"Prijs komt boven de kostprijs van € {euro(cost)}"
+        )
         events.append(
             (
                 c.hold_until,
                 c.hold_until,
-                step(
-                    f"{clock(c.hold_until)} · ontladen vrij",
-                    f"Prijs komt boven de kostprijs van € {euro(cost)}",
-                    "eind",
-                ),
+                step(f"{clock(c.hold_until)} · ontladen vrij", why, "eind"),
             )
         )
     events.sort(key=lambda item: item[0])
@@ -244,7 +248,7 @@ def build_flow(
     charge_hours = set(plan.charge_hours)
     sell_hours = set(sell.sell_hours)
     negative_hours = set(c.negative_plan.hours) if c.negative_plan else set()
-    window_start = now - timedelta(hours=3)
+    window_start = now - timedelta(hours=12)
     # Vasthouden: vanaf nu tot de prijs weer boven de kostprijs komt blijft het ontladen geblokkeerd.
     hold_hours = {
         slot.start
@@ -253,9 +257,15 @@ def build_flow(
         and slot.end > now
         and (c.hold_until is None or slot.start < c.hold_until)
     }
+    # Wat hierboven is gevonden komt uit de kostprijsregel, behalve als het huidige vasthouden uit het
+    # wachten op een duurder uur komt.
+    cost_hold = set() if c.hold_kind == "wachten" else set(hold_hours)
     # Uren waarin de accu wacht op de verkoop van een piek (budgetmodel).
+    wait_hold = set(hold_hours) if c.hold_kind == "wachten" else set()
     if c.hold_on and c.can_hold:
-        hold_hours |= {h for h in sell.hold_hours if h + timedelta(hours=1) > now}
+        waiting_now = {h for h in sell.hold_hours if h + timedelta(hours=1) > now}
+        hold_hours |= waiting_now
+        wait_hold |= waiting_now - cost_hold
     # Verwacht vasthouden: na de geplande laadbeurt blijft het ontladen geblokkeerd zolang de prijs
     # onder de verwachte kostprijs van de voorraad ligt (gewogen met wat er al in de accu zit).
     expected_cost = None
@@ -272,14 +282,26 @@ def build_flow(
                 if slot.price >= expected_cost:
                     break
                 hold_hours.add(slot.start)
+                cost_hold.add(slot.start)
     prices = []
-    for slot in plan.prices:
+    # De prijsbron geeft alleen het heden en de toekomst; de uren daarvoor komen uit het geheugen.
+    first = min((s.start for s in plan.prices), default=None)
+    past = [
+        PriceSlot(start=start, price=price, seconds=seconds)
+        for start, (price, seconds) in sorted(c.price_history.items())
+        if first is not None and start < first
+    ]
+    # Wat de Marstek nu echt verkoopt (kan afwijken van het plan: een gestarte verkoop loopt minstens
+    # SELL_MIN_DWELL_MINUTES door, ook als het plan al naar een ander uur is verschoven).
+    running_sell_w = inputs.get("force_discharge_power_w") if c._selling else None
+    for slot in [*past, *plan.prices]:
         if slot.end <= window_start:
             continue
         kind = (
             "negatief" if slot.start in negative_hours
             else "laden" if slot.start in charge_hours
             else "verkoop" if slot.start in sell_hours
+            else "verkoop" if c._selling and slot.start <= now < slot.end
             else "vasthouden" if slot.start in hold_hours
             else "negatief_venster" if slot.price < limit
             else ""
@@ -289,18 +311,64 @@ def build_flow(
         if kind == "laden":
             power = plan.power_w
         elif kind == "verkoop":
-            power = sell.power_w
+            power = running_sell_w if running_sell_w and slot.start <= now < slot.end else sell.power_w
         elif kind == "negatief" and c.negative_plan and c.negative_plan.allocation:
             kwh = c.negative_plan.allocation.get(slot.start)
             power = None if kwh is None else int(round(kwh * 1000.0 / 100.0) * 100)
         prices.append(
-            {"start": slot.start.isoformat(), "prijs": round(slot.price, 4), "soort": kind, "vermogen_w": power}
+            {
+                "start": slot.start.isoformat(),
+                "prijs": round(slot.price, 4),
+                "soort": kind,
+                "vermogen_w": power,
+                # Waarom er vastgehouden wordt: de prijs onder de kostprijs, of het wachten op een duurder uur.
+                "reden": (
+                    None if kind != "vasthouden"
+                    else "wachten" if slot.start in wait_hold and slot.start not in cost_hold
+                    else "kostprijs"
+                ),
+            }
         )
     current_price = next((s.price for s in plan.prices if s.start <= now < s.end), None)
     stock_cost = c.stock_cost()
+    # Wat de bijgeladen voorraad nog oplevert tot het volgende laadmoment: de waarde van de uren waarin
+    # de energie wordt gebruikt of verkocht, min de kostprijs (met afschrijving). Samen met wat vandaag
+    # al is verdiend geeft dat de verwachte opbrengst van vandaag.
+    stock_gain = None
+    if (
+        sell.stock_value_eur is not None
+        and sell.stock_energy_kwh
+        and stock_cost is not None
+        and c.ledger.stock_kwh >= HOLD_MIN_STOCK_KWH
+    ):
+        kwh = min(c.ledger.stock_kwh, sell.stock_energy_kwh)
+        stock_gain = sell.stock_value_eur * kwh / sell.stock_energy_kwh - kwh * stock_cost
+    next_charge = next((h for h in sorted(plan.charge_hours) if h + timedelta(hours=1) > now), None)
+    next_sell = next((h for h in sorted(sell.sell_hours) if h + timedelta(hours=1) > now), None)
+    story = story_line(
+        {
+            "negative": c.negative_active,
+            "selling": bool(c._selling),
+            "charging": inputs["charging"],
+            "hold": c.hold_active,
+            "hold_until": clock(c.hold_until) if c.hold_until else None,
+            "hold_reason": c.hold_reason,
+            "charge_power_w": plan.power_w,
+            "charge_end": clock(plan.charge_end) if plan.charge_end else None,
+            "charge_start": clock(next_charge) if next_charge is not None and next_charge > now and plan.average_price is not None else None,
+            "charge_avg": plan.average_price,
+            "charge_kwh": plan.energy_kwh,
+            "sell_start": clock(next_sell) if next_sell is not None and next_sell > now else None,
+            "sell_avg": sell.average_price,
+            "sell_power_w": int(running_sell_w) if running_sell_w else sell.power_w,
+            "price_now": None if current_price is None else round(current_price, 4),
+            "text": plan.text,
+        }
+    )
     overview = {
         "status": plan.status,
         "bezig": doing,
+        "verhaal": story,
         "soc": inputs["soc"],
         "prijs_nu": None if current_price is None else round(current_price, 4),
         "laadvermogen_w": plan.power_w,
@@ -347,6 +415,8 @@ def build_flow(
             "afschrijving": round(c.ledger.day_depreciation, 2),
             "gebruikt_kwh": round(c.ledger.day_used_kwh + c.ledger.day_sold_kwh, 2),
             "voorraad_kwh": round(c.ledger.stock_kwh, 2),
+            "voorraad_winst": None if stock_gain is None else round(stock_gain, 2),
+            "verwacht_vandaag": None if stock_gain is None else round(c.ledger.day_gain + stock_gain, 2),
             "voorraad_prijs": (
                 round(c.ledger.stock_price, 3) if c.ledger.stock_price is not None else None
             ),

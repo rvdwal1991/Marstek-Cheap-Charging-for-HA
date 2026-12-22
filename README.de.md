@@ -14,8 +14,11 @@ Lädt einen Marstek-Venus-Heimspeicher in den günstigsten Stunden eines dynamis
 Stromvertrags aus dem Netz nach, sodass er voll ist, bevor die Preise steigen.
 
 Ausgangspunkt ist die **Eigenversorgung**: Der Speicher regelt sich weiterhin selbst (anti-feed,
-null am Zähler). Diese Integration fügt eine Sache hinzu, nämlich das Laden aus dem Netz in den
-günstigsten Stunden, dazu ein paar optionale Extras drumherum.
+null am Zähler). Die Integration greift nur ein, wo es Geld bringt: Sie lädt in den günstigsten
+Stunden aus dem Netz, hält den Speicher zurück, solange das Netz günstiger ist als die gespeicherte
+Energie (oder solange die Energie später mehr wert ist), und kann einen Überschuss in den teuersten
+Stunden verkaufen. Alles neben dem Laden hat einen eigenen Schalter; sonst fällt der Speicher auf
+anti-feed zurück.
 
 **Du brauchst:**
 
@@ -35,7 +38,7 @@ günstigsten Stunden, dazu ein paar optionale Extras drumherum.
 | **Preissteuerung** | aus | Lädt in den günstigsten Stunden aus dem Netz und verteilt die Leistung auf diese Stunden. |
 | **Laden bei negativem Preis** | an | Lädt, wenn der Stundenpreis negativ ist, und holt das Beste aus dem Fenster heraus. |
 | **Solarprognose** | an | Lädt nachts weniger, wenn die Sonne den Akku tagsüber füllen wird. Erfordert eine Solarprognose im Energie-Dashboard. |
-| **Halten unter Einstandspreis** | an | Entlädt nicht, solange das Netz günstiger ist, als der geladene Vorrat gekostet hat. |
+| **Halten unter Einstandspreis** | an | Entlädt nicht, solange das Netz günstiger ist, als der geladene Vorrat gekostet hat. Mit *Verkauf* an wartet er auch in Stunden, in denen die Energie später mehr wert ist. |
 | **Kein Verlust** | aus | Strenge Variante von Halten: Verkauft außerdem nie geladenen Vorrat unter dem Einstandspreis. |
 | **Verkauf** | aus | Verkauft Überschuss in den teuersten Stunden. |
 
@@ -47,6 +50,7 @@ prüfe, ob der Plantext des Ladeplan-Sensors stimmig aussieht, und schalte sie d
 - **Dynamische Preise.** Lädt in den günstigsten veröffentlichten Stunden, und nur so viel, wie es sich nach dem gemessenen Wirkungsgrad lohnt.
 - **Negative Preise.** Verteilt das Laden auf das gesamte negative Fenster, gewichtet nach dem Wert jeder Stunde; auf Wunsch für maximalen Gewinn, siehe [Laden bei negativem Preis](#laden-bei-negativem-preis).
 - **Solarprognose.** Nutzt die Prognose aus dem Energie-Dashboard: lädt nur, was die Sonne nicht füllt, zieht den erwarteten Hausverbrauch pro Stunde ab und lernt anhand der tatsächlichen Erzeugung, wie zuverlässig die Prognose ist, siehe [Solarprognose](#solarprognose).
+- **Netzkapazität.** Optional: hält das Laden unter der Sicherung der Phase, an der der Akku hängt, indem die Ladeleistung gesenkt oder das Laden pausiert wird, wenn der Rest des Hauses viel zieht. Benötigt die Leistung dieser Phase (die P1-Phasenleistung) und die des Akkus.
 - **Abschreibung.** Mit einem Anschaffungspreis zählt der Verschleiß pro kWh im Ertrag, in der Verkaufsmarge und in der Gewinnschwelle von *Halten unter Einstandspreis* mit, siehe [Ertrag](#ertrag).
 - **Einstandspreis.** Verfolgt, was der Vorrat im Akku gekostet hat, und entlädt ihn nicht unter diesem Preis (*Halten unter Einstandspreis*, *Kein Verlust*).
 - **Anschluss.** LilyGO mit ESPHome, ein Modbus-Hub (Elfin EW11 oder die Venus E v3 direkt über Ethernet) oder die Integration *Marstek Venus Modbus*, siehe [Kompatibilität](#kompatibilität).
@@ -153,6 +157,12 @@ und stellt ihn danach wieder her. Die Marstek kann Netzenergie nicht von Solaren
 Haltens der ganze Akku nicht entladen. Halten braucht die Entität für die maximale
 Entladeleistung.
 
+**Warten auf eine bessere Stunde** ist ein zweiter Grund zum Halten, aus dem Budgetmodell des
+Verkaufens (siehe Verkauf). Sind *Halten* und *Verkauf* beide an, wartet der Akku auch in den Stunden
+vor einem geplanten Verkauf oder bevor die Energie als Eigenverbrauch mehr wert ist, selbst ohne
+geladenen Vorrat. *Kein Verlust* deckt das nicht ab: Es verhindert nur Verkäufe unter dem
+Einstandspreis. Der Grund jedes Haltens steht im Attribut `historie` des Ladeplan-Sensors.
+
 **Kein Verlust** ist ein separater, strengerer Schalter: Halten wird auch bei ausgeschaltetem Schalter Halten erzwungen,
 und unter dem Einstandspreis wird nichts verkauft. Jede gebuchte kWh bringt dann mindestens ihren Einstandspreis ein. Was sich
 nicht ausschließen lässt:
@@ -178,7 +188,7 @@ Eine Stunde wird zum Verkaufen genutzt, wenn all dies zutrifft:
 
 Die Verkaufsleistung wird auf die gewählten Stunden verteilt; bei der Reserve hört das Verkaufen auf. Im Winter gibt es
 selten einen Überschuss; die Option bringt vor allem dann etwas, wenn die Sonne den Akku füllt und es
-abends eine Preisspitze gibt. Sie braucht die Entität für die erzwungene Entladeleistung.
+abends eine Preisspitze gibt. Sie braucht die Entität für die erzwungene Entladeleistung. Ein Verkaufsplan, der insgesamt weniger als € 0,02 einbringt, wird nicht gestartet, damit der Akku nicht für ein paar Cent schaltet; ein laufender Verkauf läuft weiter, und ein gerade gestarteter Verkauf läuft mindestens 15 Minuten.
 
 **Budgetmodell** (Einstellung *Verkauf: Budgetmodell*, standardmäßig an). Statt einer festen Reserve betrachtet der Plan die Stunden bis zum nächsten Ladezeitpunkt, auch nach dem Ladefenster (er nimmt an, dass das nächste Laden zur selben Tageszeit liegt wie das letzte). Eigenverbrauch und Verkauf konkurrieren pro Stunde über den Preis: Eigenverbrauch spart den Einkaufspreis, Verkaufen bringt den Verkaufspreis. Der Eigenverbrauch bekommt zuerst die Energie, die teuersten Stunden zuerst. Danach wird in den Stunden mit dem höchsten Verkaufspreis verkauft, solange dieser mindestens die Verkaufsmarge über dem liegt, was es beim Eigenverbrauch in der günstigsten noch gedeckten Stunde kostet. In den Stunden vor dem Verkauf wartet die Batterie (*Halten*), weil die Energie in der Spitze mehr wert ist. Die erwartete Sonne zählt als Verbrauch, den sie direkt deckt, und als Anteil der Wiederauffüllung, bewertet zum Verkaufspreis dieser Stunden: Sonne ist nicht gratis, sie hätte auch eingespeist werden können. Dafür sollte der Hausverbrauchssensor die Wallbox weglassen: Sie lädt flexibel und macht die Reserve viel zu hoch. Schalte das Modell aus für das alte Verhalten (eine feste Reserve, nur vor dem nächsten Ladefenster).
 
@@ -268,9 +278,12 @@ Die Integration liest die Preise aus einem Attribut eines Sensors (Standard `for
 | Negativer Preis | Negativer Preis: Grenze | € 0,00 | Unter diesem Stundenpreis lädt der Akku. |
 | Negativer Preis | Negativer Preis: Aufteilung der Energie | Nach Wert | Nach Wert verteilen (geringere Leistung) oder Maximaler Ertrag (beste Stunden zuerst). |
 | Solar | Solarprognose verwenden | An | Berücksichtigt beim nächtlichen Laden den erwarteten Solarertrag aus dem Energie-Dashboard. |
-| Solar | Zuverlässigkeit aus der tatsächlichen Erzeugung lernen | An | Vergleicht die Solarprognose jedes Tages mit dem, was die Module tatsächlich erzeugt haben, und nutzt den Median der letzten Tage als Zuverlässigkeit (ab 3 Tagen). |
+| Solar | Zuverlässigkeit aus der tatsächlichen Erzeugung lernen | An | Vergleicht die Solarprognose jedes Tages mit dem, was die Module tatsächlich erzeugt haben, und nutzt den Median der letzten Tage als Zuverlässigkeit (ab 3 Tagen). Lernt außerdem pro Tagesstunde, wie viel der Prognose tatsächlich erzeugt wird (Schatten ab einer bestimmten Uhrzeit), und verteilt die Prognose entsprechend um; die Tagessumme bleibt gleich. |
 | Solar | Zuverlässigkeit der Solarprognose | 70 % | Der Teil der Prognose, auf den gezählt wird. Niedriger ist vorsichtiger. |
 | Solar | Hausleistungssensor | keiner | Optionaler Sensor mit der Leistung, die das ganze Haus verbraucht (W oder kW), ohne den Akku. Eine Wallbox verfälscht den Durchschnitt, lass sie daher nach Möglichkeit weg. |
+| Netz | Sicherung pro Phase (A) | 0 (aus) | Grenze pro Phase. Beim Laden ist der Platz A × 230 V minus das, was der Rest des Hauses auf der Phase des Akkus zieht; die Ladeleistung wird darauf gesenkt oder das Laden pausiert, wenn fast nichts mehr frei ist. 0 schaltet es aus. |
+| Netz | Leistung der Akku-Phase | – | Leistungssensor dieser Phase (W oder kW, positiv bei Bezug aus dem Netz), zum Beispiel die P1-Phasenleistung. |
+| Netz | Akkuleistungssensor | – | Die Leistung, mit der der Akku lädt (positiv) oder entlädt (negativ). Nötig, um das Laden selbst von der Phasenmessung abzuziehen. |
 | Verkauf | Verkauf: Budgetmodell | an | Verkauf und Warten mit Eigenverbrauch und Sonne bis zum nächsten Laden planen. Aus: die alte feste Reserve. |
 | Verkauf | Verkauf: Mindestgewinn pro kWh | € 0,10 | Was das Verkaufen nach dem Wiederaufladen mindestens einbringen muss. |
 | Verkauf | Verkauf: durchschnittlicher Eigenverbrauch | 400 W | Bestimmt die Reserve bis zum Wiederaufladen und ist der feste Eigenverbrauch für den Solarüberschuss. |
@@ -310,14 +323,14 @@ notes: false                                     # Hinweis unter der Karte ausbl
 |---|---|---|---|
 | alle | `entity`, `title` | automatisch gefunden, keiner | Der Ladeplan-Sensor und ein Titel. |
 | Fluss, kompakt | `show_timeline` | `true` | Die Zeitleiste von heute anzeigen. |
-| Fluss, kompakt | `opbrengst` | aus, eine Zeile | Auch den Ertrag anzeigen. |
-| Fluss, kompakt, Schalter | `lanes` | alle fünf | Welche Teile angezeigt werden: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
-| Ertrag | `tiles` | alle sechs | Beliebige aus `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in dieser Reihenfolge. |
+| Fluss, kompakt | `opbrengst` | aus | Auch den Ertrag anzeigen. |
+| Fluss, kompakt, Schalter | `lanes` | keine (nur die Zeitleiste); Schalter: `bijladen` | Welche Teile angezeigt werden: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| Ertrag | `tiles` | alle sieben | Beliebige aus `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, in dieser Reihenfolge. |
 | Ertrag | `expected_details`, `notes` | `true` | Die Zeilen je Planteil; der Hinweis mit Vorrat, heutiger Ladung und Abschreibung. |
-| Status | `show_soc`, `show_price`, `show_next` | `true` | Der Ladestand-Balken, der Preis jetzt, der nächste Schritt. |
+| Status | `show_soc`, `show_price`, `show_next`, `show_story` | `true` | Der Ladestand-Balken, der Preis jetzt, der nächste Schritt und eine Verlaufszeile: was der Plan jetzt tut und warum. |
 | Preise | `hours_back`, `hours_ahead` | `2`, `0` | Stunden der Vergangenheit; Stunden im Voraus (0 reicht bis zum letzten bekannten Preis). |
 | Preise | `show_values`, `height` | `false`, `140` | Den Preis über jedem Balken ausgeben (bis zu 24 Balken); Höhe in Pixel. |
-| Vorrat | `tiles`, `notes` | alle fünf, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; der Hinweis unter der Karte. |
+| Vorrat | `tiles`, `notes` | `voorraad` und `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; der Hinweis unter der Karte. |
 | Berechnung | `show_hours`, `notes` | `true` | Die Stundenschaltflächen; die Erläuterung unter der Karte. |
 
 Im Flussdiagramm ist Grün eine bestandene Prüfung, Rot die Prüfung, an der es endet, und gestrichelt ein

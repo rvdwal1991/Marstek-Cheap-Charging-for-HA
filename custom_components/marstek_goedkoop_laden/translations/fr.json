@@ -152,6 +152,19 @@
               "negative_strategy": "Répartie selon la valeur : plus dans les heures les plus négatives, puissance plus faible. Gain maximal : remplir d'abord les meilleures heures à pleine puissance."
             }
           },
+          "grid": {
+            "name": "Capacité du réseau",
+            "data": {
+              "grid_phase_fuse_a": "Fusible par phase (A)",
+              "grid_phase_power_entity": "Puissance de la phase de la batterie",
+              "battery_power_entity": "Capteur de puissance de la batterie"
+            },
+            "data_description": {
+              "grid_phase_fuse_a": "Limite par phase en ampères. Pendant la charge, l'intégration maintient la phase de la batterie sous cette valeur (A × 230 V moins ce que le reste de la maison tire sur cette phase), en baissant la puissance de charge ou en mettant la charge en pause. 0 désactive la fonction. À régler uniquement avec les deux capteurs ci-dessous.",
+              "grid_phase_power_entity": "Capteur de puissance de la phase sur laquelle la batterie est raccordée, tel que le compteur la mesure (W ou kW, positif en soutirage du réseau), par exemple la puissance P1 de cette phase.",
+              "battery_power_entity": "Capteur avec la puissance à laquelle la batterie charge (positif) ou décharge (négatif), en W ou kW. Nécessaire pour retirer la charge de la batterie elle-même de la mesure de la phase."
+            }
+          },
           "solar": {
             "name": "Solaire",
             "data": {
@@ -185,7 +198,7 @@
               "house_power": "Détermine la réserve : cette puissance multipliée par les heures jusqu'à la recharge reste dans la batterie.",
               "reserve_min_soc": "Ne jamais vendre sous ce SoC.",
               "sell_price_factor": "Prix de vente = prix horaire multiplié par ce facteur, moins la déduction. Avec compensation : 1 et 0. Sans, par exemple 0,826 et 0,108 pour le prix de marché brut.",
-              "sell_price_factor_after": "Prix de vente à partir du 1er janvier 2027, quand la compensation prend fin : prix horaire multiplié par le facteur, moins la déduction. Par défaut 0,826 et 0,108 (prix de marché brut chez Zonneplan) ; vérifie ton contrat."
+              "sell_price_factor_after": "Prix de vente à partir du 1er janvier 2027, quand la compensation prend fin : prix horaire multiplié par le facteur, moins la déduction. Les valeurs par défaut correspondent au prix de marché sans taxe sur l’énergie ni TVA, une estimation prudente. Si ton fournisseur paie un supplément en plus du prix de marché, soustrais-le de la déduction (2 centimes : 0,088). Un bonus pendant les heures de soleil n’est pas compté."
             }
           },
           "entities": {

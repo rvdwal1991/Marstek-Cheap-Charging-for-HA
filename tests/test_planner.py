@@ -5,6 +5,7 @@ De prijzen zijn de echte Zonneplan-uurprijzen van 9-11 november 2026.
 
 from __future__ import annotations
 
+import dataclasses
 from datetime import datetime, timedelta, timezone
 import importlib.util
 import json
@@ -631,6 +632,85 @@ class BudgetSellTest(unittest.TestCase):
         self.assertIn(13, waiting)
         self.assertNotIn(17, waiting)
         self.assertTrue(all(h.astimezone(TZ).hour < 18 for h in result.hold_hours))
+
+    def test_terugkoopprijs_wordt_niet_duurder_tijdens_het_venster(self):
+        # Om 06:10 zijn van het venster alleen 06:00 en 07:00 over (€ 0,46 en € 0,81).
+        mid = dict(soc=91.0, first="2026-12-03T06:00:00", values=TOMORROW[12:])
+        _, alone = self.run_sell("2026-12-03T06:10:00", **mid)
+        self.assertEqual(alone.refill_memory[0], 6)
+        # Met de onthouden prijs van voor het venster (05:00, € 0,40) blijft die gelden.
+        _, remembered = self.run_sell("2026-12-03T06:10:00", previous_refill=(5, 0.3971), **mid)
+        self.assertEqual(remembered.refill_memory, (5, 0.3971))
+        # Is de rest van het venster goedkoper dan de herinnering, dan telt de rest.
+        _, cheaper = self.run_sell("2026-12-03T06:10:00", previous_refill=(5, 0.9), **mid)
+        self.assertEqual(cheaper.refill_memory[0], 6)
+        # Het plan zegt of de prijs uit het geheugen komt, zodat het tijdstempel alleen door een echt venster ververst wordt.
+        self.assertFalse(alone.refill_remembered)
+        self.assertTrue(remembered.refill_remembered)
+        self.assertFalse(cheaper.refill_remembered)
+
+    def test_kleine_verkoop_wordt_niet_gestart(self):
+        now = at("2026-12-02T19:10:00")
+        charge = planner.compute_plan(
+            prices=self.prices(), now=now, soc=12.0, capacity_kwh=5.12, max_power_w=2500,
+            efficiency=0.772, charging=False, active=True, tz=TZ,
+        )
+
+        def sell(min_gain, selling=False, previous_hours=()):
+            params = planner.SellParams(margin=0.10, house_power_w=450.0, budget=True, min_gain=min_gain)
+            return planner.compute_sell_plan(
+                charge_plan=charge, now=now, soc=12.0, capacity_kwh=5.12, max_power_w=2500,
+                efficiency=0.772, min_soc=12.0, selling=selling, params=params, tz=TZ,
+                previous_hours=previous_hours,
+            )
+
+        normal = sell(0.0)
+        self.assertEqual(normal.status, "gepland")
+        self.assertGreater(normal.gain_eur, 0.1)
+        # Levert de verkoop minder op dan de ondergrens, dan wordt hij niet gepland en wacht de accu niet.
+        small = sell(normal.gain_eur + 1.0)
+        self.assertEqual(small.status, "geen")
+        self.assertEqual(small.hold_hours, ())
+        self.assertIn("te weinig", small.text)
+        # Een lopende verkoop gaat wel door.
+        running = sell(normal.gain_eur + 1.0, selling=True, previous_hours=normal.sell_hours)
+        self.assertNotIn("te weinig", running.text)
+
+    def test_waarde_van_de_voorraad(self):
+        _, result = self.run_sell("2026-12-02T19:10:00")
+        # De energie in de accu levert per kWh meer op dan de kostprijs: eigen verbruik en verkoop op dure uren.
+        self.assertAlmostEqual(result.stock_energy_kwh, 3.85, delta=0.3)
+        self.assertGreater(result.stock_value_eur / result.stock_energy_kwh, 1.0)
+        # Zonder budgetmodel is er geen schatting.
+        _, plain = self.run_sell("2026-12-02T19:10:00", budget=False)
+        self.assertIsNone(plain.stock_value_eur)
+
+    def test_wachten_begint_meteen_als_het_laden_klaar_is(self):
+        # Om 07:05 is de accu geladen (98 %) en loopt het goedkope venster nog tot 08:00.
+        now = "2026-12-03T07:05:00"
+        charge, _ = self.run_sell(now, soc=98.0, first="2026-12-03T07:00:00", values=TOMORROW[13:])
+        done = dataclasses.replace(charge, charge_hours=(), status="klaar", energy_kwh=0.0)
+        self.assertEqual(done.window_end.astimezone(TZ).hour, 8)
+        params = planner.SellParams(margin=0.10, house_power_w=450.0, budget=True, solar_factor=1.0)
+        result = planner.compute_sell_plan(
+            charge_plan=done, now=at(now), soc=98.0, capacity_kwh=5.12, max_power_w=2500,
+            efficiency=0.772, min_soc=12.0, selling=False, params=params, tz=TZ,
+            previous_refill=(5, 0.3971),
+        )
+        waiting = [h.astimezone(TZ).hour for h in result.hold_hours]
+        # Het uur zelf (07:00, € 0,81) wacht ook; het begint niet pas aan het einde van het venster.
+        self.assertIn(7, waiting)
+        self.assertIn(8, waiting)
+
+    def test_wachten_begint_na_de_laatste_laadbeurt(self):
+        charge, result = self.run_sell("2026-12-02T19:10:00")
+        # Er wordt van 03:00 tot 06:00 geladen, het goedkope venster loopt door tot 08:00.
+        self.assertEqual(charge.charge_end.astimezone(TZ).hour, 6)
+        self.assertEqual(charge.window_end.astimezone(TZ).hour, 8)
+        waiting = [h.astimezone(TZ).hour for h in result.hold_hours]
+        # Ook 07:00 (te goedkoop voor eigen verbruik) wacht op de piek, niet pas 08:00.
+        self.assertIn(7, waiting)
+        self.assertNotIn(5, waiting)
 
     def test_meer_verbruik_geeft_minder_verkoop(self):
         _, light = self.run_sell("2026-12-02T19:10:00", house=150.0)

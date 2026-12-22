@@ -1,10 +1,6 @@
 {
  "phrases": [
   [
-   "Geen laadmoment in de gepubliceerde prijzen (prijsverschil te klein, of morgen is nog niet bekend)",
-   "Kein Ladezeitpunkt in den veröffentlichten Preisen (Preisunterschied zu klein oder morgen noch nicht bekannt)"
-  ],
-  [
    "Bijladen is klaar · de Marstek regelt weer zelf (anti-feed)",
    "Laden abgeschlossen · die Marstek regelt wieder selbst (anti-feed)"
   ],
@@ -575,6 +571,202 @@
   [
    " · de zon vult de rest bij",
    " · die Sonne füllt den Rest nach"
+  ],
+  [
+   "vasthouden: ontladen geblokkeerd",
+   "Halten: Entladen gesperrt"
+  ],
+  [
+   "vasthouden voorbij",
+   "Halten vorbei"
+  ],
+  [
+   "prijs onder de kostprijs van",
+   "Preis unter dem Einstandspreis von"
+  ],
+  [
+   "de energie is later meer waard (verkoop of eigen verbruik in een duurder uur)",
+   "die Energie ist später mehr wert (Verkauf oder Eigenverbrauch in einer teureren Stunde)"
+  ],
+  [
+   "niet gestuurd",
+   "nicht gesteuert"
+  ],
+  [
+   "gegevens ontbreken: de SoC is niet beschikbaar",
+   "Daten fehlen: der SoC ist nicht verfügbar"
+  ],
+  [
+   "gegevens ontbreken: geen prijzen beschikbaar",
+   "Daten fehlen: keine Preise verfügbar"
+  ],
+  [
+   "gegevens ontbreken: de prijzen dekken het huidige uur niet",
+   "Daten fehlen: die Preise decken die aktuelle Stunde nicht ab"
+  ],
+  [
+   "Geen verkoop: de verkoop levert te weinig op",
+   "Kein Verkauf: der Verkauf bringt zu wenig ein"
+  ],
+  [
+   "Opbrengst te klein",
+   "Ertrag zu klein"
+  ],
+  [
+   "minimaal",
+   "mindestens"
+  ],
+  [
+   "Verkoopt als het meer dan",
+   "Verkauft, wenn es mehr als"
+  ],
+  [
+   "oplevert",
+   "einbringt"
+  ],
+  [
+   "Laadt op vol vermogen",
+   "Lädt mit voller Leistung"
+  ],
+  [
+   "negatieve prijs",
+   "negativer Preis"
+  ],
+  [
+   "Verkoopt",
+   "Verkauft"
+  ],
+  [
+   "Laadt",
+   "Lädt"
+  ],
+  [
+   "Houdt vast tot",
+   "Hält zurück bis"
+  ],
+  [
+   "Houdt vast",
+   "Hält zurück"
+  ],
+  [
+   "Wacht · laden om",
+   "Wartet · Laden um"
+  ],
+  [
+   "Wacht · verkopen om",
+   "Wartet · Verkaufen um"
+  ],
+  [
+   "voor €",
+   "für €"
+  ],
+  [
+   "voor gem. €",
+   "für Ø €"
+  ],
+  [
+   "(nu €",
+   "(jetzt €"
+  ],
+  [
+   "ca. €",
+   "ca. €"
+  ],
+  [
+   "goedkoper dan nu laden",
+   "günstiger als jetzt zu laden"
+  ],
+  [
+   "verkoop loopt door: minimaal",
+   "Verkauf läuft weiter: mindestens"
+  ],
+  [
+   "min na de start",
+   "Min. nach dem Start"
+  ],
+  [
+   "gemeten rendement",
+   "gemessener Wirkungsgrad"
+  ],
+  [
+   "wijkt af van het gebruikte",
+   "weicht vom verwendeten ab"
+  ],
+  [
+   " dagen)",
+   " Tage)"
+  ],
+  [
+   "Het wachten op een duurder uur is voorbij",
+   "Das Warten auf eine teurere Stunde ist vorbei"
+  ],
+  [
+   "bijladen gepauzeerd: te weinig ruimte op de fase",
+   "Laden pausiert: zu wenig Platz auf der Phase"
+  ],
+  [
+   "bijladen beperkt tot",
+   "Laden begrenzt auf"
+  ],
+  [
+   "door de netcapaciteit van de fase",
+   "wegen der Netzkapazität der Phase"
+  ],
+  [
+   "bijladen hervat: er is weer ruimte op de fase",
+   "Laden fortgesetzt: wieder Platz auf der Phase"
+  ],
+  [
+   "Geen bijladen: het beste uur (",
+   "Kein Nachladen: die beste Stunde ("
+  ],
+  [
+   ") is € ",
+   ") ist € "
+  ],
+  [
+   " te duur: bijladen loont pas tot € ",
+   " zu teuer: Nachladen lohnt sich erst bis € "
+  ],
+  [
+   " (de duurste uren erna kosten gemiddeld € ",
+   " (die teuersten Stunden danach kosten durchschnittlich € "
+  ],
+  [
+   "; rendement ",
+   "; Wirkungsgrad "
+  ],
+  [
+   " % en marge € ",
+   " % und Marge € "
+  ],
+  [
+   "Geen bijladen: er zijn nog maar ",
+   "Kein Nachladen: es sind erst "
+  ],
+  [
+   " uur aan prijzen bekend en er zijn er minimaal ",
+   " Stunden an Preisen bekannt und mindestens "
+  ],
+  [
+   " vooruit nodig om te kunnen vergelijken (morgen is nog niet gepubliceerd)",
+   " im Voraus nötig zum Vergleichen (morgen ist noch nicht veröffentlicht)"
+  ],
+  [
+   "Beste uur € ",
+   "Beste Stunde € "
+  ],
+  [
+   " te duur",
+   " zu teuer"
+  ],
+  [
+   "Nog maar ",
+   "Erst "
+  ],
+  [
+   " uur aan prijzen bekend",
+   " Stunden an Preisen bekannt"
   ]
  ],
  "pre": [
@@ -620,6 +812,7 @@
   "Titel": "Titel",
   "maand": "Monat",
   "Verwacht (plan)": "Erwartet (Plan)",
+  "Verwacht vandaag": "Erwartet heute",
   "niet gevonden.": "nicht gefunden.",
   "Entiteit": "Entität",
   "Nog geen gegevens beschikbaar.": "Noch keine Daten verfügbar.",
@@ -659,6 +852,9 @@
   "Marstek Goedkoop Laden (voorraad)": "Marstek Günstig Laden (Vorrat)",
   "Negatieve prijs": "Negativer Preis",
   "Onbekend": "Unbekannt",
+  "Onderdelen (leeg = alleen de tijdlijn)": "Teile (leer = nur die Zeitleiste)",
+  "Onderdelen (leeg = alleen Bijladen)": "Teile (leer = nur Nachladen)",
+  "Tegels (leeg = Voorraad en Kostprijs)": "Kacheln (leer = Vorrat und Kostenpreis)",
   "Onderdelen": "Teile",
   "Opbrengst tonen": "Ertrag anzeigen",
   "Prijs nu": "Preis jetzt",
@@ -701,6 +897,8 @@
   "Boven de verkoopdrempel": "Über der Verkaufsschwelle",
   "Onder de verkoopdrempel": "Unter der Verkaufsschwelle",
   "Laden loont niet: € {x} boven de drempel": "Laden lohnt sich nicht: € {x} über der Schwelle",
-  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Nachladen lohnt sich nur, wenn der Preis unter der Schwelle liegt. Die Schwelle ist, was der Strom später wert ist, nach dem Verlust beim Laden und Entladen, dem Verschleiß und der Marge."
+  "Bijladen loont alleen als de prijs onder de drempel ligt. De drempel is wat de stroom later waard is, na het verlies bij laden en ontladen, de slijtage en de marge.": "Nachladen lohnt sich nur, wenn der Preis unter der Schwelle liegt. Die Schwelle ist, was der Strom später wert ist, nach dem Verlust beim Laden und Entladen, dem Verschleiß und der Marge.",
+  "Verhaalregel tonen": "Verlaufszeile anzeigen",
+  "Wacht op een duurder uur": "Wartet auf eine teurere Stunde"
  }
 }

@@ -94,5 +94,88 @@ class CalibrationTest(unittest.TestCase):
         self.assertIsNone(calibration.SolarCalibration.from_dict({"ratios": "kapot"}).factor())
 
 
+class ShapeTest(unittest.TestCase):
+    """De uurvorm: schaduw na het middaguur leren en de dagsom gelijk houden."""
+
+    HOURS = range(9, 17)
+
+    def full_day(self, cal, day, forecast_kwh, actual_kwh, total):
+        """Een volledige dag met een teller die elk uur wordt gelezen. Geeft de nieuwe tellerstand."""
+        before = date.fromisoformat(day) - timedelta(days=1)
+        hours = tuple((at(f"{day}T{h:02d}:00:00"), forecast_kwh[h] * 1000.0) for h in self.HOURS)
+        cal.record_forecast(before, hours, local)
+        cal.record_production(at(f"{day}T00:30:00"), total)
+        for h in range(1, 24):
+            total += actual_kwh.get(h, 0.0)
+            cal.record_production(at(f"{day}T{h:02d}:55:00"), total)
+        return total
+
+    def learn(self, days=4, late=0.0):
+        cal = calibration.SolarCalibration()
+        total = 1000.0
+        for i in range(days):
+            day = (date(2026, 11, 10) + timedelta(days=i)).isoformat()
+            forecast = {h: 0.5 for h in self.HOURS}
+            actual = {h: 0.5 for h in range(9, 15)}  # tot 14:55; daarna schaduw
+            actual.update({15: 0.5 * late, 16: 0.5 * late})
+            total = self.full_day(cal, day, forecast, actual, total)
+        last = (date(2026, 11, 10) + timedelta(days=days)).isoformat()
+        cal.record_production(at(f"{last}T00:30:00"), total)  # sluit de laatste dag af
+        return cal
+
+    def test_geen_vorm_zonder_dagen(self):
+        cal = self.learn(days=2)
+        self.assertEqual(cal.shape(), {})
+        hours = sun("2026-11-20", 500)
+        self.assertEqual(cal.apply_shape(hours, local), hours)
+
+    def test_leert_dat_de_late_uren_niets_opleveren(self):
+        cal = self.learn(days=4)
+        shape = cal.shape()
+        self.assertLess(shape[15], 0.15)
+        self.assertLess(shape[16], 0.15)
+        self.assertGreater(shape[10], 1.1)
+        self.assertEqual(shape[3], 1.0)  # geen verwachting op dat uur: onveranderd
+
+    def test_zonder_schaduw_blijft_de_vorm_vlak(self):
+        cal = self.learn(days=4, late=1.0)
+        for hour in self.HOURS:
+            self.assertAlmostEqual(cal.shape()[hour], 1.0, delta=0.05)
+
+    def test_dagsom_blijft_gelijk(self):
+        cal = self.learn(days=4)
+        hours = sun("2026-11-20", 500, hours=self.HOURS) + sun("2026-11-21", 300, hours=self.HOURS)
+        shaped = cal.apply_shape(hours, local)
+        for day in ("2026-11-20", "2026-11-21"):
+            before = sum(wh for start, wh in hours if start.date().isoformat() == day)
+            after = sum(wh for start, wh in shaped if start.date().isoformat() == day)
+            self.assertAlmostEqual(before, after, places=6)
+        by_hour = {start.hour: wh for start, wh in shaped if start.date().isoformat() == "2026-11-20"}
+        self.assertLess(by_hour[16], by_hour[11] * 0.2)
+
+    def test_gat_in_de_metingen_slaat_dat_uur_over(self):
+        cal = calibration.SolarCalibration()
+        cal.record_production(at("2026-11-10T00:30:00"), 1000.0)
+        for hour in range(1, 10):
+            cal.record_production(at(f"2026-11-10T{hour:02d}:55:00"), 1000.0 + (0.5 if hour == 9 else 0.0))
+        cal.record_production(at("2026-11-10T11:55:00"), 1001.5)  # uur 10 ontbreekt
+        actual = cal._hourly_actual()
+        self.assertAlmostEqual(actual["9"], 0.5)
+        self.assertNotIn("11", actual)  # geen vorig uur om mee te vergelijken
+
+    def test_vorm_bewaren_en_herstellen(self):
+        cal = self.learn(days=4)
+        again = calibration.SolarCalibration.from_dict(cal.to_dict())
+        self.assertEqual(again.shape(), cal.shape())
+        self.assertEqual(again.hour_forecast, cal.hour_forecast)
+        broken = calibration.SolarCalibration.from_dict({"shape_days": [{"r": "x"}, 5], "hour_forecast": {"d": 3}})
+        self.assertEqual(broken.shape_days, [])
+        self.assertEqual(broken.shape(), {})
+
+    def test_vorm_gaat_na_veertien_dagen_oud_weg(self):
+        cal = self.learn(days=20)
+        self.assertEqual(len(cal.shape_days), calibration.KEEP_DAYS)
+
+
 if __name__ == "__main__":
     unittest.main()

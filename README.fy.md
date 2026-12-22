@@ -14,8 +14,10 @@ Laadt in Marstek Venus-thúsbatterij by yn de goedkeapste oeren fan in dynamysk
 stroomkontrakt, sadat er fol is foardat de prizen omheech geane.
 
 It útgongspunt is **selsfoarsjennend wêze**: de batterij bliuwt gewoan sels regelje (anti-feed, nul
-op de mjitter). Dizze yntegraasje docht ien ding derby, út it net bylade yn de goedkeapste oeren,
-plus in pear opsjonele ekstra's dêromhinne.
+op de mjitter). De yntegraasje stapt allinnich yn dêr't dat jild opsmyt: hy lead út it net yn de
+goedkeapste oeren, hâldt de batterij fêst salang't it net goedkeaper is as de opslein enerzjy (of
+salang't de enerzjy letter mear wurdich is) en kin oerskot ferkeapje yn de djoerste oeren. Alles neist
+it byladen hat in eigen skeakelder; oars falt de batterij werom op anti-feed.
 
 **Do hast nedich:**
 
@@ -35,7 +37,7 @@ plus in pear opsjonele ekstra's dêromhinne.
 | **Priissturing** | út | Laadt yn de goedkeapste oeren út it net en ferspriedt it fermogen oer dy oeren. |
 | **Lade by negative priis** | oan | Laadt as de oerepriis negatyf is en makket it measte fan it finster. |
 | **Sinneprognose** | oan | Laadt yn de nacht minder as de sinne de batterij oerdeis fol makket. Hat in sinneprognose yn it Enerzjydashboerd nedich. |
-| **Fêsthâlde ûnder kostpriis** | oan | Ûntladt net salang't it net goedkeaper is as wat it byladen foarried kostet. |
+| **Fêsthâlde ûnder kostpriis** | oan | Ûntladt net salang't it net goedkeaper is as wat it byladen foarried kostet. Mei *Ferkeap* oan wachtet er ek yn oeren dêr't de enerzjy letter mear wurdich is. |
 | **Gjin ferlies** | út | Strange ferzje fan fêsthâlde: ferkeapet byladen foarried ek nea ûnder de kostpriis. |
 | **Ferkeap** | út | Ferkeapet oerskot yn de djoerste oeren. |
 
@@ -47,6 +49,7 @@ kontrolearje oft de planrigel op de laadplan-sensor goed útsjocht en set him da
 - **Dynamyske prizen.** Laadt yn de goedkeapste publisearre oeren, en allinnich safolle as nei it metten rendemint lonet.
 - **Negative prizen.** Ferspriedt it laden oer it hiele negative finster, weage nei wat elk oere wurdich is; op winsk foar maksimale winst, sjoch [Lade by in negative priis](#lade-by-in-negative-priis).
 - **Sinneprognose.** Brûkt de ferwachting út it Enerzjydashboerd: laadt allinnich wat de sinne net fol makket, lûkt it ferwachte húsferbrûk per oere ôf en leart fan de wiere opbringst hoe betrouber de ferwachting is, sjoch [Sinneprognose](#sinneprognose).
+- **Netkapasiteit.** Opsjoneel: hâldt it laden ûnder it behear fan de faze dêr't de accu op sit, troch it ladefermogen te ferleegjen of it laden te pauzearjen as de rest fan it hûs in soad lûkt. Freget it fermogen fan dy faze (it P1-fazefermogen) en fan de accu.
 - **Ôfskriuwing.** Mei in oankeappriis telt de slijtaazje per kWh mei yn de opbringst, de ferkeapmarzje en it brekpunt fan *Fêsthâlde ûnder kostpriis*, sjoch [Opbringst](#opbringst).
 - **Kostpriis.** Hâldt by wat it foarried yn de batterij kostet hat en ûntladt dat net ûnder dy priis (*Fêsthâlde ûnder kostpriis*, *Gjin ferlies*).
 - **Oanslúting.** LilyGO mei ESPHome, in Modbus-hub (Elfin EW11 of de Venus E v3 streekrjocht oer ethernet) of de yntegraasje *Marstek Venus Modbus*, sjoch [Kompatibiliteit](#kompatibiliteit).
@@ -152,6 +155,12 @@ en jout se letter werom. De Marstek kin netenerzjy net ûnderskiede fan sinne-en
 fêsthâlden wurdt de hiele batterij net ûntladen. Fêsthâlde hat de entiteit foar it maksimale ûntladefermogen
 nedich.
 
+**Wachtsje op in better oere** is in twadde reden om fêst te hâlden, út it budzjetmodel fan it
+ferkeapjen (sjoch Ferkeap). Steane *Fêsthâlde* en *Ferkeap* beide oan, dan wachtet de batterij ek yn de
+oeren foar in plande ferkeap, of foar't de enerzjy as eigen gebrûk mear wurdich is, ek sûnder byladen
+foarried. *Gjin ferlies* dekt dit net: dat hâldt allinnich ferkeap ûnder de kostpriis tsjin. De reden
+fan elke fêsthâldperioade stiet yn it attribút `historie` fan de laadplan-sensor.
+
 **Gjin ferlies** is in aparte, strangere skeakeler: fêsthâlde wurdt ôfdwongen, ek as de skeakeler Fêsthâlde út stiet, en
 der wurdt neat ûnder de kostpriis ferkocht. Elke boekte kWh bringt dan minstens syn kostpriis op. Wat it
 net útslute kin:
@@ -177,7 +186,7 @@ In oere wurdt brûkt om te ferkeapjen as dit alles opgiet:
 
 It ferkeapfermogen wurdt oer de keazen oeren ferspraat; oan de reserve hâldt it ferkeapjen op. Yn de winter is
 der selden oerskot; de opsje docht benammen wat as de sinne de batterij fol makket en der in
-jûnspriispiek is. Hy hat de entiteit foar it twongen ûntladefermogen nedich.
+jûnspriispiek is. Hy hat de entiteit foar it twongen ûntladefermogen nedich. In ferkeapplan dat yn totaal minder as € 0,02 opsmyt wurdt net start, sadat de batterij net foar in pear sinten skeakelt; in lopende ferkeap giet troch, en in krekt starte ferkeap rint teminsten 15 minuten troch.
 
 **Budzjetmodel** (ynstelling *Ferkeapje: budzjetmodel*, standert oan). Yn plak fan ien fêste reserve sjocht it plan nei de oeren oant it folgjende laadmomint, ek nei it laadfinster (it giet derfan út dat it folgjende laden op itselde oere fan de dei falt as it lêste). Eigen ferbrûk en ferkeapje konkurrearje per oere op priis: eigen ferbrûk besparret de ynkeappriis, ferkeapje bringt de ferkeappriis op. Eigen ferbrûk krijt earst de enerzjy, de djoerste oeren earst. Dêrnei wurdt ferkocht yn de oeren mei de heechste ferkeappriis, salang't dy teminsten de ferkeapmarzje boppe leit wat it yn eigen ferbrûk kostet yn it goedkeapste oere dat noch dutsen is. Yn de oeren foar de ferkeap wachtet de accu (*Fêsthâlde*), omdat de enerzjy op de piek mear wurdich is. De ferwachte sinne telt mei as ferbrûk dat se direkt dekt, en as oanpart fan de weromfolling, wurdearre tsjin de ferkeappriis fan dy oeren: sinne is net fergees, se koe ek weromlevere wurde. Dêrfoar moat de húsferbrûksensor de laadpeal weilitte: dy laadt fleksibel en makket de reserve folle te heech. Set it model út foar it âlde gedrach (in fêste reserve, allinnich foar it folgjende laadfinster).
 
@@ -267,9 +276,12 @@ De yntegraasje lêst de prizen út in attribút fan ien sensor (standert `foreca
 | Negative priis | Negative priis: grins | € 0,00 | Ûnder dizze oerepriis laadt de batterij. |
 | Negative priis | Negative priis: ferdieling fan de enerzjy | Nei wearde | Nei wearde (leger fermogen) of maksimale opbringst (bêste oeren earst). |
 | Sinne | Sinneprognose brûke | Oan | Hâldt by it laden yn de nacht rekken mei de ferwachte sinne-opbringst út it Enerzjydashboerd. |
-| Sinne | Betrouberens leare fan de werklike produksje | Oan | Fergelykje de sinneprognose fan elke dei mei wat de panielen werklik produsearre hawwe en brûk de mediaan fan de lêste dagen as betrouberens (fan 3 dagen ôf). |
+| Sinne | Betrouberens leare fan de werklike produksje | Oan | Fergelykje de sinneprognose fan elke dei mei wat de panielen werklik produsearre hawwe en brûk de mediaan fan de lêste dagen as betrouberens (fan 3 dagen ôf). Leart ek per oere fan de dei hoefolle fan de ferwachting echt helle wurdt (skaad nei in bepaalde oere) en ferskoot de ferwachting dêrnei; de deisom bliuwt gelyk. |
 | Sinne | Betrouberens fan de sinneprognose | 70 % | It part fan de prognose dêr't op rekkene wurdt. Leger is foarsichtiger. |
 | Sinne | Sensor foar húsfermogen | gjin | Opsjonele sensor mei it fermogen dat it hiele hûs brûkt (W of kW), sûnder de batterij. In laadpeal ferfoarmet it gemiddelde, lit dy dus fuort as it kin. |
+| Net | Behear per faze (A) | 0 (út) | Grins per faze. Tidens it laden is de romte A × 230 V minus wat de rest fan it hûs op de faze fan de accu lûkt; it ladefermogen giet dêrta omleech, of it laden pauzearret as der hast neat mear is. 0 set it út. |
+| Net | Fermogen fan de faze fan de accu | – | Fermogensensor fan dy faze (W of kW, posityf by ôfname fan it net), bygelyks it P1-fazefermogen. |
+| Net | Accufermogensensor | – | It fermogen wêrmei't de accu leadt (posityf) of ûntleadt (negatyf). Nedich om it laden sels fan de fazemjitting ôf te lûken. |
 | Ferkeap | Ferkeapje: budzjetmodel | oan | Plan ferkeapje en wachtsje mei eigen ferbrûk en sinne oant it folgjende laden. Út: de âlde fêste reserve. |
 | Ferkeap | Ferkeapje: minimale winst per kWh | € 0,10 | Wat ferkeapje nei weromlade minstens opbringe moat. |
 | Ferkeap | Ferkeapje: gemiddeld eigen ferbrûk | 400 W | Bepaalt de reserve oant it weromlade, en is it fêste eigen ferbrûk foar it sinne-oerskot. |
@@ -309,14 +321,14 @@ notes: false                                     # ferberch de taljochting ûnde
 |---|---|---|---|
 | alle | `entity`, `title` | automatysk fûn, gjin | De laadplan-sensor en in titel. |
 | stroomskema, kompakt | `show_timeline` | `true` | De tiidline fan hjoed sjen litte. |
-| stroomskema, kompakt | `opbrengst` | út, ien rigel | Ek de opbringst sjen litte. |
-| stroomskema, kompakt, skeakelers | `lanes` | alle fiif | Hokker ûnderdielen sjen litte: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
-| opbringst | `tiles` | alle seis | Elk fan `vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, yn dizze folchoarder. |
+| stroomskema, kompakt | `opbrengst` | út | Ek de opbringst sjen litte. |
+| stroomskema, kompakt, skeakelers | `lanes` | gjin (allinnich de tiidline); skeakelers: `bijladen` | Hokker ûnderdielen sjen litte: `bijladen`, `verkoop`, `negatief`, `vasthouden`, `geen_verlies`. |
+| opbringst | `tiles` | alle sân | Elk fan `vandaag`, `verwacht_vandaag`, `week`, `vorige_week`, `maand`, `jaar`, `verwacht`, yn dizze folchoarder. |
 | opbringst | `expected_details`, `notes` | `true` | De rigels per ûnderdiel fan it plan; de taljochting mei foarried, wat der hjoed laden is en de ôfskriuwing. |
-| status | `show_soc`, `show_price`, `show_next` | `true` | De SoC-balke, de priis no, de folgjende stap. |
+| status | `show_soc`, `show_price`, `show_next`, `show_story` | `true` | De SoC-balke, de priis no, de folgjende stap en in ferhaalrigel: wat it plan no docht en wêrom. |
 | prizen | `hours_back`, `hours_ahead` | `2`, `0` | Oeren fan it ferline; oeren foarút (0 is oant de lêste bekende priis). |
 | prizen | `show_values`, `height` | `false`, `140` | De priis boppe elke balke printsje (oant 24 balken); hichte yn piksels. |
-| foarried | `tiles`, `notes` | alle fiif, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; de taljochting ûnder de kaart. |
+| foarried | `tiles`, `notes` | `voorraad` en `kostprijs`, `true` | `voorraad`, `kostprijs`, `rendement`, `afschrijving`, `capaciteit`; de taljochting ûnder de kaart. |
 | berekkening | `show_hours`, `notes` | `true` | De oereknoppen; de taljochting ûnder de kaart. |
 
 Yn it stroomskema is grien in slagge kontrôle, read de kontrôle dêr't it op stopt en streekjes in
