@@ -4,7 +4,7 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
-## 2.0.0 (prepared for 2027-01-01, not released yet)
+## 2.0.0 (2026-12-28)
 - **Behaviour change: end of net metering.** From 1 January 2027 (local time) the sell price uses the new
   options *Sell price from 1 Jan 2027: factor* and *deduction* (default 0.826 and €0.108, the bare
   market price at Zonneplan; check your contract) instead of *Sell price: factor and deduction*.
