@@ -2,6 +2,10 @@
 
 # Marstek Günstig Laden für Home Assistant
 
+> [!IMPORTANT]
+> **Wichtig vor dem 1. Januar 2027 (Niederlande): die Saldierung endet**
+> Aktualisiere auf 2.0.0 oder neuer. Ab dem 1. Januar 2027 gelten **Verkaufspreis ab 1. Jan. 2027: Faktor und Abzug** (Standard 0,826 und € 0,108, der reine Marktpreis). **Prüfe sie anhand deines Vertrags.**
+
 [🇬🇧 English](README.md) · [🇳🇱 Nederlands](README.nl.md) · [🏳️ Frysk](README.fy.md) · 🇩🇪 Deutsch · [🇫🇷 Français](README.fr.md) · [🇪🇸 Español](README.es.md) · [🇸🇪 Svenska](README.sv.md) · [🇳🇴 Norsk](README.nb.md)
 
 [![Open your Home Assistant instance and open this repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=rvdwal1991&repository=Marstek-Cheap-Charging-for-HA&category=integration)

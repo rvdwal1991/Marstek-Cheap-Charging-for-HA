@@ -2,6 +2,10 @@
 
 # Marstek Charge économique pour Home Assistant
 
+> [!IMPORTANT]
+> **Important avant le 1er janvier 2027 (Pays-Bas) : fin de la compensation**
+> Mets à jour vers 2.0.0 ou plus. À partir du 1er janvier 2027, **Prix de vente dès le 1er janv. 2027 : facteur et déduction** s’appliquent (par défaut 0,826 et € 0,108, le prix de marché). **Vérifie-les avec ton contrat.**
+
 [🇬🇧 English](README.md) · [🇳🇱 Nederlands](README.nl.md) · [🏳️ Frysk](README.fy.md) · [🇩🇪 Deutsch](README.de.md) · 🇫🇷 Français · [🇪🇸 Español](README.es.md) · [🇸🇪 Svenska](README.sv.md) · [🇳🇴 Norsk](README.nb.md)
 
 [![Open your Home Assistant instance and open this repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=rvdwal1991&repository=Marstek-Cheap-Charging-for-HA&category=integration)

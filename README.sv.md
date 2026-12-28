@@ -2,6 +2,10 @@
 
 # Marstek Billig Laddning för Home Assistant
 
+> [!IMPORTANT]
+> **Viktigt före 1 januari 2027 (Nederländerna): nettodebiteringen upphör**
+> Uppdatera till 2.0.0 eller senare. Från 1 januari 2027 används **Försäljningspris från 1 jan 2027: faktor och avdrag** (standard 0,826 och € 0,108, rent marknadspris). **Kontrollera dem mot ditt avtal.**
+
 [🇬🇧 English](README.md) · [🇳🇱 Nederlands](README.nl.md) · [🏳️ Frysk](README.fy.md) · [🇩🇪 Deutsch](README.de.md) · [🇫🇷 Français](README.fr.md) · [🇪🇸 Español](README.es.md) · 🇸🇪 Svenska · [🇳🇴 Norsk](README.nb.md)
 
 [![Open your Home Assistant instance and open this repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=rvdwal1991&repository=Marstek-Cheap-Charging-for-HA&category=integration)

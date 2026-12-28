@@ -2,6 +2,10 @@
 
 # Marstek Cheap Charging for Home Assistant
 
+> [!IMPORTANT]
+> **Important before 1 January 2027 (Netherlands): net metering ends**
+> Update to 2.0.0 or later. From 1 January 2027 the sell price uses **Sell price from 1 Jan 2027: factor and deduction** (default 0.826 and €0.108, the bare market price). **Check these against your own energy contract** under Configure → Selling.
+
 🇬🇧 English · [🇳🇱 Nederlands](README.nl.md) · [🏳️ Frysk](README.fy.md) · [🇩🇪 Deutsch](README.de.md) · [🇫🇷 Français](README.fr.md) · [🇪🇸 Español](README.es.md) · [🇸🇪 Svenska](README.sv.md) · [🇳🇴 Norsk](README.nb.md)
 
 [![Open your Home Assistant instance and open this repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=rvdwal1991&repository=Marstek-Cheap-Charging-for-HA&category=integration)

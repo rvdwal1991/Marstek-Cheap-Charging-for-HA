@@ -2,6 +2,10 @@
 
 # Marstek Goedkeap Lade foar Home Assistant
 
+> [!IMPORTANT]
+> **Wichtich foar 1 jannewaris 2027: salderen hâldt op yn Nederlân**
+> Wurkje by nei 2.0.0 of heger. Fan 1 jannewaris 2027 ôf jilde **Ferkeappriis fan 1 jan 2027 ôf: faktor en ôftrek** (standert 0,826 en € 0,108, de kale merkpriis). **Kontrolearje se mei dyn kontrakt.**
+
 [🇬🇧 English](README.md) · [🇳🇱 Nederlands](README.nl.md) · 🏳️ Frysk · [🇩🇪 Deutsch](README.de.md) · [🇫🇷 Français](README.fr.md) · [🇪🇸 Español](README.es.md) · [🇸🇪 Svenska](README.sv.md) · [🇳🇴 Norsk](README.nb.md)
 
 [![Open your Home Assistant instance and open this repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=rvdwal1991&repository=Marstek-Cheap-Charging-for-HA&category=integration)
