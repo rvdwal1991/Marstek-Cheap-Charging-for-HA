@@ -320,5 +320,18 @@
         "max_gain": "Maksimal gevinst (beste timer først)"
       }
     }
+  },
+  "issues": {
+    "saldering": {
+      "title": "Nettmålingen opphører 1. januar 2027: sjekk faktoren din",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Nettmålingen opphører",
+            "description": "1. januar 2027 opphører nettmålingen i Nederland. Integrasjonen verdsetter da innmating med **faktor {factor}** og **fradrag € {offset}** per kWh (salgspris = timepris × faktor − fradrag).\n\nSjekk verdiene mot strømavtalen din. Du kan endre dem i integrasjonen under **Konfigurer → Salg**.\n\nVelg **Send inn** når du har sjekket dem; meldingen kommer ikke tilbake."
+          }
+        }
+      }
+    }
   }
 }

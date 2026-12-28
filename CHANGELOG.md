@@ -4,6 +4,11 @@ All notable changes. Entries marked **Breaking** or **Behaviour change** can cha
 see or what the integration does after updating. No entity has been removed or renamed so far, and the
 attribute names of the sensors and the `stroomschema` structure have only been extended.
 
+## 2.0.1 (2026-12-28)
+- **Notice in Repairs (Netherlands):** net metering ends on 1 January 2027. The notice shows the factor
+  and deduction that will be used and asks you to check them. After confirming it does not come back.
+  Nothing about the control changed.
+
 ## 2.0.0 (2026-12-28)
 - **Behaviour change: end of net metering.** From 1 January 2027 (local time) the sell price uses the new
   options *Sell price from 1 Jan 2027: factor* and *deduction* (default 0.826 and €0.108, the bare

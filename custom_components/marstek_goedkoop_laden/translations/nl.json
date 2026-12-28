@@ -320,5 +320,18 @@
         "max_gain": "Maximale opbrengst (beste uren eerst)"
       }
     }
+  },
+  "issues": {
+    "saldering": {
+      "title": "Saldering stopt op 1 januari 2027: controleer je factor",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "De salderingsregeling stopt",
+            "description": "Vanaf 1 januari 2027 stopt de salderingsregeling in Nederland. De integratie rekent terugleveren dan met **factor {factor}** en **aftrek € {offset}** per kWh (verkoopprijs = uurprijs × factor − aftrek).\n\nControleer deze waarden met je eigen energiecontract. Aanpassen kan bij de integratie via **Configureren → Verkoop**.\n\nKies **Verzenden** als je ze hebt gecontroleerd; de melding komt dan niet terug."
+          }
+        }
+      }
+    }
   }
 }

@@ -320,5 +320,18 @@
         "max_gain": "Maximum gain (best hours first)"
       }
     }
+  },
+  "issues": {
+    "saldering": {
+      "title": "Net metering ends on 1 January 2027: check your factor",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Net metering ends",
+            "description": "From 1 January 2027 net metering ends in the Netherlands. The integration then values feed-in with **factor {factor}** and **deduction €{offset}** per kWh (sell price = hourly price × factor − deduction).\n\nCheck these against your own energy contract. You can change them in the integration under **Configure → Selling**.\n\nChoose **Submit** once you have checked them; the notice will not come back."
+          }
+        }
+      }
+    }
   }
 }

@@ -320,5 +320,18 @@
         "max_gain": "Maximaler Ertrag (beste Stunden zuerst)"
       }
     }
+  },
+  "issues": {
+    "saldering": {
+      "title": "Die Saldierung endet am 1. Januar 2027: prüfe deinen Faktor",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Die Saldierung endet",
+            "description": "Am 1. Januar 2027 endet die Saldierung in den Niederlanden. Die Integration bewertet die Einspeisung dann mit **Faktor {factor}** und **Abzug € {offset}** pro kWh (Verkaufspreis = Stundenpreis × Faktor − Abzug).\n\nPrüfe die Werte anhand deines Energievertrags. Ändern kannst du sie bei der Integration unter **Konfigurieren → Verkauf**.\n\nWähle **Absenden**, wenn du sie geprüft hast; die Meldung kommt dann nicht wieder."
+          }
+        }
+      }
+    }
   }
 }

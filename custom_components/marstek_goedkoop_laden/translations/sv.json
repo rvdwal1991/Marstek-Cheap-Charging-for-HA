@@ -320,5 +320,18 @@
         "max_gain": "Maximal vinst (bästa timmarna först)"
       }
     }
+  },
+  "issues": {
+    "saldering": {
+      "title": "Nettodebiteringen upphör 1 januari 2027: kontrollera din faktor",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Nettodebiteringen upphör",
+            "description": "Den 1 januari 2027 upphör nettodebiteringen i Nederländerna. Integrationen värderar då inmatningen med **faktor {factor}** och **avdrag € {offset}** per kWh (försäljningspris = timpris × faktor − avdrag).\n\nKontrollera värdena mot ditt elavtal. Du kan ändra dem i integrationen under **Konfigurera → Försäljning**.\n\nVälj **Skicka** när du har kontrollerat dem; meddelandet kommer inte tillbaka."
+          }
+        }
+      }
+    }
   }
 }

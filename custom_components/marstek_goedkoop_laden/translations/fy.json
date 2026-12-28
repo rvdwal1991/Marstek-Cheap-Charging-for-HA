@@ -320,5 +320,18 @@
         "max_gain": "Maksimale opbringst (bêste oeren earst)"
       }
     }
+  },
+  "issues": {
+    "saldering": {
+      "title": "Salderen hâldt op 1 jannewaris 2027 op: kontrolearje dyn faktor",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Salderen hâldt op",
+            "description": "Fan 1 jannewaris 2027 ôf hâldt salderen op yn Nederlân. De yntegraasje rekkent weromleverjen dan mei **faktor {factor}** en **ôftrek € {offset}** per kWh (ferkeappriis = oerepriis × faktor − ôftrek).\n\nKontrolearje dizze wearden mei dyn enerzjykontrakt. Oanpasse kin by de yntegraasje fia **Konfigurearje → Ferkeap**.\n\nKies **Ferstjoere** as se kontrolearre binne; de melding komt dan net werom."
+          }
+        }
+      }
+    }
   }
 }

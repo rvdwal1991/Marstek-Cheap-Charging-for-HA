@@ -77,7 +77,14 @@ _registry = types.SimpleNamespace(
     async_get_entity_id=lambda domain, platform, unique_id: f"{domain}.{unique_id.split('_', 1)[1]}"
 )
 _er = _module("homeassistant.helpers.entity_registry", async_get=lambda hass: _registry)
-_module("homeassistant.helpers", entity_registry=_er)
+_ISSUES: dict = {}
+_ir = _module(
+    "homeassistant.helpers.issue_registry",
+    IssueSeverity=types.SimpleNamespace(WARNING="warning"),
+    async_create_issue=lambda hass, domain, issue_id, **data: _ISSUES.__setitem__(issue_id, data),
+    async_delete_issue=lambda hass, domain, issue_id: _ISSUES.pop(issue_id, None),
+)
+_module("homeassistant.helpers", entity_registry=_er, issue_registry=_ir)
 _module(
     "homeassistant.helpers.event",
     async_track_state_change_event=lambda *a: (lambda: None),
@@ -97,6 +104,26 @@ _module("homeassistant.util", dt=_dt)
 
 sys.path.insert(0, str(ROOT.parent / "custom_components"))
 coordinator_module = importlib.import_module("marstek_goedkoop_laden.coordinator")
+notice_module = importlib.import_module("marstek_goedkoop_laden.notice")
+
+
+class NoticeTests(unittest.TestCase):
+    """De melding over het einde van de salderingsregeling."""
+
+    def _update(self, country):
+        hass = types.SimpleNamespace(config=types.SimpleNamespace(country=country))
+        entry = types.SimpleNamespace(entry_id="x", data={}, options={"sell_price_offset_after": 0.111})
+        _ISSUES.clear()
+        asyncio.run(notice_module.async_update_notice(hass, entry))
+        return _ISSUES.get("saldering_x")
+
+    def test_shown_in_the_netherlands_with_the_current_values(self):
+        issue = self._update("NL")
+        self.assertEqual(issue["translation_placeholders"], {"factor": "0.826", "offset": "0.111"})
+        self.assertTrue(issue["is_fixable"])
+
+    def test_not_shown_elsewhere(self):
+        self.assertIsNone(self._update("DE"))
 
 FORECAST = [
     {

@@ -5,9 +5,11 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import issue_registry as ir
 
 from .const import DOMAIN
 from .coordinator import ChargePlanCoordinator
+from .notice import async_update_notice, issue_id
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.SWITCH]
 
@@ -46,6 +48,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     coordinator.async_start_listening()
     entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
+    await async_update_notice(hass, entry)
     return True
 
 
@@ -69,6 +72,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     Bij verwijderen blijft anders een geblokkeerd ontlaadvermogen of een lopende
     forceer-opdracht achter, zonder dat iets het nog opheft.
     """
+    ir.async_delete_issue(hass, DOMAIN, issue_id(entry.entry_id))
     coordinator = ChargePlanCoordinator(hass, entry)
     await coordinator.async_load()
     await coordinator.async_restore_marstek()

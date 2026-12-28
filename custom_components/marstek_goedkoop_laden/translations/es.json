@@ -320,5 +320,18 @@
         "max_gain": "Beneficio máximo (mejores horas primero)"
       }
     }
+  },
+  "issues": {
+    "saldering": {
+      "title": "El balance neto termina el 1 de enero de 2027: revisa tu factor",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Termina el balance neto",
+            "description": "El 1 de enero de 2027 termina el balance neto en los Países Bajos. La integración valora entonces la inyección con **factor {factor}** y **deducción € {offset}** por kWh (precio de venta = precio por hora × factor − deducción).\n\nComprueba estos valores con tu contrato de energía. Puedes cambiarlos en la integración en **Configurar → Venta**.\n\nElige **Enviar** cuando los hayas revisado; el aviso no volverá."
+          }
+        }
+      }
+    }
   }
 }

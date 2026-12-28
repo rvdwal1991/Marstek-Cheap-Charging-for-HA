@@ -320,5 +320,18 @@
         "max_gain": "Gain maximal (meilleures heures d'abord)"
       }
     }
+  },
+  "issues": {
+    "saldering": {
+      "title": "La compensation prend fin le 1er janvier 2027 : vérifie ton facteur",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Fin de la compensation",
+            "description": "Le 1er janvier 2027, la compensation (salderen) prend fin aux Pays-Bas. L’intégration valorise alors l’injection avec un **facteur {factor}** et une **déduction de € {offset}** par kWh (prix de vente = prix horaire × facteur − déduction).\n\nVérifie ces valeurs avec ton contrat d’énergie. Tu peux les modifier dans l’intégration via **Configurer → Vente**.\n\nChoisis **Valider** après vérification ; le message ne reviendra pas."
+          }
+        }
+      }
+    }
   }
 }
